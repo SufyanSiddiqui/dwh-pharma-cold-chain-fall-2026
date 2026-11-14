@@ -336,7 +336,7 @@ DWH Project/
 ## 11. Roadmap (baby steps)
 
 **Step 0: Foundation**
-1. ⏳ `git init` + GitHub remote. Data policy decided: the dataset stays out of Git, and the README tells people to download it.
+1. ✅ Git repo created and pushed to the **personal** GitHub (private), see §12. The dataset stays out of Git; the README tells people to download it.
 2. ✅ `docker-compose.yml` written. Postgres 16 (databases `airflow` + `pharma_dwh` with schemas bronze/silver/observability), Airflow **2.10.5** (LocalExecutor), Grafana 11.3 (Postgres data source provisioned), and Superset 4.1.1 behind the optional `bi` profile. The compose file validates offline (`docker compose config`). **Not yet run on real Docker**: the first `up` on the Windows laptop is the real test.
 3. ✅ `.env.example`, Airflow/Superset Dockerfiles, Postgres init script, and `scripts/doctor.sh` (pre/post health checks).
 4. ✅ `README.md`: end-to-end Windows (WSL2) setup guide that a person can follow alone.
@@ -359,3 +359,46 @@ DWH Project/
 **Step 3: Phase 3 Traceability (target 14 Dec):** streaming IoT micro-batch DAG + stream dashboard, hourly thermal exposure, OTIF.
 
 **Step 4: Phase 4 Bonus:** constellation, replenishment logic, master DAG with sensors/SLA, multi-threaded 24/7 generator, 360° dashboard, final report + oversampling PDF.
+
+---
+
+## 12. Repository & Git setup (personal GitHub, isolated from the work account)
+
+| | |
+|---|---|
+| Repo | <https://github.com/SufyanSiddiqui/dwh-pharma-cold-chain-fall-2026> |
+| Visibility | **Private.** The spec says it is made public only after instructor approval. |
+| Default branch | `main` |
+| Clone (laptop, SSH) | `git clone git@github.com:SufyanSiddiqui/dwh-pharma-cold-chain-fall-2026.git pharma-dwh` |
+| First commit | `f60a879`: `chore: scaffold medallion DWH project with Docker stack and setup guide` (2026-11-14) |
+
+### How the work Mac keeps the personal and work GitHub accounts separate
+This uses the same pattern as `~/ML-Project`. Everything is set **inside this repo only** (`.git/config`). Global git config, `~/.ssh/config` and gh's active account are **not** changed. Global identity stays the work one (`sufyansiddiqui-motive`), and gh's active account stays the work account.
+
+```bash
+# repo-local identity (personal GitHub no-reply address)
+git config --local user.name  "SufyanSiddiqui"
+git config --local user.email "62829563+SufyanSiddiqui@users.noreply.github.com"
+
+# repo-local credential helper: empty entry resets inherited helpers, then the
+# personal account's token is fetched from gh for every https://github.com operation
+git config --local credential.https://github.com.helper ""
+git config --local --add credential.https://github.com.helper \
+  '!f() { test "$1" = get || exit 0; echo username=SufyanSiddiqui; echo "password=$(gh auth token -u SufyanSiddiqui)"; }; f'
+
+# remote over HTTPS
+git remote add origin https://github.com/SufyanSiddiqui/dwh-pharma-cold-chain-fall-2026.git
+```
+
+- Day to day: plain `git pull` / `git push` in this folder use the personal account automatically, with no switching.
+- Any `gh` command that must act as the personal account: prefix it with `GH_TOKEN="$(gh auth token -u SufyanSiddiqui)"`. **Never** use `gh auth switch`, because it changes the active account globally.
+- Prerequisite: both accounts logged in to `gh` (`gh auth status` lists both). The personal one does not need to be active.
+- Verified on 2026-11-14: global git config and the gh account state were identical before and after the setup.
+
+### What is and is not committed
+- **Committed:** code scaffold, Docker stack, docs, plus the course reference files in the root (spec `.docx`, DAWH template, sample constellation `.xlsx`). Review the reference files before making the repo public.
+- **Never committed (git-ignored):** `data/source/*` (the dataset), `*.rar` / `*.zip`, `.env`, `Pharma.Dataset.Link.txt` (it contains the dataset password), `warehouse/*.duckdb`, Airflow logs, Office lock files (`~$*`).
+- Empty folders are kept with `.gitkeep`. `.gitattributes` forces LF line endings so scripts work in Linux containers when cloned on Windows.
+
+### Commit conventions (personal repo)
+Same style as the ML repo: `<type>: <imperative subject>` (feat, fix, chore, docs, refactor, test, …), with no Jira key, because this is not a Motive repo.
