@@ -1,0 +1,16 @@
+# Force LF line endings so shell scripts and SQL work inside Linux containers,
+# even when the repo is cloned on Windows.
+* text=auto eol=lf
+*.sh text eol=lf
+*.sql text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary files
+*.xlsx binary
+*.docx binary
+*.pptx binary
+*.pdf binary
+*.png binary
+*.duckdb binary

@@ -1,0 +1,18 @@
+# Grafana reads this at startup and creates the Postgres data source automatically.
+apiVersion: 1
+
+datasources:
+  - name: PharmaDWH-Postgres
+    uid: pharma-pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: ${POSTGRES_USER}
+    isDefault: true
+    jsonData:
+      database: pharma_dwh
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}

@@ -1,0 +1,41 @@
+# --- Data (source files exceed GitHub's 100 MB limit; use Git LFS or keep out of repo) ---
+# Note: a negation (!) cannot re-include a file inside an ignored DIRECTORY,
+# so these patterns ignore files only, never the folders that hold the .gitkeep files.
+data/source/*
+!data/source/.gitkeep
+data/landing/*/*
+data/archive/*
+data/rejected/*
+!data/**/.gitkeep
+*.rar
+*.zip
+
+# --- Warehouse files ---
+warehouse/*.duckdb
+warehouse/*.duckdb.wal
+
+# --- Airflow runtime ---
+# keep the folder itself (Docker would otherwise create it as root and Airflow could not write logs)
+airflow/logs/*
+!airflow/logs/.gitkeep
+airflow/airflow.db
+airflow/airflow.cfg
+airflow/webserver_config.py
+airflow/standalone_admin_password.txt
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# --- Secrets / env ---
+.env
+# contains the dataset password; never commit
+Pharma.Dataset.Link.txt
+
+# --- OS / Office ---
+.DS_Store
+~$*

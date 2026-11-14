@@ -1,0 +1,550 @@
+# Pharma Cold Chain DWH + BI Pipeline
+
+An automated data engineering pipeline that builds a data warehouse and BI dashboards for a pharmaceutical cold supply chain.
+
+- **Orchestration:** Apache Airflow
+- **Layers (Medallion):** Bronze + Silver in PostgreSQL, Gold in DuckDB
+- **Dashboards:** Grafana (data engineering metrics) and Superset (BI)
+- **Runtime:** everything runs in Docker
+
+Project requirements, design and decisions: [DWH Project.md](DWH%20Project.md).
+
+---
+
+## How to use this guide
+
+This guide takes a **fresh Windows laptop** to a **running stack**. You can follow it alone, with no prior Docker experience.
+
+- Do the parts **in order**: **A** sets up the machine (once), **B** sets up the project (once), and **C** covers daily use.
+- Each step ends with a **✅ Check**. Don't move on until the check matches. If it doesn't, go to **[Part F: Troubleshooting](#part-f--troubleshooting)**.
+- Each code block shows **where to run it**:
+  - `PowerShell (Admin)`: Windows PowerShell opened with *Run as administrator*
+  - `Ubuntu`: the Ubuntu (WSL) terminal. **Almost everything runs here.**
+- Replace anything in `<angle brackets>` with your own value, without the brackets.
+- In the Ubuntu terminal, **paste** with `Ctrl+Shift+V` or a right-click, and **copy** with `Ctrl+Shift+C`. Plain `Ctrl+C` stops the running command.
+- First-time setup takes about **60–90 minutes**, mostly downloads.
+
+> **If an AI assistant is following this guide:** run the commands exactly as written and stop at the first ✅ Check that fails. Use Part F before improvising. Do not change pinned versions, and never commit `.env` or anything in `data/source/`.
+
+### What you will have at the end
+
+| Service | What it does | URL |
+|---|---|---|
+| Airflow | Runs the pipeline (DAGs) | <http://localhost:8080> |
+| Grafana | Data engineering dashboards (ingestion, storage, query metrics) | <http://localhost:3000> |
+| Superset *(optional)* | BI dashboards for the data marts | <http://localhost:8088> |
+| PostgreSQL | Bronze + Silver + observability database | `localhost:5432` |
+| DuckDB | Gold layer (star schemas), a file at `warehouse/pharma_dwh.duckdb` | — |
+
+### Laptop requirements
+
+| | Minimum | Recommended |
+|---|---|---|
+| Windows | Windows 10 version 22H2, or Windows 11 (Home edition is fine) | Windows 11 |
+| RAM | 8 GB (run without Superset) | 16 GB |
+| Free disk on C: | 20 GB | 30 GB |
+| CPU | 4 cores, virtualization enabled | 8 cores |
+
+---
+
+## Part A: One-time machine setup (Windows)
+
+### A1. Check your Windows version, RAM and virtualization
+
+1. Press `Win + R`, type `winver`, and press Enter. You need **Windows 11**, or **Windows 10 version 22H2** or newer.
+2. Press `Ctrl + Shift + Esc` to open Task Manager, then go to the **Performance** tab:
+   - **Memory**: note the total (8 GB / 16 GB / …).
+   - **CPU**: the bottom right must say **Virtualization: Enabled**.
+
+✅ **Check:** Windows version OK and *Virtualization: Enabled*.
+If virtualization is **Disabled**, restart the PC and enter the BIOS/UEFI. The key is usually `F2`, `F10`, `Del` or `Esc` during startup, depending on the brand. Enable **Intel VT-x / Intel Virtualization Technology** or **AMD-V / SVM Mode**, then save and restart.
+
+### A2. Install WSL2 and Ubuntu
+
+WSL2 runs a real Linux (Ubuntu) inside Windows. Docker uses it to run the containers.
+
+1. Click Start, type **PowerShell**, right-click **Windows PowerShell**, and choose **Run as administrator**.
+2. Run:
+
+   `PowerShell (Admin)`
+   ```powershell
+   wsl --install -d Ubuntu
+   ```
+3. **Restart the PC** when it tells you to.
+4. After the restart, an **Ubuntu** window opens by itself. If it doesn't, open **Ubuntu** from the Start menu. Wait for the install to finish, then pick a **Linux username** (lowercase, no spaces) and a **password**.
+   - The password is invisible while you type. That is normal.
+   - Remember it: commands starting with `sudo` will ask for it.
+5. Update Ubuntu:
+
+   `Ubuntu`
+   ```bash
+   sudo apt update && sudo apt upgrade -y
+   ```
+
+✅ **Check:** run this in PowerShell (it doesn't need Admin):
+```powershell
+wsl -l -v
+```
+You should see `Ubuntu` with **VERSION 2**. If it shows `1`, run `wsl --set-version Ubuntu 2`.
+
+### A3. Limit how much RAM WSL can use
+
+Without a limit, WSL and Docker can take most of your RAM and slow Windows down.
+
+1. Press `Win + R`, type `notepad %UserProfile%\.wslconfig`, and press Enter. Click **Yes** to create the file.
+2. Paste the block that matches your RAM from A1, then save and close Notepad:
+
+   For **16 GB RAM or more**:
+   ```ini
+   [wsl2]
+   memory=8GB
+   processors=4
+   swap=4GB
+   ```
+   For **8 GB RAM**:
+   ```ini
+   [wsl2]
+   memory=5GB
+   processors=4
+   swap=4GB
+   ```
+3. Apply it:
+
+   `PowerShell`
+   ```powershell
+   wsl --shutdown
+   ```
+   Then reopen Ubuntu from the Start menu.
+
+✅ **Check:** in Ubuntu, run `free -h`. The **Mem: total** should be close to the value you set.
+
+> Notepad may save the file as `.wslconfig.txt`. If the memory doesn't change, open File Explorer, go to `C:\Users\<you>\`, turn on **View → Show → File name extensions**, and rename the file to exactly `.wslconfig`.
+
+### A4. Install Docker Desktop
+
+1. Download **Docker Desktop for Windows (AMD64)** from <https://www.docker.com/products/docker-desktop/>. If your laptop has a Snapdragon/ARM chip, pick the ARM64 version.
+2. Run the installer. When asked, keep **"Use WSL 2 instead of Hyper-V (recommended)"** **ticked**.
+3. Restart if asked, then open **Docker Desktop**. Accept the terms. Signing in is **optional**; you can choose *Continue without signing in* or *Skip*. Docker Desktop is free for personal and education use.
+4. In Docker Desktop, open ⚙️ **Settings**:
+   - **General**: make sure **"Use the WSL 2 based engine"** is ticked.
+   - **Resources → WSL integration**: turn **Ubuntu** **ON**.
+   - Click **Apply & restart**.
+5. Wait until the bottom-left of Docker Desktop shows **Engine running** (green).
+6. **Close every Ubuntu window and open a new one.** Windows opened before this point can't see the `docker` command yet.
+
+✅ **Check:**
+
+`Ubuntu`
+```bash
+docker --version
+docker compose version
+docker run --rm hello-world
+```
+The last command prints **"Hello from Docker!"**. You never need `sudo` for `docker` commands.
+
+### A5. Install the tools inside Ubuntu and configure Git
+
+`Ubuntu`
+```bash
+sudo apt update
+sudo apt install -y git curl libarchive-tools iproute2
+git config --global user.name "<Your Name>"
+git config --global user.email "<you@example.com>"
+git config --global core.autocrlf input
+git config --global init.defaultBranch main
+```
+
+`core.autocrlf input` matters. It stops Windows line endings from getting into the scripts, which would break them inside the Linux containers. `libarchive-tools` provides `bsdtar`, which extracts the dataset's `.rar` file.
+
+✅ **Check:** `git --version` and `bsdtar --version` both print a version number.
+
+### A6. Connect Ubuntu to GitHub (SSH key)
+
+The repository stays private until the instructor approves it, so you need to log in to clone it.
+
+`Ubuntu`
+```bash
+ssh-keygen -t ed25519 -C "<you@example.com>"
+```
+Press **Enter** three times to accept the default location and use no passphrase. Then show the public key:
+
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+1. Copy the whole line it prints (`ssh-ed25519 AAAA… you@example.com`) with `Ctrl+Shift+C`.
+2. On GitHub, open your profile picture → **Settings** → **SSH and GPG keys** → **New SSH key**. Paste the key, give it a title (for example "Windows laptop WSL"), and click **Add SSH key**.
+3. Test it:
+
+```bash
+ssh -T git@github.com
+```
+Type `yes` if it asks about authenticity.
+
+✅ **Check:** it prints **"Hi `<username>`! You've successfully authenticated…"**.
+
+### A7. (Recommended) Install VS Code with the WSL extension
+
+1. Install VS Code from <https://code.visualstudio.com/>. On Windows, keep "Add to PATH" ticked.
+2. Open VS Code, go to **Extensions** (`Ctrl+Shift+X`), and install **"WSL"** (by Microsoft).
+3. Later, run `code .` from Ubuntu inside the repo folder to open the project. VS Code then edits the Linux files directly.
+
+> **Don't edit project files with Notepad.** It can add Windows line endings that break scripts.
+
+✅ **Check:** after B1, running `code .` in the repo opens VS Code with **"WSL: Ubuntu"** shown in the bottom-left corner.
+
+---
+
+## Part B: One-time project setup
+
+### B1. Clone the repository into your Ubuntu home folder
+
+`Ubuntu`
+```bash
+cd ~
+git clone git@github.com:<github-username>/<repo-name>.git pharma-dwh
+cd ~/pharma-dwh
+```
+
+> ⚠️ **Always keep the project under `~` (your Ubuntu home), never under `/mnt/c/…`.** Files on the Windows drive make Docker very slow and can break file watching.
+
+✅ **Check:** `pwd` prints `/home/<linux-user>/pharma-dwh`, and `ls` shows `docker-compose.yml`, `README.md` and `scripts`.
+
+### B2. Add the dataset (it is not in Git)
+
+The source files are larger than GitHub allows, so you download them yourself.
+
+1. In Windows, download **`Pharma.Supply.Chain.Dataset.rar`** from the course SharePoint link into your **Downloads** folder. The link and password come from the instructor; they are not in this repo.
+2. Find your Windows username as Ubuntu sees it:
+
+   `Ubuntu`
+   ```bash
+   ls /mnt/c/Users/
+   ```
+   Pick your folder name from the list (ignore `Public`, `Default`, `All Users`).
+3. Confirm where the file actually is. Downloads is sometimes inside OneDrive, and browsers rename repeat downloads to `… (1).rar`:
+
+   `Ubuntu`
+   ```bash
+   find /mnt/c/Users/<WindowsUser> -maxdepth 4 -name 'Pharma*.rar' 2>/dev/null
+   ```
+   Use the exact path it prints in the next command.
+4. Extract the archive straight into the project:
+
+   `Ubuntu`
+   ```bash
+   cd ~/pharma-dwh
+   mkdir -p data/source
+   bsdtar -xf "<path printed by find>" -C data/source --strip-components=1
+   ls -lh data/source
+   ```
+
+✅ **Check:** `data/source/` contains these 9 files, directly and not inside a subfolder:
+```
+01_master_data.csv                  05_pharmacy_sales_data.csv (≈209 MB)
+02_manufacturing_data.csv           06_hospital_demand_data.csv
+03_manufacturer_delivery_data.csv   07_iot_streaming_data.csv
+04_warehouse_data.csv               Pharma_Supply_Chain_Source_Data.xlsx (≈203 MB)
+Pharma Supply Chain Dataset Guide and Relationship Mapping.docx
+```
+Step B5 verifies the exact row counts.
+
+### B3. Create your settings file (`.env`)
+
+`Ubuntu`
+```bash
+cd ~/pharma-dwh
+cp .env.example .env
+id -u
+```
+
+`id -u` prints your Linux user id, usually **1000**. Open `.env` with `code .env` (or `nano .env`) and check:
+
+- `AIRFLOW_UID=` equals the number `id -u` printed.
+- Optional: change the passwords. Use **letters and numbers only**, no symbols.
+- Optional: put a random value in `SUPERSET_SECRET_KEY`. Generate one with `openssl rand -hex 32`.
+
+If you used `nano`: save with `Ctrl+O` then Enter, and exit with `Ctrl+X`.
+
+✅ **Check:** `grep AIRFLOW_UID .env` shows your id.
+
+### B4. Make the scripts executable
+
+`Ubuntu`
+```bash
+chmod +x scripts/*.sh infra/postgres/init/*.sh
+```
+
+✅ **Check:** `ls -l scripts/doctor.sh` starts with `-rwx`.
+
+### B5. Run the pre-flight check
+
+`Ubuntu`
+```bash
+bash scripts/doctor.sh pre
+```
+
+The script checks WSL, the repo location, Docker, memory, `.env`, line endings, the dataset row counts and free ports. Every problem comes with a hint (↳) telling you what to do.
+
+✅ **Check:** the summary line shows **0 FAIL**. A WARN for memory is OK if you plan to skip Superset.
+
+> The port check asks both Ubuntu and Windows which ports are in use. If Windows can't be asked, you get a WARN instead. In that case, a port clash only shows up in B6; see Part F if that happens.
+
+### B6. Build and start the stack
+
+Choose **one**:
+
+`Ubuntu`
+```bash
+# Core stack: Postgres, Airflow, Grafana (enough for most work; use this on 8 GB laptops)
+docker compose up -d --build
+
+# OR core + Superset BI (needs ~2 GB more RAM)
+docker compose --profile bi up -d --build
+```
+
+The first run downloads and builds images (about 3–5 GB), which takes **10–20 minutes**. Later starts take seconds. You'll see download progress, then lines like `Container pharma-dwh-postgres-1  Healthy`.
+
+Watch the status until everything settles. It takes 1–3 minutes after the command finishes:
+
+```bash
+docker compose --profile bi ps -a
+```
+
+✅ **Check:**
+
+| Service | Expected STATUS |
+|---|---|
+| `postgres`, `airflow-webserver`, `airflow-scheduler`, `grafana` | `Up … (healthy)` |
+| `airflow-init` | `Exited (0)`. It is a one-off setup job, so **exited is correct**. |
+| `superset-init` *(only with `--profile bi`)* | `Exited (0)` |
+| `superset` *(only with `--profile bi`)* | `Up … (healthy)` |
+
+### B7. Run the post-start check
+
+`Ubuntu`
+```bash
+bash scripts/doctor.sh post
+```
+
+This checks container health, the web UIs, the database schemas, Grafana's database connection, the Python packages inside Airflow, that Airflow can see the dataset, and folder permissions.
+
+✅ **Check:** the summary shows **0 FAIL**.
+
+### B8. Open the UIs and log in
+
+Open these in your **Windows** browser. `localhost` works from Windows automatically. Usernames and passwords are the ones in your `.env`.
+
+| Tool | URL | Login (defaults) | What you should see |
+|---|---|---|---|
+| Airflow | <http://localhost:8080> | `admin` / `admin123` | The DAG list. It is empty until pipeline DAGs are added; see Part D. |
+| Grafana | <http://localhost:3000> | `admin` / `admin123` | Home page. **Connections → Data sources** lists **PharmaDWH-Postgres**. |
+| Superset | <http://localhost:8088> | `admin` / `admin123` | Home page (only if you started `--profile bi`) |
+
+Optional database client: install **DBeaver** on Windows (<https://dbeaver.io/>) and connect with host `localhost`, port `5432`, database `pharma_dwh`, and the user/password from `.env`. You should see schemas `bronze`, `silver` and `observability`.
+
+🎉 **Setup is complete.**
+
+---
+
+## Part C: Daily use
+
+All commands run in `Ubuntu`, inside `~/pharma-dwh`.
+
+**Start working**
+1. Open Docker Desktop and wait for **Engine running**.
+2. Run:
+```bash
+cd ~/pharma-dwh
+git pull                                  # get the latest code
+docker compose up -d                      # add --profile bi for Superset
+```
+
+**After `git pull`**
+
+| If this changed | Run |
+|---|---|
+| Only DAGs, Python in `src/`, or SQL in `sql/` | Nothing. Airflow picks it up within about 30 seconds. |
+| `infra/airflow/requirements.txt` or a `Dockerfile` | `docker compose up -d --build` |
+| `docker-compose.yml` or `.env` | `docker compose up -d` (recreates the changed services) |
+| `.env.example` gained new variables | Copy the new lines into your `.env`, then `docker compose up -d` |
+| `infra/postgres/init/*` | Only applies to a fresh database. See "Reset everything" in Part G. |
+
+**Stop working** (keeps all data):
+```bash
+docker compose --profile bi stop
+```
+
+**Useful commands**
+```bash
+docker compose --profile bi ps -a                     # status of all services
+docker compose logs -f airflow-scheduler              # live logs of one service (Ctrl+C to stop watching)
+docker compose exec airflow-scheduler bash            # shell inside the Airflow container
+docker compose exec postgres psql -U pharma -d pharma_dwh   # SQL prompt (\dn lists schemas, \q quits)
+bash scripts/doctor.sh post                           # health check any time
+```
+
+**Push your work back to GitHub** (for example after exporting dashboards, see Part E):
+```bash
+git status
+git add <files>
+git commit -m "<short description>"
+git push
+```
+`.env`, the dataset, the DuckDB file and logs are git-ignored on purpose. Never force-add them.
+
+---
+
+## Part D: Running the pipeline
+
+> **Status:** the infrastructure is ready. The pipeline DAGs are added phase by phase, and this section grows as they land.
+>
+> | Phase | DAGs | Status |
+> |---|---|---|
+> | Phase 1: Sales & Demand mart | ingestion, silver, gold, generator | ⏳ in progress |
+> | Phase 2: Inventory mart | — | not started |
+> | Phase 3: Traceability / IoT mart | — | not started |
+> | Phase 4: Fact constellation | — | not started |
+
+**How to run any DAG**
+
+1. Open Airflow at <http://localhost:8080> → **DAGs**.
+2. New DAGs start **paused**. Click the toggle on the left of the DAG to **unpause** it.
+3. Click ▶ (**Trigger DAG**) on the right.
+4. Click the DAG name → **Grid** to watch the tasks turn green. Click a task square → **Logs** to see its output.
+
+Or from the terminal:
+```bash
+docker compose exec airflow-scheduler airflow dags list
+docker compose exec airflow-scheduler airflow dags unpause <dag_id>
+docker compose exec airflow-scheduler airflow dags trigger <dag_id>
+```
+
+**Where things live inside the containers**
+
+| On your laptop | Inside Airflow |
+|---|---|
+| `airflow/dags/` | `/opt/airflow/dags` |
+| `src/` (Python package `pharma_dwh`) | `/opt/airflow/src` (on `PYTHONPATH`) |
+| `sql/` | `/opt/airflow/sql` |
+| `data/` | `/opt/airflow/data` |
+| `warehouse/` (DuckDB) | `/opt/airflow/warehouse` |
+
+The Airflow connection id for the warehouse database is **`pharma_dwh_pg`**. It is configured automatically.
+
+---
+
+## Part E: Dashboards: connect, export, commit
+
+### Grafana (data engineering dashboards)
+- The Postgres data source **PharmaDWH-Postgres** is created automatically.
+- Dashboards saved as JSON in `bi/grafana/dashboards/` load automatically into the **Pharma DWH** folder.
+- **To save a dashboard you built in the UI back to the repo:**
+  1. Open the dashboard → **Share** (or **Export**) → **Export** → **Save to file**.
+  2. Move the downloaded `.json` into the repo:
+
+     `Ubuntu`
+     ```bash
+     mv "/mnt/c/Users/<WindowsUser>/Downloads/<dashboard>.json" ~/pharma-dwh/bi/grafana/dashboards/
+     ```
+  3. Commit and push it (Part C).
+
+### Superset (BI dashboards; `--profile bi` only)
+- **Connect the Gold layer (DuckDB):** **Settings → Database Connections → + Database → DuckDB**. If DuckDB isn't listed, choose "Other". Use this SQLAlchemy URI:
+  ```
+  duckdb:////app/warehouse/pharma_dwh.duckdb?access_mode=read_only
+  ```
+  The file only exists after the Gold DAGs have run once.
+  Before saving, open **Advanced → Other → Engine Parameters** and enter:
+  ```json
+  {"poolclass": "NullPool"}
+  ```
+  This makes Superset close the DuckDB file after every query. Otherwise Superset keeps it open, and the pipeline's next write to the Gold layer fails with a lock error.
+- **Connect Postgres (Silver / observability):**
+  ```
+  postgresql://<POSTGRES_USER>:<POSTGRES_PASSWORD>@postgres:5432/pharma_dwh
+  ```
+  Inside Docker, the host is `postgres`, not `localhost`.
+- **Export a dashboard:** **Dashboards** → tick the dashboard (Bulk select) → **Export**. Move the `.zip` into `bi/superset/` and commit it.
+- **Import on another machine:** **Dashboards** → import icon (↑) → choose the `.zip`.
+
+### Screenshots for the report
+Save before/after refresh screenshots in `bi/screenshots/`, named like `phase1_refresh1_before.png`.
+
+---
+
+## Part F: Troubleshooting
+
+First, run `bash scripts/doctor.sh post` (or `pre`) and follow its hints. Then use the table below.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `docker: command not found` in Ubuntu | Docker Desktop not running, or WSL integration off | Start Docker Desktop; **Settings → Resources → WSL integration → Ubuntu ON** → Apply & restart. Close and reopen Ubuntu. |
+| `Cannot connect to the Docker daemon` | Engine not started yet | Wait for **Engine running** in Docker Desktop. |
+| `wsl --install` says virtualization is not enabled | BIOS setting | Enable VT-x / AMD-V (step A1). |
+| Containers restart in a loop; `Exited (137)` | Out of memory | Raise `memory=` in `.wslconfig` (A3), run `wsl --shutdown`, and start without `--profile bi`. |
+| `Bind for 0.0.0.0:5432 failed: port is already allocated` or `ports are not available` | Another program (often a Postgres installed on Windows) uses the port | To find it, run `netstat -ano \| findstr :5432` in PowerShell. Then change `POSTGRES_PORT=5433` (or `AIRFLOW_PORT`, `GRAFANA_PORT`, `SUPERSET_PORT`) in `.env` and run `docker compose up -d`. |
+| `postgres` never becomes `healthy`; other services wait forever (`Waiting` / `Created`) | The very first database start was interrupted or failed, so `pharma_dwh` was never created | `docker compose logs postgres`, then `docker compose down -v && docker compose up -d --build` (⚠️ deletes DB data). |
+| Airflow Gold DAG fails with `Could not set lock on file … pharma_dwh.duckdb` | Superset is holding the DuckDB file open | Set `{"poolclass": "NullPool"}` on the Superset DuckDB connection (Part E), or `docker compose --profile bi restart superset`, then re-run the task. |
+| `bsdtar: could not chdir to 'data/source'` | The folder doesn't exist | `mkdir -p data/source`, then repeat B2 step 4. |
+| `airflow-init` shows `Exited (1)` | Usually the database wasn't ready, or bad `.env` values | `docker compose logs airflow-init`. Fix `.env` (letters/numbers only), then `docker compose up -d`. |
+| `PermissionError` on `/opt/airflow/logs` | `AIRFLOW_UID` doesn't match your user | Set `AIRFLOW_UID=$(id -u)` in `.env`, run `sudo chown -R $(id -u):$(id -g) airflow/logs warehouse data`, then `docker compose down && docker compose up -d`. |
+| `exec … no such file or directory` or `$'\r': command not found` | Windows (CRLF) line endings | `git config --global core.autocrlf input`, delete the folder, and clone again (B1). |
+| Postgres schemas missing; doctor says "schemas not found" | The init script only runs on an **empty** database volume | `docker compose down -v && docker compose up -d` (⚠️ deletes database data). |
+| Airflow UI shows no DAGs | None added yet, or the scheduler hasn't scanned yet | Wait about 30 s. Check `docker compose exec airflow-scheduler airflow dags list-import-errors`. |
+| Airflow shows a red "Broken DAG" banner | Python error in a DAG file | Click the banner to see the traceback, fix the file, save; it reloads automatically. |
+| Superset: `IO Error: Could not set lock on file` | A pipeline task is writing to DuckDB at the same moment | Wait for the running DAG to finish, then refresh the chart. |
+| Superset: DuckDB connection test fails | Gold DAGs haven't created the file yet | Run the Gold DAG first (Part D). |
+| Grafana data source test fails | `.env` Postgres credentials changed after the first start | `docker compose down -v && docker compose up -d` (⚠️ deletes DB data), or set the old values back. |
+| Very slow builds/runs | Repo under `/mnt/c/…`, or low memory | Re-clone into `~` (B1); raise memory (A3). |
+| `bsdtar: Error opening archive` | Wrong path or file name | Run `find /mnt/c/Users/<WindowsUser> -maxdepth 4 -name 'Pharma*.rar'` and use the exact path it prints, inside quotes. |
+| Laptop very slow while Docker runs | WSL using too much RAM | Lower `memory=` in `.wslconfig`, run `wsl --shutdown`, and stop the stack when you're not using it. |
+
+**Logs for every service**
+```bash
+docker compose --profile bi logs --tail 100 <service>   # postgres | airflow-init | airflow-webserver | airflow-scheduler | grafana | superset-init | superset
+```
+
+---
+
+## Part G: Reset or uninstall
+
+```bash
+# Restart all containers (keeps data)
+docker compose --profile bi restart
+
+# Rebuild images from scratch (e.g. after requirements changed and something seems stale)
+docker compose --profile bi build --no-cache && docker compose --profile bi up -d
+
+# ⚠️ Reset everything: deletes ALL database, Grafana and Superset data (code and dataset files are kept)
+docker compose --profile bi down -v
+rm -f warehouse/*.duckdb warehouse/*.wal
+docker compose up -d --build
+
+# Free disk space used by old images/build cache
+docker system prune
+```
+
+**Uninstall completely:** run `docker compose --profile bi down -v`, then uninstall Docker Desktop (Windows **Settings → Apps**). Optionally remove Ubuntu with `wsl --unregister Ubuntu` in PowerShell.
+
+> ⚠️ `wsl --unregister Ubuntu` **deletes everything inside Ubuntu, including the repo**. Push your work first.
+
+---
+
+## Appendix
+
+### Pinned versions
+
+| Component | Version | Defined in |
+|---|---|---|
+| Apache Airflow | 2.10.5 (Python 3.11) | `infra/airflow/Dockerfile`, `docker-compose.yml` |
+| PostgreSQL | 16 | `docker-compose.yml` |
+| DuckDB | 1.1.3 | `infra/airflow/requirements.txt`, `infra/superset/Dockerfile` |
+| Grafana | 11.3.0 | `docker-compose.yml` |
+| Apache Superset | 4.1.1 | `infra/superset/Dockerfile` |
+
+### Repository layout
+See §10 of [DWH Project.md](DWH%20Project.md).
+
+### macOS / Linux
+Skip Part A. Install Git and Docker Desktop (macOS) or Docker Engine (Linux), clone anywhere, then follow Part B. On macOS, extract the dataset with the built-in `tar` instead of `bsdtar`. On Linux without Docker Desktop, give Docker at least 6 GB of RAM.

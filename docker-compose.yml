@@ -1,0 +1,205 @@
+# =====================================================================
+#  Pharma DWH: local stack
+#
+#  Core (always):  postgres, airflow-init, airflow-webserver, airflow-scheduler, grafana
+#  BI (optional):  superset-init, superset         -> add  --profile bi
+#
+#  Start core:          docker compose up -d --build
+#  Start core + BI:     docker compose --profile bi up -d --build
+#  Stop (keep data):    docker compose --profile bi stop
+#  Status:              docker compose --profile bi ps
+# =====================================================================
+name: pharma-dwh
+
+x-airflow-common: &airflow-common
+  build:
+    context: ./infra/airflow
+  image: pharma-dwh/airflow:2.10.5
+  user: "${AIRFLOW_UID:-1000}:0"
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-}
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: utc
+    AIRFLOW__WEBSERVER__SECRET_KEY: pharma-dwh-local-webserver-secret
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "30"
+    # Project code: DAGs import from the pharma_dwh package in /opt/airflow/src
+    PYTHONPATH: /opt/airflow/src
+    # Connection to the warehouse database (Bronze / Silver / observability), usable as conn_id "pharma_dwh_pg"
+    AIRFLOW_CONN_PHARMA_DWH_PG: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/pharma_dwh
+    # Paths used by the project code inside the containers
+    PHARMA_DATA_DIR: /opt/airflow/data
+    PHARMA_SQL_DIR: /opt/airflow/sql
+    PHARMA_DUCKDB_PATH: /opt/airflow/warehouse/pharma_dwh.duckdb
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - ./airflow/plugins:/opt/airflow/plugins
+    - ./airflow/config:/opt/airflow/config
+    - ./airflow/logs:/opt/airflow/logs
+    - ./src:/opt/airflow/src
+    - ./sql:/opt/airflow/sql
+    - ./data:/opt/airflow/data
+    - ./warehouse:/opt/airflow/warehouse
+  depends_on: &airflow-depends
+    postgres:
+      condition: service_healthy
+
+services:
+  # ------------------------------------------------------------------
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP (-h localhost) on purpose: during first-boot init, Postgres runs a temporary socket-only
+      # server, so this only passes once the real server is up AND the pharma_dwh database exists.
+      test: ["CMD-SHELL", "pg_isready -h localhost -U ${POSTGRES_USER} -d pharma_dwh && psql -h localhost -U ${POSTGRES_USER} -d pharma_dwh -tAc 'select 1' > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # One-off job: creates/upgrades Airflow's metadata DB and the admin user, then exits.
+  airflow-init:
+    <<: *airflow-common
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        airflow db migrate
+        if airflow users list | grep -qw "${AIRFLOW_ADMIN_USER}"; then
+          echo "Airflow admin user already exists."
+        else
+          airflow users create --username "${AIRFLOW_ADMIN_USER}" --password "${AIRFLOW_ADMIN_PASSWORD}" \
+            --firstname Admin --lastname User --role Admin --email admin@example.com
+        fi
+        echo "airflow-init finished OK."
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "${AIRFLOW_PORT:-8080}:8080"
+    depends_on:
+      <<: *airflow-depends
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    depends_on:
+      <<: *airflow-depends
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # read by bi/grafana/provisioning/datasources/postgres.yml
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./bi/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./bi/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # BI profile (optional): docker compose --profile bi up -d --build
+  superset-init:
+    profiles: ["bi"]
+    build:
+      context: ./infra/superset
+    image: pharma-dwh/superset:4.1.1
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
+    volumes:
+      - superset-home:/app/superset_home
+      - ./infra/superset/superset_config.py:/app/pythonpath/superset_config.py:ro
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        superset db upgrade
+        superset fab create-admin --username "${SUPERSET_ADMIN_USER}" --password "${SUPERSET_ADMIN_PASSWORD}" \
+          --firstname Admin --lastname User --email admin@example.com || echo "Superset admin may already exist."
+        superset init
+        echo "superset-init finished OK."
+    restart: "no"
+
+  superset:
+    profiles: ["bi"]
+    build:
+      context: ./infra/superset
+    image: pharma-dwh/superset:4.1.1
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
+    ports:
+      - "${SUPERSET_PORT:-8088}:8088"
+    volumes:
+      - superset-home:/app/superset_home
+      - ./infra/superset/superset_config.py:/app/pythonpath/superset_config.py:ro
+      # Gold layer (DuckDB file); Superset only ever reads it
+      - ./warehouse:/app/warehouse:ro
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8088/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  grafana-data:
+  superset-home:

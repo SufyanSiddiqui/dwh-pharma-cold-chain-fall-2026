@@ -1,0 +1,12 @@
+# Grafana loads every dashboard JSON found in bi/grafana/dashboards/ (mounted at /var/lib/grafana/dashboards).
+apiVersion: 1
+
+providers:
+  - name: pharma-dwh
+    folder: Pharma DWH
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
