@@ -10,6 +10,10 @@ An automated data engineering pipeline that builds a data warehouse and BI dashb
 
 Project requirements, design and decisions: [DWH Project.md](DWH%20Project.md).
 
+![Architecture](docs/diagrams/architecture.svg)
+
+*Editable source: [docs/diagrams/architecture.svg](docs/diagrams/architecture.svg) · high-resolution PNG for reports and slides: [docs/diagrams/architecture.png](docs/diagrams/architecture.png)*
+
 ---
 
 ## How to use this guide

@@ -84,6 +84,10 @@ MEDICINE · MANUFACTURING_BATCH · SHIPMENT, SHIPMENT_LINE · WAREHOUSE, WAREHOU
 
 **Decision (2026-11-14): Postgres is the source side (ODS) only. All three Medallion layers live in DuckDB, one file per layer.**
 
+![Architecture](docs/diagrams/architecture.svg)
+
+*Diagram source: `docs/diagrams/architecture.svg` (hand-written SVG; edit it in any text editor or in Inkscape/draw.io). PNG export for the report/PPT: `docs/diagrams/architecture.png` (3600×2220). Keep both in sync when the architecture changes.*
+
 | Spec layer | Our layer | Tech / location | What lives there |
 |---|---|---|---|
 | Data Oversampling | **Landing zone** | Python generator → `data/landing/{batch,stream}` | New batch files (`.xlsx`) and stream events |

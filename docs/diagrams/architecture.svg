@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1110" width="1800" height="1110" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Pharma Cold Chain DWH: Architecture</title>
+  <defs>
+    <marker id="a-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <marker id="a-metric" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E8590C"/></marker>
+    <marker id="a-orch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#017CEE"/></marker>
+    <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.12"/></filter>
+    <style>
+      .t   { font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .b   { font-size: 12.5px; fill: #334155; }
+      .s   { font-size: 11.5px; fill: #475569; }
+      .h   { font-size: 15px; font-weight: 700; }
+      .chip{ font-size: 12px; fill: #0F172A; }
+      .lbl { font-size: 11px; fill: #475569; font-style: italic; }
+      .data   { stroke: #334155; stroke-width: 2; fill: none; marker-end: url(#a-data); }
+      .metric { stroke: #E8590C; stroke-width: 1.8; fill: none; stroke-dasharray: 7 5; marker-end: url(#a-metric); }
+      .orch   { stroke: #017CEE; stroke-width: 1.6; fill: none; stroke-dasharray: 2 4; marker-end: url(#a-orch); }
+      .gray   { stroke: #94A3B8; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; marker-end: url(#a-gray); }
+    </style>
+  </defs>
+
+  <!-- background (keeps it readable in GitHub dark mode) -->
+  <rect x="0" y="0" width="1800" height="1110" fill="#FFFFFF"/>
+
+  <!-- ===================== TITLE ===================== -->
+  <text x="40" y="50" font-size="26" font-weight="800" fill="#0F172A">Pharma Cold Chain DWH: Architecture</text>
+  <text x="40" y="76" font-size="14" fill="#475569">Airflow-orchestrated pipeline · PostgreSQL source / ODS · DuckDB Medallion (Bronze → Silver → Gold) · Superset BI + Grafana observability</text>
+
+  <!-- ===================== AIRFLOW BAR ===================== -->
+  <rect x="40" y="100" width="1720" height="86" rx="12" fill="#E8F4FD" stroke="#017CEE" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="60" y="128" class="h" fill="#015FB4">Apache Airflow 2.10.5 · orchestration (LocalExecutor)</text>
+  <g class="chip">
+    <rect x="60"   y="142" width="110" height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="115"  y="162" text-anchor="middle">generation</text>
+    <rect x="182"  y="142" width="110" height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="237"  y="162" text-anchor="middle">ingestion</text>
+    <rect x="304"  y="142" width="90"  height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="349"  y="162" text-anchor="middle">bronze</text>
+    <rect x="406"  y="142" width="90"  height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="451"  y="162" text-anchor="middle">silver</text>
+    <rect x="508"  y="142" width="270" height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="643"  y="162" text-anchor="middle">gold: sdi · inventory · traceability</text>
+    <rect x="790"  y="142" width="310" height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="945"  y="162" text-anchor="middle">orchestration: master DAG · sensors · SLA</text>
+    <rect x="1112" y="142" width="250" height="30" rx="15" fill="#FFF4E5" stroke="#F59E0B"/><text x="1237" y="162" text-anchor="middle">pool duckdb_writer = 1 slot</text>
+  </g>
+
+  <!-- orchestration arrows -->
+  <path class="orch" d="M170,186 V218"/>
+  <path class="orch" d="M475,186 V218"/>
+  <path class="orch" d="M795,186 V218"/>
+  <path class="orch" d="M1200,186 V218"/>
+  <text x="180" y="208" class="lbl" fill="#017CEE">triggers</text>
+
+  <!-- ===================== PANELS ===================== -->
+  <rect x="40"   y="220" width="260" height="650" rx="14" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5"/>
+  <text x="60"   y="248" class="h" fill="#475569">1 · Sources &amp; Generation</text>
+
+  <rect x="345"  y="220" width="260" height="650" rx="14" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5"/>
+  <text x="365"  y="248" class="h" fill="#0369A1">2 · Ingestion</text>
+
+  <rect x="650"  y="220" width="290" height="650" rx="14" fill="#EEF3F8" stroke="#336791" stroke-width="1.5"/>
+  <text x="670"  y="248" class="h" fill="#336791">3 · Source / ODS · PostgreSQL 16</text>
+
+  <rect x="985"  y="220" width="430" height="650" rx="14" fill="#FFFCF0" stroke="#D9A400" stroke-width="1.5"/>
+  <text x="1005" y="248" class="h" fill="#946F00">4 · Medallion layers · DuckDB 1.1.3</text>
+
+  <rect x="1460" y="220" width="300" height="650" rx="14" fill="#F7FAF7" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="1480" y="248" class="h" fill="#2E7D32">5 · Consumption</text>
+
+  <!-- ===================== 1 · SOURCES ===================== -->
+  <rect x="60" y="270" width="220" height="90" rx="10" fill="#FFFFFF" stroke="#94A3B8" filter="url(#shadow)"/>
+  <text x="170" y="296" class="t" text-anchor="middle">Historical dataset</text>
+  <text x="170" y="318" class="b" text-anchor="middle">7 CSV files · 2023 – 2025</text>
+  <text x="170" y="338" class="b" text-anchor="middle">≈ 934k rows · data/source/</text>
+
+  <rect x="60" y="390" width="220" height="100" rx="10" fill="#FFFFFF" stroke="#94A3B8" filter="url(#shadow)"/>
+  <text x="170" y="416" class="t" text-anchor="middle">Data Generator</text>
+  <text x="170" y="438" class="b" text-anchor="middle">Python oversampling</text>
+  <text x="170" y="457" class="b" text-anchor="middle">new rows for all 7 sources</text>
+  <text x="170" y="476" class="b" text-anchor="middle">2 refresh periods per mart</text>
+
+  <rect x="60" y="520" width="220" height="125" rx="10" fill="#FFFFFF" stroke="#94A3B8" filter="url(#shadow)"/>
+  <text x="170" y="546" class="t" text-anchor="middle">Landing zone</text>
+  <rect x="72" y="562" width="196" height="28" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="170" y="581" class="chip" text-anchor="middle">batch/ → .xlsx per domain</text>
+  <rect x="72" y="600" width="196" height="28" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="170" y="619" class="chip" text-anchor="middle">stream/ → IoT events</text>
+
+  <rect x="60" y="690" width="220" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-dasharray="4 3"/>
+  <text x="170" y="718" class="t" text-anchor="middle" fill="#64748B">Archive / Rejected</text>
+  <text x="170" y="740" class="s" text-anchor="middle">data/archive · data/rejected</text>
+
+  <path class="data" d="M170,490 V518"/>
+
+  <!-- ===================== 2 · INGESTION ===================== -->
+  <rect x="365" y="275" width="220" height="80" rx="10" fill="#FFFFFF" stroke="#38BDF8" filter="url(#shadow)"/>
+  <text x="475" y="301" class="t" text-anchor="middle">Seed Loader</text>
+  <text x="475" y="322" class="b" text-anchor="middle">one-time historical load</text>
+  <text x="475" y="341" class="b" text-anchor="middle">CSV → ods (bulk COPY)</text>
+
+  <rect x="365" y="380" width="220" height="80" rx="10" fill="#FFFFFF" stroke="#38BDF8" filter="url(#shadow)"/>
+  <text x="475" y="406" class="t" text-anchor="middle">File Watcher</text>
+  <text x="475" y="427" class="b" text-anchor="middle">watchdog</text>
+  <text x="475" y="446" class="b" text-anchor="middle">detects new .xlsx files</text>
+
+  <rect x="365" y="490" width="220" height="80" rx="10" fill="#FFFFFF" stroke="#38BDF8" filter="url(#shadow)"/>
+  <text x="475" y="516" class="t" text-anchor="middle">Ingestion API</text>
+  <text x="475" y="537" class="b" text-anchor="middle">FastAPI · POST /ingest</text>
+  <text x="475" y="556" class="b" text-anchor="middle">parse · check schema · load</text>
+
+  <rect x="365" y="600" width="220" height="80" rx="10" fill="#FFFFFF" stroke="#38BDF8" filter="url(#shadow)"/>
+  <text x="475" y="626" class="t" text-anchor="middle">Stream Consumer</text>
+  <text x="475" y="647" class="b" text-anchor="middle">micro-batch every 1–5 min</text>
+  <text x="475" y="666" class="b" text-anchor="middle">validate · commit</text>
+
+  <rect x="365" y="715" width="220" height="115" rx="10" fill="#FFF7ED" stroke="#E8590C" stroke-dasharray="6 4"/>
+  <text x="475" y="741" class="t" text-anchor="middle" fill="#C2410C">Ingestion metrics</text>
+  <text x="475" y="764" class="s" text-anchor="middle">batch: load time · rows · success %</text>
+  <text x="475" y="784" class="s" text-anchor="middle">stream: events/s · latency</text>
+  <text x="475" y="804" class="s" text-anchor="middle">malformed / dropped rows</text>
+
+  <!-- flows into ingestion -->
+  <path class="data" d="M280,315 H363"/>
+  <path class="data" d="M268,576 H318 V420 H363"/>
+  <path class="data" d="M475,460 V488"/>
+  <path class="data" d="M268,614 H333 V640 H363"/>
+  <path class="gray" d="M365,560 H350 V725 H282"/>
+
+  <!-- ===================== 3 · POSTGRES ===================== -->
+  <rect x="670" y="270" width="250" height="330" rx="10" fill="#FFFFFF" stroke="#336791" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="795" y="296" class="t" text-anchor="middle" fill="#1E3A5F">schema: ods</text>
+  <text x="795" y="316" class="s" text-anchor="middle">Operational Data Store (staging)</text>
+  <text x="795" y="333" class="s" text-anchor="middle">raw · append-only</text>
+  <g class="chip">
+    <rect x="685" y="346" width="220" height="24" rx="5" fill="#E6EEF6" stroke="#B4C7DB"/><text x="697" y="363">ods.master_data</text>
+    <rect x="685" y="376" width="220" height="24" rx="5" fill="#E6EEF6" stroke="#B4C7DB"/><text x="697" y="393">ods.manufacturing</text>
+    <rect x="685" y="406" width="220" height="24" rx="5" fill="#E6EEF6" stroke="#B4C7DB"/><text x="697" y="423">ods.manufacturer_delivery</text>
+    <rect x="685" y="436" width="220" height="24" rx="5" fill="#E6EEF6" stroke="#B4C7DB"/><text x="697" y="453">ods.warehouse_snapshot</text>
+    <rect x="685" y="466" width="220" height="24" rx="5" fill="#E6EEF6" stroke="#B4C7DB"/><text x="697" y="483">ods.pharmacy_sales</text>
+    <rect x="685" y="496" width="220" height="24" rx="5" fill="#E6EEF6" stroke="#B4C7DB"/><text x="697" y="513">ods.hospital_demand</text>
+    <rect x="685" y="526" width="220" height="24" rx="5" fill="#E6EEF6" stroke="#B4C7DB"/><text x="697" y="543">ods.iot_reading</text>
+  </g>
+  <text x="795" y="580" class="s" text-anchor="middle">+ _batch_id · _source_file · _ingested_at</text>
+
+  <rect x="670" y="640" width="250" height="200" rx="10" fill="#FFFFFF" stroke="#E8590C" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="795" y="666" class="t" text-anchor="middle" fill="#C2410C">schema: observability</text>
+  <text x="795" y="684" class="s" text-anchor="middle">pipeline metrics for Grafana</text>
+  <g class="chip">
+    <rect x="685" y="696" width="220" height="22" rx="5" fill="#FFF1E6" stroke="#F7B58A"/><text x="697" y="712">batch_load_log</text>
+    <rect x="685" y="723" width="220" height="22" rx="5" fill="#FFF1E6" stroke="#F7B58A"/><text x="697" y="739">stream_log</text>
+    <rect x="685" y="750" width="220" height="22" rx="5" fill="#FFF1E6" stroke="#F7B58A"/><text x="697" y="766">storage_metrics</text>
+    <rect x="685" y="777" width="220" height="22" rx="5" fill="#FFF1E6" stroke="#F7B58A"/><text x="697" y="793">query_log</text>
+    <rect x="685" y="804" width="220" height="22" rx="5" fill="#FFF1E6" stroke="#F7B58A"/><text x="697" y="820">extract_watermark</text>
+  </g>
+
+  <!-- flows into Postgres -->
+  <path class="data" d="M585,315 H668"/>
+  <path class="data" d="M585,530 H668"/>
+  <path class="data" d="M585,640 H628 V575 H668"/>
+  <path class="metric" d="M585,772 H668"/>
+
+  <!-- ===================== 4 · DUCKDB MEDALLION ===================== -->
+  <!-- Bronze -->
+  <rect x="1010" y="270" width="380" height="150" rx="10" fill="#F6E3D2" stroke="#A0522D" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="1010" y="270" width="380" height="34" rx="10" fill="#C27C4A"/>
+  <rect x="1010" y="292" width="380" height="12" fill="#C27C4A"/>
+  <text x="1200" y="293" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">BRONZE · bronze.duckdb</text>
+  <text x="1200" y="330" class="b" text-anchor="middle">immutable, append-only raw history of the ODS</text>
+  <text x="1200" y="352" class="b" text-anchor="middle">one table per source + _extract_batch_id</text>
+  <text x="1200" y="374" class="b" text-anchor="middle">incremental extract from the ODS (watermark)</text>
+  <text x="1200" y="398" class="s" text-anchor="middle">nothing reloaded · nothing truncated</text>
+
+  <!-- Silver -->
+  <rect x="1010" y="455" width="380" height="150" rx="10" fill="#EEF0F3" stroke="#6B7280" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="1010" y="455" width="380" height="34" rx="10" fill="#8C939D"/>
+  <rect x="1010" y="477" width="380" height="12" fill="#8C939D"/>
+  <text x="1200" y="478" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">SILVER · silver.duckdb</text>
+  <text x="1200" y="515" class="b" text-anchor="middle">validated · typed · deduplicated</text>
+  <text x="1200" y="537" class="b" text-anchor="middle">normalized entities (guide's OLTP model)</text>
+  <text x="1200" y="559" class="b" text-anchor="middle">derived attributes (e.g. 3-way sales channel)</text>
+  <text x="1200" y="583" class="s" text-anchor="middle">quarantine_* tables for rejected rows</text>
+
+  <!-- Gold -->
+  <rect x="1010" y="640" width="380" height="200" rx="10" fill="#FBF1CC" stroke="#B8860B" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="1010" y="640" width="380" height="34" rx="10" fill="#C9A227"/>
+  <rect x="1010" y="662" width="380" height="12" fill="#C9A227"/>
+  <text x="1200" y="663" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">GOLD · gold.duckdb</text>
+  <text x="1200" y="699" class="b" text-anchor="middle">conformed dimensions (SCD2 · junk · role-playing)</text>
+  <g class="chip">
+    <rect x="1025" y="712" width="112" height="28" rx="6" fill="#FFFFFF" stroke="#D9B84A"/><text x="1081" y="731" text-anchor="middle">SDI mart</text>
+    <rect x="1144" y="712" width="112" height="28" rx="6" fill="#FFFFFF" stroke="#D9B84A"/><text x="1200" y="731" text-anchor="middle">Inventory mart</text>
+    <rect x="1263" y="712" width="112" height="28" rx="6" fill="#FFFFFF" stroke="#D9B84A"/><text x="1319" y="731" text-anchor="middle">Traceability</text>
+    <rect x="1025" y="748" width="170" height="28" rx="6" fill="#FFFFFF" stroke="#D9B84A"/><text x="1110" y="767" text-anchor="middle">Fact constellation</text>
+    <rect x="1205" y="748" width="170" height="28" rx="6" fill="#FFFFFF" stroke="#D9B84A"/><text x="1290" y="767" text-anchor="middle">Summary / aggregates</text>
+  </g>
+  <text x="1200" y="800" class="b" text-anchor="middle">analytical query layer · sub-second target</text>
+  <text x="1200" y="822" class="s" text-anchor="middle">facts partitioned / sorted by date</text>
+
+  <!-- flows: ODS -> Bronze -> Silver -> Gold -->
+  <path class="data" d="M920,330 H962 V345 H1008"/>
+  <text x="962" y="322" class="lbl" text-anchor="middle">extract</text>
+  <path class="data" d="M1200,420 V453"/>
+  <text x="1212" y="442" class="lbl">clean · validate · conform</text>
+  <path class="data" d="M1200,605 V638"/>
+  <text x="1212" y="627" class="lbl">dimensional modeling</text>
+  <!-- layer metrics back to observability -->
+  <path class="metric" d="M1010,812 H922"/>
+  <text x="962" y="804" class="lbl" text-anchor="middle" fill="#C2410C">metrics</text>
+
+  <!-- ===================== 5 · CONSUMPTION ===================== -->
+  <rect x="1480" y="270" width="260" height="300" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1610" y="296" class="t" text-anchor="middle" fill="#1B5E20">Apache Superset 4.1.1</text>
+  <text x="1610" y="316" class="s" text-anchor="middle">BI dashboards</text>
+  <text x="1610" y="333" class="s" text-anchor="middle">reads gold.duckdb · read-only</text>
+  <g class="chip">
+    <rect x="1492" y="347" width="236" height="32" rx="6" fill="#E8F5E9" stroke="#A5D6A7"/><text x="1610" y="368" text-anchor="middle">Sales &amp; Demand (Phase 1)</text>
+    <rect x="1492" y="389" width="236" height="32" rx="6" fill="#E8F5E9" stroke="#A5D6A7"/><text x="1610" y="410" text-anchor="middle">Inventory &amp; Expiry (Phase 2)</text>
+    <rect x="1492" y="431" width="236" height="32" rx="6" fill="#E8F5E9" stroke="#A5D6A7"/><text x="1610" y="452" text-anchor="middle">Cold Chain &amp; Traceability (Ph. 3)</text>
+    <rect x="1492" y="473" width="236" height="32" rx="6" fill="#C8E6C9" stroke="#66BB6A"/><text x="1610" y="494" text-anchor="middle" font-weight="700">360° Inventory Intelligence (Ph. 4)</text>
+  </g>
+  <text x="1610" y="540" class="s" text-anchor="middle">refreshed ≥ 2× per mart in the demo</text>
+
+  <rect x="1480" y="610" width="260" height="230" rx="10" fill="#FFFFFF" stroke="#E8590C" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1610" y="636" class="t" text-anchor="middle" fill="#C2410C">Grafana 11.3</text>
+  <text x="1610" y="655" class="s" text-anchor="middle">Data Engineering observability</text>
+  <g class="chip">
+    <rect x="1492" y="668" width="236" height="30" rx="6" fill="#FFF1E6" stroke="#F7B58A"/><text x="1610" y="688" text-anchor="middle">Batch ingestion</text>
+    <rect x="1492" y="706" width="236" height="30" rx="6" fill="#FFF1E6" stroke="#F7B58A"/><text x="1610" y="726" text-anchor="middle">Streaming ingestion</text>
+    <rect x="1492" y="744" width="236" height="30" rx="6" fill="#FFF1E6" stroke="#F7B58A"/><text x="1610" y="764" text-anchor="middle">Storage</text>
+    <rect x="1492" y="782" width="236" height="30" rx="6" fill="#FFF1E6" stroke="#F7B58A"/><text x="1610" y="802" text-anchor="middle">Query performance</text>
+  </g>
+
+  <!-- Gold -> Superset -->
+  <path class="data" d="M1390,690 H1430 V420 H1478"/>
+  <text x="1444" y="560" class="lbl" transform="rotate(-90 1444 560)" text-anchor="middle">read-only</text>
+  <!-- observability -> Grafana (routed under the panels) -->
+  <path class="metric" d="M795,840 V890 H1610 V842"/>
+  <text x="1200" y="884" class="lbl" text-anchor="middle" fill="#C2410C">metrics feed the DE dashboards</text>
+
+  <!-- ===================== DOCKER BAR ===================== -->
+  <rect x="40" y="910" width="1720" height="84" rx="12" fill="#EAF2FE" stroke="#1D63ED" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="60" y="938" class="h" fill="#1D63ED">Docker Compose · Windows 11 + WSL2 (Ubuntu) · one command: docker compose up -d</text>
+  <g class="chip">
+    <rect x="60"   y="952" width="100" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="110"  y="971" text-anchor="middle">postgres:16</text>
+    <rect x="172"  y="952" width="140" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="242"  y="971" text-anchor="middle">airflow-webserver</text>
+    <rect x="324"  y="952" width="140" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="394"  y="971" text-anchor="middle">airflow-scheduler</text>
+    <rect x="476"  y="952" width="170" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="561"  y="971" text-anchor="middle">airflow-init (one-off)</text>
+    <rect x="658"  y="952" width="110" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="713"  y="971" text-anchor="middle">grafana:11.3</text>
+    <rect x="780"  y="952" width="210" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="885"  y="971" text-anchor="middle">superset:4.1.1 (profile: bi)</text>
+    <rect x="1002" y="952" width="400" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="1202" y="971" text-anchor="middle">bind mounts: data/ · warehouse/ · dags/ · src/ · sql/</text>
+  </g>
+
+  <!-- ===================== LEGEND ===================== -->
+  <g transform="translate(40,1030)">
+    <text x="0" y="14" font-size="13" font-weight="700" fill="#0F172A">Legend</text>
+    <path class="data"   d="M70,10 H120"/>   <text x="128" y="14" class="b">data flow</text>
+    <path class="metric" d="M215,10 H265"/>  <text x="273" y="14" class="b">pipeline metrics → observability</text>
+    <path class="orch"   d="M480,10 H530"/>  <text x="538" y="14" class="b">orchestrated by Airflow</text>
+    <path class="gray"   d="M710,10 H760"/>  <text x="768" y="14" class="b">processed files moved</text>
+    <rect x="930"  y="2" width="16" height="16" rx="3" fill="#C27C4A"/><text x="952"  y="14" class="b">Bronze</text>
+    <rect x="1015" y="2" width="16" height="16" rx="3" fill="#8C939D"/><text x="1037" y="14" class="b">Silver</text>
+    <rect x="1095" y="2" width="16" height="16" rx="3" fill="#C9A227"/><text x="1117" y="14" class="b">Gold</text>
+    <rect x="1170" y="2" width="16" height="16" rx="3" fill="#336791"/><text x="1192" y="14" class="b">PostgreSQL</text>
+    <text x="0" y="44" class="s">One DuckDB file per layer; every DuckDB write runs in the 1-slot pool, so writes never collide. Superset only reads gold.duckdb (read-only, NullPool).</text>
+  </g>
+</svg>
