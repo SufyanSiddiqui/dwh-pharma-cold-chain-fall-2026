@@ -34,9 +34,11 @@ We follow a strict **Medallion architecture** (Bronze → Silver → Gold). The 
 
 **What exists today**
 - ✅ Dataset extracted into `data/source/`. Row counts match the spec exactly (verified, see §3).
-- ✅ Repository worktree scaffolded (see §10).
+- ✅ Repository worktree scaffolded (see §10) and pushed to the personal GitHub (see §12).
+- ✅ Docker stack, `.env.example`, health-check script and end-to-end Windows README (not yet run on real Docker).
+- ✅ Architecture decided (2026-11-14): **Postgres = source / ODS; Bronze, Silver and Gold = one DuckDB file each** (see §4).
 - ✅ Reference material in the project root: the spec, the `DAWH.DWH.Template.xlsx` design template, and a sample constellation workbook.
-- ❌ No code, no infrastructure, no design workbooks filled, no Git repo yet.
+- ❌ No pipeline code yet (DAGs, Python, SQL), no dashboards, no design workbooks filled.
 
 ---
 
@@ -80,28 +82,43 @@ MEDICINE · MANUFACTURING_BATCH · SHIPMENT, SHIPMENT_LINE · WAREHOUSE, WAREHOU
 
 ## 4. Medallion mapping: spec layers → our layers
 
-| Spec layer | Medallion layer | Tech | What lives there |
+**Decision (2026-11-14): Postgres is the source side (ODS) only. All three Medallion layers live in DuckDB, one file per layer.**
+
+| Spec layer | Our layer | Tech / location | What lives there |
 |---|---|---|---|
-| Data Oversampling | (pre-Bronze) **Landing zone** | Python generator, `data/landing/` | New batch files (`.xlsx`/`.csv`) and stream events |
-| Data Ingestion (API + file watcher) | **Bronze** | FastAPI + watchdog → **Postgres** schema `bronze` | Raw, as-is copies of each source, plus ingestion metadata (`_batch_id`, `_source_file`, `_ingested_at`). Append-only. This is the spec's **ODS/staging area**. |
-| Storage & Staging | **Silver** | **Postgres** schema `silver` | Cleaned, typed, validated, deduplicated, normalized entities (OLTP-like model from the guide). Rejected rows go to `silver.quarantine_*`. |
-| Transformation & Dimensional Modeling | **Gold** | **DuckDB** (`warehouse/pharma_dwh.duckdb`), reading Silver through DuckDB's `postgres` extension | Conformed dimensions, star schemas per mart, fact constellation |
-| Analytical Query & Optimization | **Gold (serving)** | DuckDB | Pre-aggregated summary tables, materialized aggregates, sorted/partitioned facts, analytical query library |
-| BI | **Consumption** | Superset / Power BI (BI) + Grafana (DE observability) | Mart dashboards + 4 DE dashboards + final 360° dashboard |
+| Data Oversampling | **Landing zone** | Python generator → `data/landing/{batch,stream}` | New batch files (`.xlsx`) and stream events |
+| Data Ingestion (API + file watcher) + Storage & Staging | **Source / ODS** | FastAPI + watchdog → **Postgres** `pharma_dwh.ods` | Raw, as-is ingested rows with ingestion metadata (`_batch_id`, `_source_file`, `_ingested_at`). Append-only. This is the spec's **ODS / staging area in an RDBMS**. It plays the company's operational system. |
+| (Medallion) | **Bronze** | DuckDB `warehouse/bronze.duckdb` | **Incremental, immutable history** of what was extracted from the ODS: one table per source, raw columns plus extraction metadata (`_extract_batch_id`, `_extracted_at`, `_source_table`). |
+| Transformation (cleansing) | **Silver** | DuckDB `warehouse/silver.duckdb` | Cleaned, typed, validated, deduplicated, normalized entities (the guide's OLTP model) + derived attributes (e.g. the 3-way channel). Rejected rows go to `quarantine_*` tables. |
+| Transformation & Dimensional Modeling | **Gold** | DuckDB `warehouse/gold.duckdb` | Conformed dimensions, star schemas per mart, fact constellation |
+| Analytical Query & Optimization | **Gold (serving)** | DuckDB `gold.duckdb` | Pre-aggregated summary tables, sorted/partitioned facts, analytical query library |
+| BI | **Consumption** | Superset (reads **only** `gold.duckdb`, read-only) + Grafana (Postgres `observability`) | Mart dashboards + 4 DE dashboards + final 360° dashboard |
 
-Cross-cutting: **`observability` schema in Postgres** stores metrics for the four DE dashboards (batch loads, stream stats, storage snapshots, query log).
+Cross-cutting: the **`observability` schema in Postgres** stores metrics for the four DE dashboards (batch loads, stream stats, storage snapshots, query log). Postgres suits it: many small writes from every component, and Grafana reads it natively.
 
 ```
- Generator ──► data/landing/{batch,stream} ──► File watcher ──► Ingestion API ──► PG.bronze
-                                                                                  │  (Airflow)
-                                                          validate/clean/conform  ▼
-                                                                               PG.silver ──► quarantine
-                                                                                  │  (Airflow, DuckDB ATTACH)
-                                                                                  ▼
-                                                     DuckDB gold: conformed dims · marts · constellation · aggregates
-                                                                                  │
-                                                                     BI dashboards  +  Grafana (PG.observability)
+ Generator ──► data/landing/{batch,stream} ──► File watcher ──► Ingestion API ──► Postgres ods   (source / ODS)
+                                                                                     │
+                                                         incremental extract (watermark), Airflow
+                                                                                     ▼
+                                       DuckDB  bronze.duckdb ──► silver.duckdb ──► gold.duckdb ──► Superset (BI)
+                                               raw history        clean/conformed   star schemas
+                                                                  + quarantine      + aggregates
+ every component ──► Postgres observability ──► Grafana (DE dashboards)
 ```
+
+**Why this split**
+- **Each engine does what it is good at.** Postgres (row-store, many writers) absorbs frequent small writes from the file watcher, the API and the 1–5 minute IoT stream. DuckDB (columnar, vectorized) runs the large batch transformations.
+- **One SQL dialect for the whole Medallion pipeline**, so there's no cross-engine hop between transformation layers.
+- **A realistic story**: an operational source system feeding an analytics platform, like OLTP feeding a lakehouse.
+- **The spec is still met**: ingested data is stored in an RDBMS (Postgres) as the ODS, and the marts are in DuckDB.
+
+**Mechanics and rules**
+- **ODS → Bronze is incremental**, using a watermark on `_ingested_at` / `_batch_id` per ODS table, stored in `observability`. Each run copies only new rows. Nothing is reloaded and nothing is truncated.
+- **The raw data exists twice (ODS and Bronze) on purpose.** The ODS is the *operational, mutable* copy and could be purged or corrected. Bronze is the *immutable, append-only history of what the warehouse received and when*. This goes in the report's assumptions.
+- **One file per layer** isolates BI from pipeline writes. Superset only locks against `gold.duckdb`, which is written only during Gold builds. Frequent Bronze loads never break dashboards, and the layers are physically visible on disk (the storage dashboard can show MB per layer with `os.path.getsize`, exactly as the spec suggests).
+- **Single-writer rule:** every Airflow task that writes a DuckDB file runs in the **`duckdb_writer` pool (1 slot)**, created by `airflow-init`, so DuckDB writes never collide. A layer reads the previous one with `ATTACH '<file>' (READ_ONLY)`.
+- **Resource caps:** every DuckDB connection sets `memory_limit` / `threads` from `DUCKDB_MEMORY_LIMIT` / `DUCKDB_THREADS` (default 2GB / 2) so it can't starve Postgres or Airflow. Spill files go to `warehouse/<layer>.duckdb.tmp/`, which is git-ignored.
 
 ---
 
@@ -113,21 +130,25 @@ Cross-cutting: **`observability` schema in Postgres** stores metrics for the fou
 - It is **modeled as an Airflow DAG** (`airflow/dags/generation/`).
 - **Deliverable:** a 1–2 page PDF covering the methodology (why this volume) and the stats (rows per file per refresh, date spans, distributions).
 
-### 5.2 Data Ingestion Layer: Bronze (batch 2% + streaming 2%)
-- The spec requires **an API for ingestion** and a **Python file watcher**. Design: `watchdog` watches `data/landing/batch/` → POSTs to the FastAPI `/ingest` endpoint → bulk loads into `bronze.*` → moves the file to `data/archive/` (or `data/rejected/`).
+### 5.2 Data Ingestion Layer: into the Postgres ODS (batch 2% + streaming 2%)
+- The spec requires **an API for ingestion** and a **Python file watcher**. Design: `watchdog` watches `data/landing/batch/` → POSTs to the FastAPI `/ingest` endpoint → bulk loads into `ods.*` → moves the file to `data/archive/` (or `data/rejected/`).
 - **Excel vs CSV.** The spec says "ingest the relevant Excel files". Plan:
   - **Initial historical load** from the CSVs. They hold the same data as the xlsx, and the xlsx is too large to parse in any reasonable time. We document this as an assumption.
   - **Incremental batches** from the generator are written as **`.xlsx` per domain**. That satisfies the Excel-ingestion requirement and gives the batch dashboard real per-file metrics.
-- **Streaming:** IoT (and optionally sales) events are emitted continuously. A micro-batch consumer, triggered by Airflow every 1–5 min, validates rows and commits them to `bronze.iot_reading`.
+- **Streaming:** IoT (and optionally sales) events are emitted continuously. A micro-batch consumer, triggered by Airflow every 1–5 min, validates rows and commits them to `ods.iot_reading`. Bronze then picks them up incrementally.
 - **Batch dashboard metrics:** load duration per file (s), rows processed per batch, batch success rate %. Chart: horizontal bar of duration per source file.
 - **Stream dashboard metrics:** throughput (events/s), end-to-end latency (db_insert_ts − source_event_ts), malformed/dropped count. Chart: throughput line over time.
 
-### 5.3 Storage & Staging Layer: Postgres Bronze/Silver (2%)
-- Validation rules (from Phase 1 tasks and extended): price > 0, valid dates, non-null SKU/IDs, FK existence, quantity ≥ 0, breach flags consistent with min/max temperatures.
-- **Dashboard metrics:** table row counts (dims and facts), storage footprint in MB (`pg_total_relation_size` / `pg_database_size`; the spec suggests `os.path.getsize`, which does not work cleanly with Dockerized PG, so we document this), and date-coverage span (2023–2025+). Chart: donut/stacked bar of storage share by the 7 source domains.
+### 5.3 Storage & Staging Layer: Postgres ODS + DuckDB layer files (2%)
+- Validation rules (applied ODS → Silver, from Phase 1 tasks and extended): price > 0, valid dates, non-null SKU/IDs, FK existence, quantity ≥ 0, breach flags consistent with min/max temperatures. Failing rows go to Silver `quarantine_*` tables with a reason code.
+- **Dashboard metrics:**
+  - **Row counts** for the ODS tables and for each DuckDB layer's tables (dims and facts).
+  - **Storage footprint (MB):** the ODS via `pg_total_relation_size` / `pg_database_size`, and each DuckDB layer via `os.path.getsize()` on `bronze|silver|gold.duckdb`, as the spec suggests.
+  - **Date-coverage span** (2023–2025+).
+  - Chart: donut/stacked bar of storage share by the 7 source domains and by layer.
 
 ### 5.4 Transformation & Dimensional Modeling: Gold (2.5%)
-- Star schemas / constellation in **DuckDB**, built by automated SQL inside Airflow (the spec hints at dbt, which is optional).
+- Bronze → Silver → Gold, all in **DuckDB**, built by automated SQL inside Airflow (the spec hints at dbt; dbt-duckdb remains an option because every layer is now DuckDB). Star schemas and the constellation live in `gold.duckdb`.
 - The spec requires: **Slowly Changing Dimensions, junk dimensions, role-playing dimensions, types of fact tables** ("etc."). Our interpretation adds SCD Type 1/2, the transactional / periodic / accumulating / factless fact types, and degenerate dimensions (the template's Fact.Table sheet asks for degenerate flags).
 
 ### 5.5 Analytical Query & Optimization Layer (2%)
@@ -234,8 +255,8 @@ Cross-cutting: **`observability` schema in Postgres** stores metrics for the fou
 | Concern | Choice | Why |
 |---|---|---|
 | Orchestration | Apache Airflow (Docker, LocalExecutor) | Required |
-| Bronze/Silver + observability | PostgreSQL 16 | Required ("use Postgres") |
-| Gold / marts | DuckDB (+ `postgres` extension to read Silver) | Suggested by spec; OLAP-native |
+| Source / ODS + observability | PostgreSQL 16 (`ods`, `observability` schemas) | Required ("ingested data … stored in RDBMS – use Postgres") |
+| Medallion: Bronze / Silver / Gold | DuckDB 1.1.3, one file per layer (`warehouse/{bronze,silver,gold}.duckdb`); the `postgres` extension extracts from the ODS | Spec suggests DuckDB for marts; columnar/OLAP-native; one SQL dialect |
 | Ingestion API | FastAPI | "Must implement an API" |
 | File watcher | `watchdog` | "Python-based automated file-watcher" |
 | Transformations | Plain SQL files run by Python tasks (dbt-duckdb optional) | Transparent to graders |
@@ -257,7 +278,14 @@ The work Mac is managed, so no third-party tools can be installed on it. Docker,
 
 What we **cannot** verify on the work Mac: anything that needs Postgres or DuckDB SQL dialects, Airflow parsing/imports, FastAPI, or `watchdog`. These are first exercised on the laptop, so expect a short fix-and-push loop on the first run. Setup steps for the laptop are in `README.md`.
 
-**Known gotcha:** DuckDB allows **one writer process**. If the BI tool holds the file open while Airflow writes, refreshes fail. Mitigations: BI opens it read-only and Airflow writes to a new file then swaps it atomically, **or** publish serving tables to a `gold_serving` schema in Postgres. To be decided in Phase 1.
+**DuckDB single-writer rule (resolved):** only one process may write a DuckDB file at a time, and a reader can't open it while it is being written. Handled by:
+- one file per layer, so BI only ever touches `gold.duckdb`;
+- the 1-slot Airflow pool `duckdb_writer` for every DuckDB write task;
+- Superset mounted read-only with `NullPool`, so it never holds the file open.
+
+If dashboards still error during Gold builds, the fallback is to build into `gold_next.duckdb` and swap it into place atomically.
+
+**DuckDB on Windows:** nothing to install. DuckDB is a Python library inside the Linux containers. The repo must live in the WSL filesystem (`~/…`), because file locks are unreliable on `/mnt/c`. Opening the files from Windows tools (DuckDB CLI / DBeaver via `\\wsl$`) must be read-only, only while no DAG runs, and with the same 1.1.x version.
 
 ---
 
@@ -295,24 +323,26 @@ DWH Project/
 │   ├── dags/
 │   │   ├── common/                default_args, callbacks, SLA/retry policies, helpers
 │   │   ├── generation/            oversampling DAG(s)
-│   │   ├── bronze/                batch ingest DAG, stream micro-batch DAG
-│   │   ├── silver/                validate / clean / conform DAGs
+│   │   ├── ingestion/             landing → Postgres ODS: seed load, batch (file watcher/API), stream micro-batch
+│   │   ├── bronze/                ODS → bronze.duckdb incremental extract (watermark)
+│   │   ├── silver/                bronze → silver.duckdb: validate / clean / conform / quarantine
 │   │   ├── gold/{conformed,sdi,inventory,traceability,constellation}/
 │   │   └── orchestration/         Phase 4 master DAG + cross-mart sensors
 │   ├── plugins/                   custom operators/sensors/hooks
 │   └── config/                    airflow connections/variables (non-secret)
 ├── src/pharma_dwh/                importable Python package (DAGs stay thin, logic lives here)
-│   ├── common/                    config, PG/DuckDB connections, logging
+│   ├── common/                    config, PG/DuckDB connections (with memory/thread caps), logging
 │   ├── generator/                 oversampling / synthetic data
-│   ├── ingestion/{api,watcher,stream}/
-│   ├── bronze/                    raw loaders
+│   ├── ingestion/{api,watcher,stream}/   writes to Postgres ODS
+│   ├── bronze/                    ODS → Bronze extract + watermark handling
 │   ├── silver/                    validation rules, cleaning, normalization
 │   ├── gold/{conformed,sdi,inventory,traceability,constellation}/  SCD logic, SK lookups, loaders
 │   └── observability/             metric collectors (batch/stream/storage/query)
 ├── sql/
-│   ├── bronze/ddl/                raw tables (PG)
-│   ├── silver/{ddl,transform,quality}/   cleaned entities, transforms, DQ checks (PG)
-│   ├── gold/conformed/{ddl,load}/        shared dims (DuckDB)
+│   ├── ods/ddl/                   raw ingested tables (Postgres)
+│   ├── bronze/{ddl,load}/         raw history tables + incremental extract (DuckDB, bronze.duckdb)
+│   ├── silver/{ddl,transform,quality}/   cleaned entities, transforms, DQ checks (DuckDB, silver.duckdb)
+│   ├── gold/conformed/{ddl,load}/        shared dims (DuckDB, gold.duckdb)
 │   ├── gold/{sdi,inventory,traceability,constellation}/{ddl,load,queries}/
 │   ├── gold/optimization/         summary tables, aggregates, partitioning
 │   └── observability/             metrics tables DDL (PG)
@@ -328,7 +358,7 @@ DWH Project/
 │   └── reference/                 spec and reference material
 ├── infra/{postgres/init,airflow}/ docker-compose support files
 ├── tests/{generator,ingestion,bronze,silver,gold}/
-└── warehouse/                     DuckDB file(s) (git-ignored)
+└── warehouse/                     bronze.duckdb, silver.duckdb, gold.duckdb (git-ignored)
 ```
 
 ---
@@ -337,7 +367,7 @@ DWH Project/
 
 **Step 0: Foundation**
 1. ✅ Git repo created and pushed to the **personal** GitHub (private), see §12. The dataset stays out of Git; the README tells people to download it.
-2. ✅ `docker-compose.yml` written. Postgres 16 (databases `airflow` + `pharma_dwh` with schemas bronze/silver/observability), Airflow **2.10.5** (LocalExecutor), Grafana 11.3 (Postgres data source provisioned), and Superset 4.1.1 behind the optional `bi` profile. The compose file validates offline (`docker compose config`). **Not yet run on real Docker**: the first `up` on the Windows laptop is the real test.
+2. ✅ `docker-compose.yml` written. Postgres 16 (databases `airflow` + `pharma_dwh` with schemas `ods`/`observability`), the `duckdb_writer` pool, Airflow **2.10.5** (LocalExecutor), Grafana 11.3 (Postgres data source provisioned), and Superset 4.1.1 behind the optional `bi` profile. The compose file validates offline (`docker compose config`). **Not yet run on real Docker**: the first `up` on the Windows laptop is the real test.
 3. ✅ `.env.example`, Airflow/Superset Dockerfiles, Postgres init script, and `scripts/doctor.sh` (pre/post health checks).
 4. ✅ `README.md`: end-to-end Windows (WSL2) setup guide that a person can follow alone.
 5. ⏳ Python config module (`src/pharma_dwh/common/`), done as part of Phase 1.
@@ -346,13 +376,14 @@ DWH Project/
 
 **Step 1: Phase 1 SDI (target 25 Nov)**
 1. Fill `docs/design/phase1_sdi.xlsx` (DAWH template).
-2. Bronze DDL + seed load of 01/05/06 from CSV, with batch metrics logging.
-3. File watcher + FastAPI ingestion for `.xlsx` increments.
-4. Silver: validation + normalized entities + quarantine.
-5. Gold: `dim_date`, `dim_medicine` (SCD2), `dim_pharmacy`, `dim_hospital`, junk dim, `fact_sales`, `fact_hospital_demand`.
-6. Query library + summary tables + query-timing wrapper.
-7. Generator (01/05/06 first) + DAG → refresh #1 and #2.
-8. SDI BI dashboard + batch/storage/query Grafana dashboards.
+2. ODS DDL (Postgres) + seed load of 01/05/06 from CSV, with batch metrics logging.
+3. File watcher + FastAPI ingestion for `.xlsx` increments into the ODS.
+4. Bronze: incremental ODS → `bronze.duckdb` extract with watermarks.
+5. Silver: validation + normalized entities + quarantine in `silver.duckdb`.
+6. Gold (`gold.duckdb`): `dim_date`, `dim_medicine` (SCD2), `dim_pharmacy`, `dim_hospital`, junk dim, `fact_sales`, `fact_hospital_demand`.
+7. Query library + summary tables + query-timing wrapper.
+8. Generator (01/05/06 first) + DAG → refresh #1 and #2.
+9. SDI BI dashboard + batch/storage/query Grafana dashboards.
 
 **Step 2: Phase 2 Inventory (target 5 Dec):** extend the generator (02/03/04), snapshot partitioning, accumulating-snapshot batch fact, FEFO/expiry metrics, dashboards.
 

@@ -13,6 +13,7 @@ data/rejected/*
 # --- Warehouse files ---
 warehouse/*.duckdb
 warehouse/*.duckdb.wal
+warehouse/*.tmp/
 
 # --- Airflow runtime ---
 # keep the folder itself (Docker would otherwise create it as root and Airflow could not write logs)

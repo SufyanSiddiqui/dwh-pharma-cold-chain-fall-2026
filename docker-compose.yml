@@ -28,12 +28,19 @@ x-airflow-common: &airflow-common
     AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "30"
     # Project code: DAGs import from the pharma_dwh package in /opt/airflow/src
     PYTHONPATH: /opt/airflow/src
-    # Connection to the warehouse database (Bronze / Silver / observability), usable as conn_id "pharma_dwh_pg"
+    # Connection to the source database (ods + observability schemas), usable as conn_id "pharma_dwh_pg"
     AIRFLOW_CONN_PHARMA_DWH_PG: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/pharma_dwh
     # Paths used by the project code inside the containers
     PHARMA_DATA_DIR: /opt/airflow/data
     PHARMA_SQL_DIR: /opt/airflow/sql
-    PHARMA_DUCKDB_PATH: /opt/airflow/warehouse/pharma_dwh.duckdb
+    # Medallion layers: one DuckDB file per layer
+    PHARMA_DUCKDB_DIR: /opt/airflow/warehouse
+    PHARMA_DUCKDB_BRONZE: /opt/airflow/warehouse/bronze.duckdb
+    PHARMA_DUCKDB_SILVER: /opt/airflow/warehouse/silver.duckdb
+    PHARMA_DUCKDB_GOLD: /opt/airflow/warehouse/gold.duckdb
+    # Cap DuckDB's resources so it can't starve Postgres/Airflow (DuckDB defaults to 80% of RAM)
+    DUCKDB_MEMORY_LIMIT: ${DUCKDB_MEMORY_LIMIT:-2GB}
+    DUCKDB_THREADS: ${DUCKDB_THREADS:-2}
   volumes:
     - ./airflow/dags:/opt/airflow/dags
     - ./airflow/plugins:/opt/airflow/plugins
@@ -86,6 +93,9 @@ services:
           airflow users create --username "${AIRFLOW_ADMIN_USER}" --password "${AIRFLOW_ADMIN_PASSWORD}" \
             --firstname Admin --lastname User --role Admin --email admin@example.com
         fi
+        # DuckDB allows one writer per file: every task that writes a DuckDB layer uses this 1-slot pool,
+        # so writes run one at a time and never hit a lock conflict.
+        airflow pools set duckdb_writer 1 "Serialises writes to the DuckDB medallion files"
         echo "airflow-init finished OK."
     restart: "no"
 
@@ -184,7 +194,7 @@ services:
     volumes:
       - superset-home:/app/superset_home
       - ./infra/superset/superset_config.py:/app/pythonpath/superset_config.py:ro
-      # Gold layer (DuckDB file); Superset only ever reads it
+      # Medallion DuckDB files; Superset only ever reads gold.duckdb
       - ./warehouse:/app/warehouse:ro
     depends_on:
       superset-init:

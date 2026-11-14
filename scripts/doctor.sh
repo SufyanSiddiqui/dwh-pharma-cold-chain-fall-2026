@@ -232,8 +232,8 @@ check_internals() {
   section "Inside the stack"
   local schemas
   schemas=$(docker compose exec -T postgres psql -U "$POSTGRES_USER" -d pharma_dwh -tAc \
-    "select string_agg(schema_name, ',' order by schema_name) from information_schema.schemata where schema_name in ('bronze','silver','observability')" 2>/dev/null | tr -d '[:space:]')
-  if [ "$schemas" = "bronze,observability,silver" ]; then pass "Postgres: database pharma_dwh with schemas bronze, silver, observability"
+    "select string_agg(schema_name, ',' order by schema_name) from information_schema.schemata where schema_name in ('ods','observability')" 2>/dev/null | tr -d '[:space:]')
+  if [ "$schemas" = "observability,ods" ]; then pass "Postgres: database pharma_dwh with schemas ods, observability"
   else fail "Postgres schemas not found (got '${schemas}')" "The init script only runs on a fresh volume: docker compose down -v && docker compose up -d   (⚠️ deletes DB data)"; fi
 
   local ds
@@ -254,6 +254,10 @@ check_internals() {
     rm -f airflow/logs/.doctor_write_test warehouse/.doctor_write_test
     pass "Airflow can write to logs/ and warehouse/"
   else fail "Airflow cannot write to mounted folders" "AIRFLOW_UID in .env must equal 'id -u'; then: docker compose down && docker compose up -d"; fi
+
+  if docker compose exec -T airflow-scheduler airflow pools get duckdb_writer >/dev/null 2>&1; then
+    pass "Airflow pool 'duckdb_writer' exists (serialises DuckDB writes)"
+  else fail "Airflow pool 'duckdb_writer' missing" "docker compose up -d airflow-init   (re-runs the setup job)"; fi
 
   local errs
   if ! errs=$(docker compose exec -T airflow-scheduler airflow dags list-import-errors 2>/dev/null); then

@@ -8,12 +8,13 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
     CREATE DATABASE pharma_dwh;
 EOSQL
 
-# Medallion schemas: Bronze (raw / ODS), Silver (cleaned, conformed), observability (DE metrics).
-# Gold lives in DuckDB (warehouse/pharma_dwh.duckdb), not in Postgres.
+# Postgres is the SOURCE side of the platform:
+#   ods           = Operational Data Store / staging: raw ingested files + stream events (append-only)
+#   observability = metrics for the Data Engineering dashboards (batch, stream, storage, query)
+# The Medallion layers (Bronze, Silver, Gold) live in DuckDB files under warehouse/, not in Postgres.
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname pharma_dwh <<-EOSQL
-    CREATE SCHEMA IF NOT EXISTS bronze;
-    CREATE SCHEMA IF NOT EXISTS silver;
+    CREATE SCHEMA IF NOT EXISTS ods;
     CREATE SCHEMA IF NOT EXISTS observability;
 EOSQL
 
-echo "pharma_dwh init: databases [airflow, pharma_dwh] and schemas [bronze, silver, observability] created."
+echo "pharma_dwh init: databases [airflow, pharma_dwh] and schemas [ods, observability] created."

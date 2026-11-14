@@ -3,7 +3,8 @@
 An automated data engineering pipeline that builds a data warehouse and BI dashboards for a pharmaceutical cold supply chain.
 
 - **Orchestration:** Apache Airflow
-- **Layers (Medallion):** Bronze + Silver in PostgreSQL, Gold in DuckDB
+- **Source / ODS:** PostgreSQL (ingested files and stream events land here)
+- **Medallion layers:** Bronze, Silver and Gold, each its own DuckDB file
 - **Dashboards:** Grafana (data engineering metrics) and Superset (BI)
 - **Runtime:** everything runs in Docker
 
@@ -33,8 +34,8 @@ This guide takes a **fresh Windows laptop** to a **running stack**. You can foll
 | Airflow | Runs the pipeline (DAGs) | <http://localhost:8080> |
 | Grafana | Data engineering dashboards (ingestion, storage, query metrics) | <http://localhost:3000> |
 | Superset *(optional)* | BI dashboards for the data marts | <http://localhost:8088> |
-| PostgreSQL | Bronze + Silver + observability database | `localhost:5432` |
-| DuckDB | Gold layer (star schemas), a file at `warehouse/pharma_dwh.duckdb` | — |
+| PostgreSQL | Source side: `ods` (raw ingested data) + `observability` (pipeline metrics) | `localhost:5432` |
+| DuckDB | Medallion layers as files: `warehouse/bronze.duckdb`, `silver.duckdb`, `gold.duckdb` | — |
 
 ### Laptop requirements
 
@@ -341,7 +342,7 @@ Open these in your **Windows** browser. `localhost` works from Windows automatic
 | Grafana | <http://localhost:3000> | `admin` / `admin123` | Home page. **Connections → Data sources** lists **PharmaDWH-Postgres**. |
 | Superset | <http://localhost:8088> | `admin` / `admin123` | Home page (only if you started `--profile bi`) |
 
-Optional database client: install **DBeaver** on Windows (<https://dbeaver.io/>) and connect with host `localhost`, port `5432`, database `pharma_dwh`, and the user/password from `.env`. You should see schemas `bronze`, `silver` and `observability`.
+Optional database client: install **DBeaver** on Windows (<https://dbeaver.io/>) and connect with host `localhost`, port `5432`, database `pharma_dwh`, and the user/password from `.env`. You should see schemas `ods` and `observability`.
 
 🎉 **Setup is complete.**
 
@@ -401,7 +402,7 @@ git push
 >
 > | Phase | DAGs | Status |
 > |---|---|---|
-> | Phase 1: Sales & Demand mart | ingestion, silver, gold, generator | ⏳ in progress |
+> | Phase 1: Sales & Demand mart | ingestion → ODS, bronze, silver, gold, generator | ⏳ in progress |
 > | Phase 2: Inventory mart | — | not started |
 > | Phase 3: Traceability / IoT mart | — | not started |
 > | Phase 4: Fact constellation | — | not started |
@@ -430,7 +431,9 @@ docker compose exec airflow-scheduler airflow dags trigger <dag_id>
 | `data/` | `/opt/airflow/data` |
 | `warehouse/` (DuckDB) | `/opt/airflow/warehouse` |
 
-The Airflow connection id for the warehouse database is **`pharma_dwh_pg`**. It is configured automatically.
+The Airflow connection id for the Postgres source database is **`pharma_dwh_pg`**, configured automatically. Every task that writes a DuckDB file runs in the **`duckdb_writer`** pool, which has 1 slot, so DuckDB writes happen one at a time. This pool is also created automatically.
+
+**Data flow:** files and stream events go to **Postgres `ods`**, are extracted to **`bronze.duckdb`**, cleaned into **`silver.duckdb`**, then modelled into **`gold.duckdb`**, which the dashboards read.
 
 ---
 
@@ -452,15 +455,16 @@ The Airflow connection id for the warehouse database is **`pharma_dwh_pg`**. It 
 ### Superset (BI dashboards; `--profile bi` only)
 - **Connect the Gold layer (DuckDB):** **Settings → Database Connections → + Database → DuckDB**. If DuckDB isn't listed, choose "Other". Use this SQLAlchemy URI:
   ```
-  duckdb:////app/warehouse/pharma_dwh.duckdb?access_mode=read_only
+  duckdb:////app/warehouse/gold.duckdb?access_mode=read_only
   ```
+  Dashboards read **only** `gold.duckdb`. Bronze and Silver are pipeline-internal.
   The file only exists after the Gold DAGs have run once.
   Before saving, open **Advanced → Other → Engine Parameters** and enter:
   ```json
   {"poolclass": "NullPool"}
   ```
   This makes Superset close the DuckDB file after every query. Otherwise Superset keeps it open, and the pipeline's next write to the Gold layer fails with a lock error.
-- **Connect Postgres (Silver / observability):**
+- **Connect Postgres (ODS / observability):**
   ```
   postgresql://<POSTGRES_USER>:<POSTGRES_PASSWORD>@postgres:5432/pharma_dwh
   ```
@@ -485,7 +489,7 @@ First, run `bash scripts/doctor.sh post` (or `pre`) and follow its hints. Then u
 | Containers restart in a loop; `Exited (137)` | Out of memory | Raise `memory=` in `.wslconfig` (A3), run `wsl --shutdown`, and start without `--profile bi`. |
 | `Bind for 0.0.0.0:5432 failed: port is already allocated` or `ports are not available` | Another program (often a Postgres installed on Windows) uses the port | To find it, run `netstat -ano \| findstr :5432` in PowerShell. Then change `POSTGRES_PORT=5433` (or `AIRFLOW_PORT`, `GRAFANA_PORT`, `SUPERSET_PORT`) in `.env` and run `docker compose up -d`. |
 | `postgres` never becomes `healthy`; other services wait forever (`Waiting` / `Created`) | The very first database start was interrupted or failed, so `pharma_dwh` was never created | `docker compose logs postgres`, then `docker compose down -v && docker compose up -d --build` (⚠️ deletes DB data). |
-| Airflow Gold DAG fails with `Could not set lock on file … pharma_dwh.duckdb` | Superset is holding the DuckDB file open | Set `{"poolclass": "NullPool"}` on the Superset DuckDB connection (Part E), or `docker compose --profile bi restart superset`, then re-run the task. |
+| Airflow Gold task fails with `Could not set lock on file … gold.duckdb` | Superset is holding the DuckDB file open | Set `{"poolclass": "NullPool"}` on the Superset DuckDB connection (Part E), or `docker compose --profile bi restart superset`, then re-run the task. |
 | `bsdtar: could not chdir to 'data/source'` | The folder doesn't exist | `mkdir -p data/source`, then repeat B2 step 4. |
 | `airflow-init` shows `Exited (1)` | Usually the database wasn't ready, or bad `.env` values | `docker compose logs airflow-init`. Fix `.env` (letters/numbers only), then `docker compose up -d`. |
 | `PermissionError` on `/opt/airflow/logs` | `AIRFLOW_UID` doesn't match your user | Set `AIRFLOW_UID=$(id -u)` in `.env`, run `sudo chown -R $(id -u):$(id -g) airflow/logs warehouse data`, then `docker compose down && docker compose up -d`. |
@@ -518,7 +522,7 @@ docker compose --profile bi build --no-cache && docker compose --profile bi up -
 
 # ⚠️ Reset everything: deletes ALL database, Grafana and Superset data (code and dataset files are kept)
 docker compose --profile bi down -v
-rm -f warehouse/*.duckdb warehouse/*.wal
+rm -rf warehouse/*.duckdb warehouse/*.duckdb.wal warehouse/*.tmp
 docker compose up -d --build
 
 # Free disk space used by old images/build cache
