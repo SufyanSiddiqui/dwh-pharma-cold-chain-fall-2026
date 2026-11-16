@@ -66,6 +66,7 @@ gen_secret() {
   else od -An -tx1 -N32 /dev/urandom | tr -d ' \n'; fi
 }
 added=""
+[ -n "$(tail -c1 .env)" ] && echo >> .env      # make sure appended keys start on a new line
 while IFS= read -r line; do
   case "$line" in ''|\#*) continue ;; esac
   key="${line%%=*}"
@@ -85,7 +86,8 @@ step "Looking at the current stack"
 containers=$(docker ps -aq --filter "label=com.docker.compose.project=${PROJECT}" || true)
 volumes=$(docker volume ls -q --filter "label=com.docker.compose.project=${PROJECT}" || true)
 if [ "$BI_MODE" = auto ]; then
-  if docker ps -a --format '{{.Names}}' | grep -qE "^${PROJECT}-superset-[0-9]+$"; then BI_MODE=on; else BI_MODE=off; fi
+  names=$(docker ps -a --format '{{.Names}}' || true)
+  if grep -qE "^${PROJECT}-superset-[0-9]+$" <<<"$names"; then BI_MODE=on; else BI_MODE=off; fi
 fi
 PROFILE_ARGS=()
 [ "$BI_MODE" = on ] && PROFILE_ARGS=(--profile bi)

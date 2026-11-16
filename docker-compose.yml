@@ -113,7 +113,8 @@ services:
       - |
         set -e
         mkdir -p /opt/airflow/logs /opt/airflow/warehouse /opt/airflow/data/landing/batch /opt/airflow/data/landing/stream /opt/airflow/data/archive /opt/airflow/data/rejected
-        chown -R "${AIRFLOW_UID:-1000}:0" /opt/airflow/logs /opt/airflow/warehouse /opt/airflow/data/landing /opt/airflow/data/archive /opt/airflow/data/rejected
+        chown -R "${AIRFLOW_UID:-1000}:0" /opt/airflow/logs /opt/airflow/warehouse /opt/airflow/data/landing /opt/airflow/data/archive /opt/airflow/data/rejected \
+          || echo "WARNING: could not change folder ownership (is the repo on /mnt/c? keep it under ~ in WSL)"
         # /entrypoint runs the DB migration and admin-user creation requested by the _AIRFLOW_* variables
         /entrypoint airflow version
         # DuckDB allows one writer per file: every task that writes a DuckDB layer uses this 1-slot pool

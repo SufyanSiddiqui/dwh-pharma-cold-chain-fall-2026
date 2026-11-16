@@ -12,7 +12,7 @@ datasources:
     jsonData:
       database: pharma_dwh
       sslmode: disable
-      postgresVersion: 1600
+      postgresVersion: 1800
       timescaledb: false
     secureJsonData:
       password: ${POSTGRES_PASSWORD}
