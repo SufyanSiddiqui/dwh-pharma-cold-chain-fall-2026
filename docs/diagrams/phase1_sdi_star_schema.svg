@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1140" width="1700" height="1140" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Phase 1 SDI: Fact Constellation</title>
+<defs>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.13"/></filter>
+<marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,6 L11,6 M11,0 L0,6 L11,12" fill="none" stroke="#334155" stroke-width="1.4"/></marker>
+<style>
+.rel{stroke:#334155;stroke-width:1.8;fill:none;marker-start:url(#crow)}
+.out{stroke:#0F766E;stroke-width:1.8;fill:none;stroke-dasharray:6 4;marker-start:url(#crow)}
+.lbl{font-size:11px;font-style:italic;fill:#475569}
+</style></defs>
+<rect width="1700" height="1140" fill="#FFFFFF"/>
+<text x="40" y="44" font-size="25" font-weight="800" fill="#0F172A">Phase 1: Sales &amp; Demand Intelligence (SDI) · Fact Constellation</text>
+<text x="40" y="68" font-size="13.5" fill="#475569">Two facts share conformed dimensions (Date, Medicine, Hospital, Pharmacy) → drill-across at month × medicine × hospital. Gold layer: gold.duckdb</text>
+<rect x="200" y="95" width="360" height="214.0" rx="10" fill="#FAF5FF" stroke="#6B21A8" stroke-width="2" filter="url(#sh)"/>
+<path d="M200,105 a10,10 0 0 1 10,-10 h340 a10,10 0 0 1 10,10 v30 h-360 z" fill="#6B21A8"/>
+<text x="380.0" y="121" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Junk_SalesProfile</text>
+<text x="380.0" y="151" text-anchor="middle" font-size="11.5" font-style="italic" fill="#6B21A8">Junk dimension · 2,216 observed combos</text>
+<rect x="210" y="162.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="222" y="173.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="242" y="174.5" font-size="12.5" fill="#0F172A">SalesProfileKey</text>
+<text x="242" y="192.0" font-size="12.5" fill="#0F172A">ChannelGroup (Retail / Hospital / E-com)</text>
+<text x="242" y="209.5" font-size="12.5" fill="#0F172A">SalesChannel</text>
+<text x="242" y="227.0" font-size="12.5" fill="#0F172A">CustomerSegment · PayerType</text>
+<text x="242" y="244.5" font-size="12.5" fill="#0F172A">PaymentMethod · PromotionCode</text>
+<text x="242" y="262.0" font-size="12.5" fill="#0F172A">PrescriptionRequiredFlag</text>
+<text x="242" y="279.5" font-size="12.5" fill="#0F172A">ReturnFlag · SaleStatus</text>
+<text x="242" y="297.0" font-size="12.5" fill="#0F172A">EcommerceDeliveryStatus</text>
+<rect x="650" y="95" width="400" height="179.0" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="2" filter="url(#sh)"/>
+<path d="M650,105 a10,10 0 0 1 10,-10 h380 a10,10 0 0 1 10,10 v30 h-400 z" fill="#B45309"/>
+<text x="850.0" y="121" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Dim_Date</text>
+<text x="850.0" y="151" text-anchor="middle" font-size="11.5" font-style="italic" fill="#B45309">Role-playing · 2023-01-01 → 2029-12-31</text>
+<rect x="660" y="162.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="672" y="173.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="692" y="174.5" font-size="12.5" fill="#0F172A">DateKey (YYYYMMDD)</text>
+<rect x="660" y="179.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="672" y="190.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="692" y="192.0" font-size="12.5" fill="#0F172A">FullDate</text>
+<text x="692" y="209.5" font-size="12.5" fill="#0F172A">Year › Quarter › YearMonth › Date</text>
+<text x="692" y="227.0" font-size="12.5" fill="#0F172A">MonthName · MonthStartDate · WeekOfYear</text>
+<text x="692" y="244.5" font-size="12.5" fill="#0F172A">DayOfMonth · DayName · IsWeekend</text>
+<text x="692" y="262.0" font-size="12.5" fill="#0F172A">Roles: Sales · Delivery · Expiry · DemandMonth</text>
+<rect x="1140" y="95" width="360" height="126.5" rx="10" fill="#FAF5FF" stroke="#6B21A8" stroke-width="2" filter="url(#sh)"/>
+<path d="M1140,105 a10,10 0 0 1 10,-10 h340 a10,10 0 0 1 10,10 v30 h-360 z" fill="#6B21A8"/>
+<text x="1320.0" y="121" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Junk_DemandStatus</text>
+<text x="1320.0" y="151" text-anchor="middle" font-size="11.5" font-style="italic" fill="#6B21A8">Junk dimension</text>
+<rect x="1150" y="162.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="1162" y="173.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="1182" y="174.5" font-size="12.5" fill="#0F172A">DemandStatusKey</text>
+<text x="1182" y="192.0" font-size="12.5" fill="#0F172A">MedicationRequestStatus</text>
+<text x="1182" y="209.5" font-size="12.5" fill="#0F172A">FormularyStatus</text>
+<rect x="200" y="360" width="360" height="406.5" rx="10" fill="#EEF2FF" stroke="#1E3A8A" stroke-width="2" filter="url(#sh)"/>
+<path d="M200,370 a10,10 0 0 1 10,-10 h340 a10,10 0 0 1 10,10 v30 h-360 z" fill="#1E3A8A"/>
+<text x="380.0" y="386" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Fact_Sales</text>
+<text x="380.0" y="416" text-anchor="middle" font-size="11.5" font-style="italic" fill="#1E3A8A">Transactional · 1 row = 1 sales transaction</text>
+<rect x="210" y="427.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="222" y="438.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="242" y="439.5" font-size="12.5" fill="#0F172A">SalesTransactionID (degenerate)</text>
+<rect x="210" y="444.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="222" y="455.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="242" y="457.0" font-size="12.5" fill="#0F172A">SalesDateKey · DeliveryDateKey · ExpiryDateKey</text>
+<rect x="210" y="462.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="222" y="473.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="242" y="474.5" font-size="12.5" fill="#0F172A">MedicineKey (SCD2 version on SalesDate)</text>
+<rect x="210" y="479.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="222" y="490.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="242" y="492.0" font-size="12.5" fill="#0F172A">PharmacyKey</text>
+<rect x="210" y="497.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="222" y="508.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="242" y="509.5" font-size="12.5" fill="#0F172A">HospitalKey (−1 = not a hospital)</text>
+<rect x="210" y="514.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="222" y="525.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="242" y="527.0" font-size="12.5" fill="#0F172A">SalesProfileKey</text>
+<rect x="210" y="532.0" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED" stroke-width="1"/>
+<text x="222" y="543.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="242" y="544.5" font-size="12.5" fill="#0F172A">PharmacyOrderID · PharmacyDeliveryID</text>
+<rect x="210" y="549.5" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED" stroke-width="1"/>
+<text x="222" y="560.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="242" y="562.0" font-size="12.5" fill="#0F172A">PrescriptionID</text>
+<rect x="210" y="567.0" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED" stroke-width="1"/>
+<text x="222" y="578.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="242" y="579.5" font-size="12.5" fill="#0F172A">WarehouseLotID · ProductionBatchID</text>
+<rect x="210" y="584.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="222" y="595.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="242" y="597.0" font-size="12.5" fill="#0F172A">QuantitySoldPacks</text>
+<rect x="210" y="602.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="222" y="613.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="242" y="614.5" font-size="12.5" fill="#0F172A">GrossSalesAmountUSD</text>
+<rect x="210" y="619.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="222" y="630.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="242" y="632.0" font-size="12.5" fill="#0F172A">DiscountAmountUSD</text>
+<rect x="210" y="637.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="222" y="648.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="242" y="649.5" font-size="12.5" fill="#0F172A">NetSalesAmountUSD  (= revenue)</text>
+<rect x="210" y="654.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="222" y="665.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="242" y="667.0" font-size="12.5" fill="#0F172A">SalesTaxUSD</text>
+<rect x="210" y="672.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="222" y="683.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="242" y="684.5" font-size="12.5" fill="#0F172A">CostOfGoodsSoldUSD</text>
+<rect x="210" y="689.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="222" y="700.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="242" y="702.0" font-size="12.5" fill="#0F172A">GrossMarginUSD  (= Net − COGS)</text>
+<rect x="210" y="707.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="222" y="718.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="242" y="719.5" font-size="12.5" fill="#0F172A">ReturnedQuantityPacks</text>
+<rect x="210" y="724.5" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="222" y="735.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="242" y="737.0" font-size="12.5" fill="#0F172A">UnitRetailPriceUSD</text>
+<rect x="210" y="742.0" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="222" y="753.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="242" y="754.5" font-size="12.5" fill="#0F172A">DaysToExpiryAtSale</text>
+<rect x="1140" y="360" width="360" height="371.5" rx="10" fill="#EEF2FF" stroke="#1E3A8A" stroke-width="2" filter="url(#sh)"/>
+<path d="M1140,370 a10,10 0 0 1 10,-10 h340 a10,10 0 0 1 10,10 v30 h-360 z" fill="#1E3A8A"/>
+<text x="1320.0" y="386" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Fact_HospitalDemand</text>
+<text x="1320.0" y="416" text-anchor="middle" font-size="11.5" font-style="italic" fill="#1E3A8A">Periodic snapshot · hospital × medicine × month</text>
+<rect x="1150" y="427.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="1162" y="438.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="1182" y="439.5" font-size="12.5" fill="#0F172A">DemandMonthKey + HospitalKey + MedicineKey</text>
+<rect x="1150" y="444.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="1162" y="455.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="1182" y="457.0" font-size="12.5" fill="#0F172A">PharmacyKey (hospital pharmacy)</text>
+<rect x="1150" y="462.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="1162" y="473.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="1182" y="474.5" font-size="12.5" fill="#0F172A">DemandStatusKey</text>
+<rect x="1150" y="479.5" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED" stroke-width="1"/>
+<text x="1162" y="490.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="1182" y="492.0" font-size="12.5" fill="#0F172A">HospitalDemandRecordID</text>
+<rect x="1150" y="497.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1162" y="508.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1182" y="509.5" font-size="12.5" fill="#0F172A">Forecast · Requested · Approved Packs</text>
+<rect x="1150" y="514.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1162" y="525.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1182" y="527.0" font-size="12.5" fill="#0F172A">ReceivedQuantityPacks</text>
+<rect x="1150" y="532.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1162" y="543.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1182" y="544.5" font-size="12.5" fill="#0F172A">EmergencyRequestQuantityPacks</text>
+<rect x="1150" y="549.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1162" y="560.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1182" y="562.0" font-size="12.5" fill="#0F172A">Dispensed · Consumed Packs</text>
+<rect x="1150" y="567.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1162" y="578.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1182" y="579.5" font-size="12.5" fill="#0F172A">WastageQuantityPacks</text>
+<rect x="1150" y="584.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1162" y="595.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1182" y="597.0" font-size="12.5" fill="#0F172A">UnfulfilledDemandPacks</text>
+<rect x="1150" y="602.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1162" y="613.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1182" y="614.5" font-size="12.5" fill="#0F172A">StockoutDays</text>
+<rect x="1150" y="619.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1162" y="630.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1182" y="632.0" font-size="12.5" fill="#0F172A">EstimatedDiseaseCases · Admissions</text>
+<rect x="1150" y="637.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1162" y="648.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1182" y="649.5" font-size="12.5" fill="#0F172A">OutpatientEncounters</text>
+<rect x="1150" y="654.5" width="24" height="15" rx="3" fill="#fff" stroke="#B45309" stroke-width="1"/>
+<text x="1162" y="665.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">~Σ</text>
+<text x="1182" y="667.0" font-size="12.5" fill="#0F172A">OpeningStockPacks · ClosingStockPacks</text>
+<rect x="1150" y="672.0" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="1162" y="683.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="1182" y="684.5" font-size="12.5" fill="#0F172A">ServiceLevelPct</text>
+<rect x="1150" y="689.5" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="1162" y="700.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="1182" y="702.0" font-size="12.5" fill="#0F172A">AverageLeadTimeDays</text>
+<rect x="1150" y="707.0" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="1162" y="718.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="1182" y="719.5" font-size="12.5" fill="#0F172A">DemandTrendIndex</text>
+<rect x="650" y="400" width="400" height="214.0" rx="10" fill="#F0FDF4" stroke="#166534" stroke-width="2" filter="url(#sh)"/>
+<path d="M650,410 a10,10 0 0 1 10,-10 h380 a10,10 0 0 1 10,10 v30 h-400 z" fill="#166534"/>
+<text x="850.0" y="426" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Dim_Hospital</text>
+<text x="850.0" y="456" text-anchor="middle" font-size="11.5" font-style="italic" fill="#166534">Conformed · SCD2</text>
+<rect x="660" y="467.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="672" y="478.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="692" y="479.5" font-size="12.5" fill="#0F172A">HospitalKey</text>
+<rect x="660" y="484.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="672" y="495.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="692" y="497.0" font-size="12.5" fill="#0F172A">HospitalID · HospitalPharmacyID</text>
+<text x="692" y="514.5" font-size="12.5" fill="#0F172A">HospitalName · HospitalType · HospitalGLN</text>
+<rect x="660" y="519.5" width="24" height="15" rx="3" fill="#fff" stroke="#BE185D" stroke-width="1"/>
+<text x="672" y="530.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#BE185D">2</text>
+<text x="692" y="532.0" font-size="12.5" fill="#0F172A">LicensedBeds · ICUBeds</text>
+<rect x="660" y="537.0" width="24" height="15" rx="3" fill="#fff" stroke="#BE185D" stroke-width="1"/>
+<text x="672" y="548.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#BE185D">2</text>
+<text x="692" y="549.5" font-size="12.5" fill="#0F172A">AverageOccupancyRatePct</text>
+<text x="692" y="567.0" font-size="12.5" fill="#0F172A">TraumaLevel · CatchmentPopulation</text>
+<rect x="660" y="572.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="672" y="583.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="692" y="584.5" font-size="12.5" fill="#0F172A">LocationKey</text>
+<text x="692" y="602.0" font-size="12.5" fill="#0F172A">EffectiveFrom · EffectiveTo · IsCurrent</text>
+<rect x="650" y="640" width="400" height="161.5" rx="10" fill="#F0FDF4" stroke="#166534" stroke-width="2" filter="url(#sh)"/>
+<path d="M650,650 a10,10 0 0 1 10,-10 h380 a10,10 0 0 1 10,10 v30 h-400 z" fill="#166534"/>
+<text x="850.0" y="666" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Dim_Pharmacy</text>
+<text x="850.0" y="696" text-anchor="middle" font-size="11.5" font-style="italic" fill="#166534">Conformed · SCD1</text>
+<rect x="660" y="707.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="672" y="718.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="692" y="719.5" font-size="12.5" fill="#0F172A">PharmacyKey</text>
+<rect x="660" y="724.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="672" y="735.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="692" y="737.0" font-size="12.5" fill="#0F172A">PharmacyID</text>
+<text x="692" y="754.5" font-size="12.5" fill="#0F172A">PharmacyName · PharmacyGLN</text>
+<text x="692" y="772.0" font-size="12.5" fill="#0F172A">PharmacyType (Chain / Independent / Hospital)</text>
+<rect x="660" y="777.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="672" y="788.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="692" y="789.5" font-size="12.5" fill="#0F172A">LocationKey</text>
+<rect x="200" y="860" width="420" height="214.0" rx="10" fill="#F0FDF4" stroke="#166534" stroke-width="2" filter="url(#sh)"/>
+<path d="M200,870 a10,10 0 0 1 10,-10 h400 a10,10 0 0 1 10,10 v30 h-420 z" fill="#166534"/>
+<text x="410.0" y="886" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Dim_Medicine</text>
+<text x="410.0" y="916" text-anchor="middle" font-size="11.5" font-style="italic" fill="#166534">Conformed · SCD2 on prices &amp; status</text>
+<rect x="210" y="927.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="222" y="938.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="242" y="939.5" font-size="12.5" fill="#0F172A">MedicineKey</text>
+<rect x="210" y="944.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="222" y="955.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="242" y="957.0" font-size="12.5" fill="#0F172A">MedicineID</text>
+<text x="242" y="974.5" font-size="12.5" fill="#0F172A">DiseaseCategory › TherapeuticClass › GenericName</text>
+<text x="242" y="992.0" font-size="12.5" fill="#0F172A">FictionalBrandName · GTIN14 · ICD10Category · ATCCode</text>
+<text x="242" y="1009.5" font-size="12.5" fill="#0F172A">DosageForm · Strength · Route · PackSize</text>
+<text x="242" y="1027.0" font-size="12.5" fill="#0F172A">PrescriptionClass · ControlledFlag · ColdChainFlag</text>
+<rect x="210" y="1032.0" width="24" height="15" rx="3" fill="#fff" stroke="#BE185D" stroke-width="1"/>
+<text x="222" y="1043.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#BE185D">2</text>
+<text x="242" y="1044.5" font-size="12.5" fill="#0F172A">UnitMfgCost · WholesalePrice · RetailPrice · ProductStatus</text>
+<text x="242" y="1062.0" font-size="12.5" fill="#0F172A">EffectiveFrom · EffectiveTo · IsCurrent</text>
+<rect x="700" y="860" width="300" height="144.0" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2" filter="url(#sh)"/>
+<path d="M700,870 a10,10 0 0 1 10,-10 h280 a10,10 0 0 1 10,10 v30 h-300 z" fill="#0F766E"/>
+<text x="850.0" y="886" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Dim_Location</text>
+<text x="850.0" y="916" text-anchor="middle" font-size="11.5" font-style="italic" fill="#0F766E">Outrigger · 18 cities</text>
+<rect x="710" y="927.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="722" y="938.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="742" y="939.5" font-size="12.5" fill="#0F172A">LocationKey</text>
+<rect x="710" y="944.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="722" y="955.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="742" y="957.0" font-size="12.5" fill="#0F172A">City + State</text>
+<text x="742" y="974.5" font-size="12.5" fill="#0F172A">Country › Region › State › City</text>
+<text x="742" y="992.0" font-size="12.5" fill="#0F172A">Region = US Census region</text>
+<path class="rel" d="M380,360 V309"/>
+<text x="388" y="330" class="lbl" text-anchor="start">SalesProfileKey</text>
+<path class="rel" d="M520,360 V335 H700 V275"/>
+<text x="610" y="328" class="lbl" text-anchor="middle">Sales · Delivery · Expiry roles</text>
+<path class="rel" d="M1180,360 V335 H1000 V275"/>
+<text x="1090" y="328" class="lbl" text-anchor="middle">DemandMonth role</text>
+<path class="rel" d="M1320,360 V222"/>
+<text x="1328" y="330" class="lbl" text-anchor="start">DemandStatusKey</text>
+<path class="rel" d="M560,470 H650"/>
+<text x="605" y="462" class="lbl" text-anchor="middle">HospitalKey</text>
+<path class="rel" d="M1140,470 H1050"/>
+<text x="1095" y="462" class="lbl" text-anchor="middle">HospitalKey</text>
+<path class="rel" d="M560,690 H650"/>
+<text x="605" y="682" class="lbl" text-anchor="middle">PharmacyKey</text>
+<path class="rel" d="M1140,690 H1050"/>
+<text x="1095" y="682" class="lbl" text-anchor="middle">PharmacyKey</text>
+<path class="rel" d="M380,767 V860"/>
+<text x="388" y="820" class="lbl">MedicineKey</text>
+<path class="rel" d="M1170,732 V1112 H410 V1075"/>
+<text x="800" y="1106" class="lbl" text-anchor="middle">MedicineKey</text>
+<path class="out" d="M850,802 V860"/>
+<path class="out" d="M1050,600 H1090 V920 H1000"/>
+<text x="1096" y="760" class="lbl" text-anchor="start">LocationKey</text>
+<text x="858" y="836" class="lbl" fill="#0F766E">LocationKey</text>
+<rect x="1200" y="905" width="460" height="190" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="1216" y="931" font-size="13" font-weight="700" fill="#0F172A">Legend</text>
+<rect x="1216" y="944.5" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C"/>
+<text x="1228" y="955.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="1248" y="957" font-size="12" fill="#334155">primary key</text>
+<rect x="1431" y="944.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8"/>
+<text x="1443" y="955.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="1463" y="957" font-size="12" fill="#334155">foreign key</text>
+<rect x="1216" y="968.5" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED"/>
+<text x="1228" y="979.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="1248" y="981" font-size="12" fill="#334155">degenerate dim</text>
+<rect x="1431" y="968.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E"/>
+<text x="1443" y="979.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="1463" y="981" font-size="12" fill="#334155">natural key</text>
+<rect x="1216" y="992.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D"/>
+<text x="1228" y="1003.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1248" y="1005" font-size="12" fill="#334155">fully additive</text>
+<rect x="1431" y="992.5" width="24" height="15" rx="3" fill="#fff" stroke="#B45309"/>
+<text x="1443" y="1003.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">~Σ</text>
+<text x="1463" y="1005" font-size="12" fill="#334155">semi-additive (not over time)</text>
+<rect x="1216" y="1016.5" width="24" height="15" rx="3" fill="#fff" stroke="#64748B"/>
+<text x="1228" y="1027.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="1248" y="1029" font-size="12" fill="#334155">non-additive</text>
+<rect x="1431" y="1016.5" width="24" height="15" rx="3" fill="#fff" stroke="#BE185D"/>
+<text x="1443" y="1027.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#BE185D">2</text>
+<text x="1463" y="1029" font-size="12" fill="#334155">SCD Type 2 attribute</text>
+<rect x="1216" y="1057" width="14" height="14" rx="3" fill="#1E3A8A"/>
+<text x="1236" y="1069" font-size="11.5" fill="#334155">Fact</text>
+<rect x="1304" y="1057" width="14" height="14" rx="3" fill="#166534"/>
+<text x="1324" y="1069" font-size="11.5" fill="#334155">Conformed</text>
+<rect x="1392" y="1057" width="14" height="14" rx="3" fill="#B45309"/>
+<text x="1412" y="1069" font-size="11.5" fill="#334155">Role-play</text>
+<rect x="1480" y="1057" width="14" height="14" rx="3" fill="#6B21A8"/>
+<text x="1500" y="1069" font-size="11.5" fill="#334155">Junk</text>
+<rect x="1568" y="1057" width="14" height="14" rx="3" fill="#0F766E"/>
+<text x="1588" y="1069" font-size="11.5" fill="#334155">Outrigger</text>
+<path class="out" d="M1216,1085 H1260" style="marker-start:none"/><text x="1268" y="1089" font-size="11.5" fill="#334155">outrigger link</text>
+<path class="rel" d="M1400,1085 H1450"/><text x="1458" y="1089" font-size="11.5" fill="#334155">many side = fact</text>
+</svg>

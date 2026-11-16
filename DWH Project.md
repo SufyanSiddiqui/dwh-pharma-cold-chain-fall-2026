@@ -74,6 +74,7 @@ MEDICINE · MANUFACTURING_BATCH · SHIPMENT, SHIPMENT_LINE · WAREHOUSE, WAREHOU
 - **SalesChannel has only 2 values** (Physical Pharmacy 414k, Ecommerce 86k). "Hospital" is a `PharmacyType` (109k rows, the only rows with HospitalID). The 3-way Retail / Hospital / E-com split must be derived in Silver.
 - **05 and 06 overlap.** All 05 hospital-pharmacy sales belong to 06's 12 hospital pharmacies, so "sales + hospital consumption" double-counts. 06 has **no warehouse or batch key**, so warehouse-level demand comes from 05 (`SourceWarehouseID`) only.
 - **Precomputed flags exist** (04: StockoutFlag, NearExpiryFlag, FEFOComplianceFlag, DaysToExpiry; 06: StockoutDays, ServiceLevelPct, AverageLeadTimeDays). For each one, decide whether to use it or recompute, and test that computed values match the flag.
+- **Sales dates are heavily skewed:** 82,764 rows on 2025-01-01 and 27,985 on 2024-01-01, against ~1,900 rows per day normally, and only 3 rows in January 2023. Dashboards by day will show spikes on those dates; the report should mention it.
 - The master data has **one version only**. To *demonstrate* SCD Type 2 (price changes, product status), the generator must emit changed master records.
 - Two Excel sheet names have **trailing spaces** (`"01_master_data "`, `"05_pharmacy_sales_data "`), so the code must strip them.
 - The Excel source is huge (the sales sheet is about **920 MB of uncompressed XML**), so parsing it with pandas/openpyxl is impractical (see §5.2).
