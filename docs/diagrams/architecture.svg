@@ -29,14 +29,14 @@
 
   <!-- ===================== AIRFLOW BAR ===================== -->
   <rect x="40" y="100" width="1720" height="86" rx="12" fill="#E8F4FD" stroke="#017CEE" stroke-width="1.8" filter="url(#shadow)"/>
-  <text x="60" y="128" class="h" fill="#015FB4">Apache Airflow 2.10.5 · orchestration (LocalExecutor)</text>
+  <text x="60" y="128" class="h" fill="#015FB4">Apache Airflow 3.3.2 · orchestration (LocalExecutor · api-server · scheduler · dag-processor · triggerer)</text>
   <g class="chip">
     <rect x="60"   y="142" width="110" height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="115"  y="162" text-anchor="middle">generation</text>
     <rect x="182"  y="142" width="110" height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="237"  y="162" text-anchor="middle">ingestion</text>
     <rect x="304"  y="142" width="90"  height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="349"  y="162" text-anchor="middle">bronze</text>
     <rect x="406"  y="142" width="90"  height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="451"  y="162" text-anchor="middle">silver</text>
     <rect x="508"  y="142" width="270" height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="643"  y="162" text-anchor="middle">gold: sdi · inventory · traceability</text>
-    <rect x="790"  y="142" width="310" height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="945"  y="162" text-anchor="middle">orchestration: master DAG · sensors · SLA</text>
+    <rect x="790"  y="142" width="310" height="30" rx="15" fill="#FFFFFF" stroke="#7DB9F2"/><text x="945"  y="162" text-anchor="middle">orchestration: master DAG · assets · deadlines</text>
     <rect x="1112" y="142" width="250" height="30" rx="15" fill="#FFF4E5" stroke="#F59E0B"/><text x="1237" y="162" text-anchor="middle">pool duckdb_writer = 1 slot</text>
   </g>
 
@@ -55,10 +55,10 @@
   <text x="365"  y="248" class="h" fill="#0369A1">2 · Ingestion</text>
 
   <rect x="650"  y="220" width="290" height="650" rx="14" fill="#EEF3F8" stroke="#336791" stroke-width="1.5"/>
-  <text x="670"  y="248" class="h" fill="#336791">3 · Source / ODS · PostgreSQL 16</text>
+  <text x="670"  y="248" class="h" fill="#336791">3 · Source / ODS · PostgreSQL 18</text>
 
   <rect x="985"  y="220" width="430" height="650" rx="14" fill="#FFFCF0" stroke="#D9A400" stroke-width="1.5"/>
-  <text x="1005" y="248" class="h" fill="#946F00">4 · Medallion layers · DuckDB 1.1.3</text>
+  <text x="1005" y="248" class="h" fill="#946F00">4 · Medallion layers · DuckDB 1.5.6</text>
 
   <rect x="1460" y="220" width="300" height="650" rx="14" fill="#F7FAF7" stroke="#2E7D32" stroke-width="1.5"/>
   <text x="1480" y="248" class="h" fill="#2E7D32">5 · Consumption</text>
@@ -205,7 +205,7 @@
 
   <!-- ===================== 5 · CONSUMPTION ===================== -->
   <rect x="1480" y="270" width="260" height="300" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5" filter="url(#shadow)"/>
-  <text x="1610" y="296" class="t" text-anchor="middle" fill="#1B5E20">Apache Superset 4.1.1</text>
+  <text x="1610" y="296" class="t" text-anchor="middle" fill="#1B5E20">Apache Superset 6.1.0</text>
   <text x="1610" y="316" class="s" text-anchor="middle">BI dashboards</text>
   <text x="1610" y="333" class="s" text-anchor="middle">reads gold.duckdb · read-only</text>
   <g class="chip">
@@ -217,7 +217,7 @@
   <text x="1610" y="540" class="s" text-anchor="middle">refreshed ≥ 2× per mart in the demo</text>
 
   <rect x="1480" y="610" width="260" height="230" rx="10" fill="#FFFFFF" stroke="#E8590C" stroke-width="1.5" filter="url(#shadow)"/>
-  <text x="1610" y="636" class="t" text-anchor="middle" fill="#C2410C">Grafana 11.3</text>
+  <text x="1610" y="636" class="t" text-anchor="middle" fill="#C2410C">Grafana 13.2</text>
   <text x="1610" y="655" class="s" text-anchor="middle">Data Engineering observability</text>
   <g class="chip">
     <rect x="1492" y="668" width="236" height="30" rx="6" fill="#FFF1E6" stroke="#F7B58A"/><text x="1610" y="688" text-anchor="middle">Batch ingestion</text>
@@ -237,13 +237,15 @@
   <rect x="40" y="910" width="1720" height="84" rx="12" fill="#EAF2FE" stroke="#1D63ED" stroke-width="1.8" filter="url(#shadow)"/>
   <text x="60" y="938" class="h" fill="#1D63ED">Docker Compose · Windows 11 + WSL2 (Ubuntu) · one command: docker compose up -d</text>
   <g class="chip">
-    <rect x="60"   y="952" width="100" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="110"  y="971" text-anchor="middle">postgres:16</text>
-    <rect x="172"  y="952" width="140" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="242"  y="971" text-anchor="middle">airflow-webserver</text>
-    <rect x="324"  y="952" width="140" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="394"  y="971" text-anchor="middle">airflow-scheduler</text>
-    <rect x="476"  y="952" width="170" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="561"  y="971" text-anchor="middle">airflow-init (one-off)</text>
-    <rect x="658"  y="952" width="110" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="713"  y="971" text-anchor="middle">grafana:11.3</text>
-    <rect x="780"  y="952" width="210" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="885"  y="971" text-anchor="middle">superset:4.1.1 (profile: bi)</text>
-    <rect x="1002" y="952" width="400" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="1202" y="971" text-anchor="middle">bind mounts: data/ · warehouse/ · dags/ · src/ · sql/</text>
+    <rect x="60" y="952" width="104" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="112" y="971" text-anchor="middle">postgres:18.7</text>
+    <rect x="174" y="952" width="142" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="245" y="971" text-anchor="middle">airflow-apiserver</text>
+    <rect x="326" y="952" width="142" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="397" y="971" text-anchor="middle">airflow-scheduler</text>
+    <rect x="478" y="952" width="168" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="562" y="971" text-anchor="middle">airflow-dag-processor</text>
+    <rect x="656" y="952" width="140" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="726" y="971" text-anchor="middle">airflow-triggerer</text>
+    <rect x="806" y="952" width="168" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="890" y="971" text-anchor="middle">airflow-init (one-off)</text>
+    <rect x="984" y="952" width="118" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="1043" y="971" text-anchor="middle">grafana:13.2.6</text>
+    <rect x="1112" y="952" width="210" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="1217" y="971" text-anchor="middle">superset:6.1.0 (profile: bi)</text>
+    <rect x="1332" y="952" width="340" height="28" rx="14" fill="#FFFFFF" stroke="#8DB3F7"/><text x="1502" y="971" text-anchor="middle">mounts: data/ · warehouse/ · dags/ · src/ · sql/</text>
   </g>
 
   <!-- ===================== LEGEND ===================== -->

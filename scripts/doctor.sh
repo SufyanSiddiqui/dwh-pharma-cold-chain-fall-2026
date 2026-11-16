@@ -105,6 +105,13 @@ load_env() {
     fi
   done
   [ $bad -eq 0 ] && pass "Users/passwords use safe characters"
+
+  local k missing=""
+  for k in $(grep -oE '^[A-Z_]+=' .env.example | tr -d '='); do
+    grep -qE "^${k}=" .env || missing="$missing $k"
+  done
+  if [ -z "$missing" ]; then pass ".env has every setting listed in .env.example"
+  else warn ".env is missing:${missing}" "Run: bash scripts/upgrade_stack.sh  (adds them), or copy those lines from .env.example"; fi
 }
 
 check_line_endings() {
@@ -134,6 +141,35 @@ check_dataset() {
     else warn "${files[$i]}: $((actual-1)) rows (expected $((lines[$i]-1)))" "File may be incomplete or a different version. Re-extract it."
     fi
   done
+}
+
+check_leftovers() {
+  section "Leftovers from the old (Airflow 2) stack"
+  local old=0
+  if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -q 'pharma-dwh-airflow-webserver'; then
+    warn "Old container 'airflow-webserver' still exists" "bash scripts/upgrade_stack.sh  (removes the old stack)"; old=1; fi
+  if docker volume ls -q 2>/dev/null | grep -qx 'pharma-dwh_postgres-data'; then
+    warn "Old Postgres 16 volume 'pharma-dwh_postgres-data' still exists" "bash scripts/upgrade_stack.sh  (removes it; it holds no project data yet)"; old=1; fi
+  [ $old -eq 0 ] && pass "No old-stack containers or volumes"
+}
+
+check_versions() {
+  section "Versions running"
+  local v
+  v=$(docker compose exec -T airflow-scheduler airflow version 2>/dev/null | tr -d '\r' | tail -1)
+  case "$v" in 3.3.2*) pass "Airflow $v" ;; "") warn "Could not read Airflow version" ;; *) fail "Airflow is $v (expected 3.3.2)" "bash scripts/upgrade_stack.sh" ;; esac
+  v=$(docker compose exec -T postgres psql -U "$POSTGRES_USER" -d postgres -tAc 'show server_version' 2>/dev/null | tr -d '[:space:]')
+  case "$v" in 18.*) pass "PostgreSQL $v" ;; "") warn "Could not read PostgreSQL version" ;; *) fail "PostgreSQL is $v (expected 18.x)" "bash scripts/upgrade_stack.sh" ;; esac
+  v=$(curl -fsS "http://localhost:${GRAFANA_PORT:-3000}/api/health" 2>/dev/null | grep -oE '"version": *"[^"]+"' | grep -oE '[0-9][^"]*')
+  case "$v" in 13.*) pass "Grafana $v" ;; "") warn "Could not read Grafana version" ;; *) fail "Grafana is $v (expected 13.x)" "bash scripts/upgrade_stack.sh" ;; esac
+  local da ds
+  da=$(docker compose exec -T airflow-scheduler python -c "import duckdb; print(duckdb.__version__)" 2>/dev/null | tr -d '[:space:]')
+  if [ -n "$(docker compose --profile bi ps -q superset 2>/dev/null)" ]; then
+    ds=$(docker compose --profile bi exec -T superset /app/.venv/bin/python -c "import duckdb; print(duckdb.__version__)" 2>/dev/null | tr -d '[:space:]')
+    if [ -n "$da" ] && [ "$da" = "$ds" ]; then pass "DuckDB $da in both Airflow and Superset"
+    else fail "DuckDB differs: Airflow '${da:-?}' vs Superset '${ds:-?}'" "Pin the same duckdb version in infra/airflow/requirements.txt and infra/superset/Dockerfile, then rebuild"; fi
+  elif [ -n "$da" ]; then pass "DuckDB $da in Airflow"
+  else warn "Could not read DuckDB version"; fi
 }
 
 check_ports() {
@@ -196,7 +232,7 @@ check_services() {
   fi
 
   local svc h
-  for svc in postgres airflow-webserver airflow-scheduler grafana; do
+  for svc in postgres airflow-apiserver airflow-scheduler airflow-dag-processor airflow-triggerer grafana; do
     h=$(service_health "$svc")
     case "$h" in
       healthy) pass "$svc is healthy" ;;
@@ -216,8 +252,8 @@ check_services() {
 
 check_endpoints() {
   section "Web UIs"
-  if curl -fsS "http://localhost:${AIRFLOW_PORT:-8080}/health" >/dev/null 2>&1; then pass "Airflow UI → http://localhost:${AIRFLOW_PORT:-8080}"
-  else fail "Airflow UI not responding on port ${AIRFLOW_PORT:-8080}" "docker compose logs airflow-webserver"; fi
+  if curl -fsS "http://localhost:${AIRFLOW_PORT:-8080}/api/v2/monitor/health" >/dev/null 2>&1; then pass "Airflow UI → http://localhost:${AIRFLOW_PORT:-8080}"
+  else fail "Airflow API server not responding on port ${AIRFLOW_PORT:-8080}" "docker compose logs airflow-apiserver"; fi
 
   if curl -fsS "http://localhost:${GRAFANA_PORT:-3000}/api/health" >/dev/null 2>&1; then pass "Grafana UI → http://localhost:${GRAFANA_PORT:-3000}"
   else fail "Grafana not responding on port ${GRAFANA_PORT:-3000}" "docker compose logs grafana"; fi
@@ -278,6 +314,7 @@ case "$MODE" in
     load_env
     check_line_endings
     check_dataset
+    check_leftovers
     check_ports
     ;;
   post)
@@ -285,6 +322,7 @@ case "$MODE" in
     load_env || true
     check_services
     check_endpoints
+    check_versions
     check_internals
     ;;
   *)

@@ -34,6 +34,9 @@ venv/
 
 # --- Secrets / env ---
 .env
+# backups made by scripts/upgrade_stack.sh contain secrets too
+.env.*
+!.env.example
 # contains the dataset password; never commit
 Pharma.Dataset.Link.txt
 

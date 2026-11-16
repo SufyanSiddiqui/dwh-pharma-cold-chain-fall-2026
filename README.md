@@ -16,12 +16,14 @@ Project requirements, design and decisions: [DWH Project.md](DWH%20Project.md).
 
 ---
 
+> **Already set up with the old stack (you see the old Airflow 2 UI)?** Don't redo anything. Run `git pull` and then **[Part H: Upgrading an existing setup](#part-h-upgrading-an-existing-setup)**. It is one command.
+
 ## How to use this guide
 
 This guide takes a **fresh Windows laptop** to a **running stack**. You can follow it alone, with no prior Docker experience.
 
 - Do the parts **in order**: **A** sets up the machine (once), **B** sets up the project (once), and **C** covers daily use.
-- Each step ends with a **✅ Check**. Don't move on until the check matches. If it doesn't, go to **[Part F: Troubleshooting](#part-f--troubleshooting)**.
+- Each step ends with a **✅ Check**. Don't move on until the check matches. If it doesn't, go to **[Part F: Troubleshooting](#part-f-troubleshooting)**.
 - Each code block shows **where to run it**:
   - `PowerShell (Admin)`: Windows PowerShell opened with *Run as administrator*
   - `Ubuntu`: the Ubuntu (WSL) terminal. **Almost everything runs here.**
@@ -320,7 +322,7 @@ docker compose --profile bi ps -a
 
 | Service | Expected STATUS |
 |---|---|
-| `postgres`, `airflow-webserver`, `airflow-scheduler`, `grafana` | `Up … (healthy)` |
+| `postgres`, `airflow-apiserver`, `airflow-scheduler`, `airflow-dag-processor`, `airflow-triggerer`, `grafana` | `Up … (healthy)` |
 | `airflow-init` | `Exited (0)`. It is a one-off setup job, so **exited is correct**. |
 | `superset-init` *(only with `--profile bi`)* | `Exited (0)` |
 | `superset` *(only with `--profile bi`)* | `Up … (healthy)` |
@@ -372,7 +374,8 @@ docker compose up -d                      # add --profile bi for Superset
 | Only DAGs, Python in `src/`, or SQL in `sql/` | Nothing. Airflow picks it up within about 30 seconds. |
 | `infra/airflow/requirements.txt` or a `Dockerfile` | `docker compose up -d --build` |
 | `docker-compose.yml` or `.env` | `docker compose up -d` (recreates the changed services) |
-| `.env.example` gained new variables | Copy the new lines into your `.env`, then `docker compose up -d` |
+| `.env.example` gained new variables | Copy the new lines into your `.env` (or run `bash scripts/upgrade_stack.sh`), then `docker compose up -d` |
+| **Image versions changed** (Airflow / Postgres / Grafana / Superset upgrade) | `bash scripts/upgrade_stack.sh`. See [Part H](#part-h-upgrading-an-existing-setup) |
 | `infra/postgres/init/*` | Only applies to a fresh database. See "Reset everything" in Part G. |
 
 **Stop working** (keeps all data):
@@ -495,6 +498,10 @@ First, run `bash scripts/doctor.sh post` (or `pre`) and follow its hints. Then u
 | `postgres` never becomes `healthy`; other services wait forever (`Waiting` / `Created`) | The very first database start was interrupted or failed, so `pharma_dwh` was never created | `docker compose logs postgres`, then `docker compose down -v && docker compose up -d --build` (⚠️ deletes DB data). |
 | Airflow Gold task fails with `Could not set lock on file … gold.duckdb` | Superset is holding the DuckDB file open | Set `{"poolclass": "NullPool"}` on the Superset DuckDB connection (Part E), or `docker compose --profile bi restart superset`, then re-run the task. |
 | `bsdtar: could not chdir to 'data/source'` | The folder doesn't exist | `mkdir -p data/source`, then repeat B2 step 4. |
+| Airflow still shows the **old 2.x UI** after `git pull` | The old containers and images are still running; pulling code does not rebuild them | `bash scripts/upgrade_stack.sh` ([Part H](#part-h-upgrading-an-existing-setup)) |
+| Postgres logs mention `/var/lib/postgresql/data` or "database files are incompatible with server" | A Postgres 16 data volume is being opened by Postgres 18 | `bash scripts/upgrade_stack.sh` (recreates the database on a fresh Postgres 18 volume) |
+| Airflow tasks fail with `Invalid token` / `401` from the execution API, or the UI logs you out | The api-server and scheduler disagree on the JWT secret, usually after `.env` was edited while running | Make sure `AIRFLOW_JWT_SECRET` is set once in `.env`, then `docker compose up -d --force-recreate` |
+| `airflow-dag-processor` unhealthy; DAGs never appear | Airflow 3 parses DAGs in this separate service | `docker compose logs airflow-dag-processor`, fix the import error it shows |
 | `airflow-init` shows `Exited (1)` | Usually the database wasn't ready, or bad `.env` values | `docker compose logs airflow-init`. Fix `.env` (letters/numbers only), then `docker compose up -d`. |
 | `PermissionError` on `/opt/airflow/logs` | `AIRFLOW_UID` doesn't match your user | Set `AIRFLOW_UID=$(id -u)` in `.env`, run `sudo chown -R $(id -u):$(id -g) airflow/logs warehouse data`, then `docker compose down && docker compose up -d`. |
 | `exec … no such file or directory` or `$'\r': command not found` | Windows (CRLF) line endings | `git config --global core.autocrlf input`, delete the folder, and clone again (B1). |
@@ -510,7 +517,8 @@ First, run `bash scripts/doctor.sh post` (or `pre`) and follow its hints. Then u
 
 **Logs for every service**
 ```bash
-docker compose --profile bi logs --tail 100 <service>   # postgres | airflow-init | airflow-webserver | airflow-scheduler | grafana | superset-init | superset
+docker compose --profile bi logs --tail 100 <service>
+# services: postgres | airflow-init | airflow-apiserver | airflow-scheduler | airflow-dag-processor | airflow-triggerer | grafana | superset-init | superset
 ```
 
 ---
@@ -539,17 +547,73 @@ docker system prune
 
 ---
 
+## Part H: Upgrading an existing setup
+
+Use this when the repo moves to new versions of the stack, for example the move from **Airflow 2.10 → 3.3.2, Postgres 16 → 18, Grafana 11 → 13, Superset 4 → 6, DuckDB 1.1 → 1.5**. It is one command, and it is safe to re-run.
+
+**Before you start:** if you built any dashboard in the Grafana or Superset UI, export it to `bi/` first (Part E). The upgrade recreates the databases. Your code, `data/` (dataset), `warehouse/` and exported dashboards are **not** touched.
+
+`Ubuntu`
+```bash
+cd ~/pharma-dwh
+git pull
+bash scripts/upgrade_stack.sh
+```
+
+The script:
+1. Checks that Docker is running.
+2. **Backs up `.env`** (as `.env.backup.<date>`, git-ignored) and adds any new settings from `.env.example`. For this upgrade those are `AIRFLOW_JWT_SECRET` and `AIRFLOW_API_SECRET_KEY`, filled with random values.
+3. Lists the containers and volumes it will delete, and asks you to type **`yes`**.
+4. Removes **everything** belonging to the old stack: containers (including the old `airflow-webserver`), volumes (including the old Postgres 16 database, which Postgres 18 cannot open), and the old locally built images.
+5. Builds the new images (first time: **5–15 minutes**) and starts the stack.
+6. Waits until every service is healthy (up to 10 minutes), then runs `scripts/doctor.sh post`. Its **"Versions running"** section confirms Airflow 3.3.2, PostgreSQL 18 and Grafana 13.
+
+Options: `--yes` skips the question, `--bi` forces Superset on, and `--no-bi` leaves it off. By default Superset is started only if it was running before.
+
+✅ **Check:** the script ends with **"Upgrade complete."** and the health check shows **0 FAIL**. Open <http://localhost:8080>: you get the **new Airflow 3 UI**. Log in with the same `AIRFLOW_ADMIN_USER` / `AIRFLOW_ADMIN_PASSWORD` from `.env`.
+
+<details>
+<summary>The same steps by hand (if you prefer, or if the script stops)</summary>
+
+```bash
+cd ~/pharma-dwh
+git pull
+cp .env .env.backup.manual
+# add the two new lines from .env.example to .env, with random values:
+echo "AIRFLOW_JWT_SECRET=$(openssl rand -hex 32)"     >> .env
+echo "AIRFLOW_API_SECRET_KEY=$(openssl rand -hex 32)" >> .env
+docker compose --profile bi down --remove-orphans --volumes       # stops and removes containers + volumes it knows
+docker volume rm pharma-dwh_postgres-data 2>/dev/null || true      # the old Postgres 16 volume (name changed)
+docker image rm pharma-dwh/airflow:2.10.5 pharma-dwh/superset:4.1.1 2>/dev/null || true
+docker compose build --pull                                         # add --profile bi for Superset
+docker compose up -d                                                # add --profile bi for Superset
+docker compose ps -a                                                # wait until all show (healthy)
+bash scripts/doctor.sh post
+```
+</details>
+
+**What's different in Airflow 3** (for when you start writing DAGs):
+- The UI is served by `airflow-apiserver`. The old `webserver` no longer exists. DAG files are parsed by a separate `airflow-dag-processor` service.
+- DAG code uses `from airflow.sdk import dag, task`, `schedule=` (not `schedule_interval`) and `logical_date` (not `execution_date`).
+- The `sla=` parameter is gone. SLA monitoring (Phase 4) uses Deadline Alerts, or timeouts plus failure callbacks.
+- Assets (formerly Datasets) let a DAG run as soon as an upstream DAG updates its data. This is how cross-mart dependencies will be wired.
+
+---
+
 ## Appendix
 
 ### Pinned versions
 
 | Component | Version | Defined in |
 |---|---|---|
-| Apache Airflow | 2.10.5 (Python 3.11) | `infra/airflow/Dockerfile`, `docker-compose.yml` |
-| PostgreSQL | 16 | `docker-compose.yml` |
-| DuckDB | 1.1.3 | `infra/airflow/requirements.txt`, `infra/superset/Dockerfile` |
-| Grafana | 11.3.0 | `docker-compose.yml` |
-| Apache Superset | 4.1.1 | `infra/superset/Dockerfile` |
+| Apache Airflow | 3.3.2 (Python 3.11, LocalExecutor, FAB login) | `infra/airflow/Dockerfile`, `docker-compose.yml` |
+| Airflow Python dependencies | official constraints for 3.3.2 / Python 3.11 (pandas 3.0.5, openpyxl 3.1.5, psycopg2 2.9.13) | `infra/airflow/constraints-3.3.2-python3.11.txt`, `infra/airflow/requirements.txt` |
+| PostgreSQL | 18.7 | `docker-compose.yml` |
+| DuckDB | 1.5.6 (**same version in Airflow and Superset**) | `infra/airflow/requirements.txt`, `infra/superset/Dockerfile` |
+| Grafana | 13.2.6 | `docker-compose.yml` |
+| Apache Superset | 6.1.0 (+ duckdb-engine 0.17.0, psycopg2-binary 2.9.13) | `infra/superset/Dockerfile` |
+
+These were chosen on 2026-11-16 as the newest **settled** releases. The very newest (Airflow 3.4.0, DuckDB 2.0.0) were only days or weeks old, and the first run of this stack happens on a laptop that can't be tested ahead of time.
 
 ### Repository layout
 See §10 of [DWH Project.md](DWH%20Project.md).

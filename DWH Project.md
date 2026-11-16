@@ -212,7 +212,7 @@ Cross-cutting: the **`observability` schema in Postgres** stores metrics for the
   - **Reorder point** = avg daily demand × lead time + safety stock (`SafetyStockDays` × avg demand). Lead time is both nominal (`ManufacturingLeadTimeDays`) and actual (02 `DelayDays`, 03 `TransitHours`, delivery − order dates).
   - **Excess / near-expiry exposure** and **cold-chain-compromised stock**
   - → a **replenishment recommendation** (order / transfer / hold / write-off risk). The master data already includes `SafetyStockDays`, `ReorderReviewCycleDays` and `MinimumRemainingShelfLifeDays` for this.
-- **DE tasks:** master orchestration DAG, cross-mart dependency sensors, multi-fact join optimization, **SLA monitoring + retry policies**, and a **multi-threaded 24/7 generator** covering all five streams: manufacturing releases, shipments, warehouse snapshots, sales transactions, IoT.
+- **DE tasks:** master orchestration DAG, cross-mart dependency sensors, multi-fact join optimization, **SLA monitoring + retry policies** (Airflow 3 removed the `sla=` parameter: use Deadline Alerts, or `execution_timeout` + failure callbacks; cross-mart dependencies via Assets or deferrable sensors on the triggerer), and a **multi-threaded 24/7 generator** covering all five streams: manufacturing releases, shipments, warehouse snapshots, sales transactions, IoT.
 - **Deliverables:** 360° Inventory Intelligence dashboard + unified DE observability dashboard.
 
 ### Conformed dimension bus matrix (draft)
@@ -259,14 +259,14 @@ Cross-cutting: the **`observability` schema in Postgres** stores metrics for the
 
 | Concern | Choice | Why |
 |---|---|---|
-| Orchestration | Apache Airflow (Docker, LocalExecutor) | Required |
-| Source / ODS + observability | PostgreSQL 16 (`ods`, `observability` schemas) | Required ("ingested data … stored in RDBMS – use Postgres") |
-| Medallion: Bronze / Silver / Gold | DuckDB 1.1.3, one file per layer (`warehouse/{bronze,silver,gold}.duckdb`); the `postgres` extension extracts from the ODS | Spec suggests DuckDB for marts; columnar/OLAP-native; one SQL dialect |
+| Orchestration | Apache Airflow **3.3.2** (Docker, LocalExecutor, FAB login; api-server + scheduler + dag-processor + triggerer) | Required |
+| Source / ODS + observability | PostgreSQL **18.7** (`ods`, `observability` schemas) | Required ("ingested data … stored in RDBMS – use Postgres") |
+| Medallion: Bronze / Silver / Gold | DuckDB **1.5.6** (same version in Airflow and Superset), one file per layer (`warehouse/{bronze,silver,gold}.duckdb`); the `postgres` extension extracts from the ODS | Spec suggests DuckDB for marts; columnar/OLAP-native; one SQL dialect |
 | Ingestion API | FastAPI | "Must implement an API" |
 | File watcher | `watchdog` | "Python-based automated file-watcher" |
 | Transformations | Plain SQL files run by Python tasks (dbt-duckdb optional) | Transparent to graders |
-| DE dashboards | Grafana (Postgres datasource on `observability`) | Native time series, auto-refresh |
-| BI dashboards | Superset (duckdb-engine) **or** Power BI | Open decision (§9) |
+| DE dashboards | Grafana **13.2.6** (Postgres datasource on `observability`) | Native time series, auto-refresh |
+| BI dashboards | Superset **6.1.0** (duckdb-engine 0.17.0) **or** Power BI | Open decision (§9) |
 | Runtime | Docker Compose | One-command demo |
 
 ### Development environments (two-machine workflow)
@@ -372,12 +372,12 @@ DWH Project/
 
 **Step 0: Foundation**
 1. ✅ Git repo created and pushed to the **personal** GitHub (private), see §12. The dataset stays out of Git; the README tells people to download it.
-2. ✅ `docker-compose.yml` written. Postgres 16 (databases `airflow` + `pharma_dwh` with schemas `ods`/`observability`), the `duckdb_writer` pool, Airflow **2.10.5** (LocalExecutor), Grafana 11.3 (Postgres data source provisioned), and Superset 4.1.1 behind the optional `bi` profile. The compose file validates offline (`docker compose config`). **Not yet run on real Docker**: the first `up` on the Windows laptop is the real test.
+2. ✅ `docker-compose.yml` written. Upgraded on 2026-11-16 to **Airflow 3.3.2** (api-server, scheduler, dag-processor, triggerer; LocalExecutor), **PostgreSQL 18.7** (databases `airflow` + `pharma_dwh` with schemas `ods`/`observability`), **Grafana 13.2.6** (Postgres data source provisioned), **Superset 6.1.0** behind the optional `bi` profile, and **DuckDB 1.5.6**. Includes the `duckdb_writer` pool. Validated offline with `docker compose config`; first real run is on the Windows laptop (`scripts/upgrade_stack.sh` for existing setups).
 3. ✅ `.env.example`, Airflow/Superset Dockerfiles, Postgres init script, and `scripts/doctor.sh` (pre/post health checks).
 4. ✅ `README.md`: end-to-end Windows (WSL2) setup guide that a person can follow alone.
 5. ⏳ Python config module (`src/pharma_dwh/common/`), done as part of Phase 1.
 
-*Why Airflow 2.10.5 and not 3.x:* a mature, well-documented compose setup, which matters because the stack can't be tested on the work Mac and has to work on the first try on the laptop. Upgrading later is possible.
+*Version policy (2026-11-16):* pin the newest **settled** release of each component, not the newest few-weeks-old one: Airflow 3.3.2 over 3.4.0 (10 days old), DuckDB 1.5.6 over 2.0.0 (new major). The scaffold first used Airflow 2.10.5, but the 2.x line is end-of-life and no DAGs existed yet, so moving to 3.x cost almost nothing. Airflow 3 changes we design for: no `sla=` (Deadline Alerts / callbacks instead), Assets for data-aware scheduling, `airflow.sdk` DAG API, the Task Execution API (tasks never touch the metadata DB).
 
 **Step 1: Phase 1 SDI (target 25 Nov)**
 1. Fill `docs/design/phase1_sdi.xlsx` (DAWH template).
@@ -394,7 +394,7 @@ DWH Project/
 
 **Step 3: Phase 3 Traceability (target 14 Dec):** streaming IoT micro-batch DAG + stream dashboard, hourly thermal exposure, OTIF.
 
-**Step 4: Phase 4 Bonus:** constellation, replenishment logic, master DAG with sensors/SLA, multi-threaded 24/7 generator, 360° dashboard, final report + oversampling PDF.
+**Step 4: Phase 4 Bonus:** constellation, replenishment logic, master DAG with Assets/deferrable sensors and Deadline Alerts (Airflow 3 replacement for SLAs), multi-threaded 24/7 generator, 360° dashboard, final report + oversampling PDF.
 
 ---
 
