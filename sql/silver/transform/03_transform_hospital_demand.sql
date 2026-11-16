@@ -40,6 +40,14 @@ WITH parsed AS (
         NULLIF(TRIM("FormularyStatus"), '') AS formulary_status
     FROM bronze_source.bronze.hospital_demand
     WHERE "_source_batch_id" = getvariable('source_batch_id')
+       -- retry rows from earlier batches that were only rejected because their medicine was not loaded yet
+       OR "_source_ods_row_id" IN (
+           SELECT held.source_ods_row_id
+           FROM silver_db.silver.quarantine_rows AS held
+           WHERE held.source_table = 'ods.hospital_demand'
+             AND held.reason_codes = 'MEDICINE_NOT_FOUND'
+             AND held.source_batch_id <> getvariable('source_batch_id')
+       )
 ),
 assessed AS (
     SELECT *,
@@ -133,6 +141,11 @@ CREATE OR REPLACE TEMP TABLE demand_valid AS
 SELECT *
 FROM demand_ranked
 WHERE demand_rank = 1;
+
+-- rows that now pass are no longer quarantined
+DELETE FROM silver_db.silver.quarantine_rows
+WHERE source_table = 'ods.hospital_demand'
+  AND source_ods_row_id IN (SELECT "_source_ods_row_id" FROM demand_valid);
 
 INSERT INTO silver_db.silver.location
 SELECT DISTINCT

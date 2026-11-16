@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import requests
 
-from pharma_dwh.ingestion.watcher.runner import BatchWatcher
+from pharma_dwh.ingestion.watcher.runner import MAX_SERVER_ERROR_CYCLES, BatchWatcher
 
 
 class BatchWatcherTests(unittest.TestCase):
@@ -81,6 +81,50 @@ class BatchWatcherTests(unittest.TestCase):
         retry.assert_called_once_with(self.workbook)
         self.assertEqual(post.call_count, 5)
         self.assertEqual(sleep.call_count, 4)
+
+    @patch.object(BatchWatcher, "_wait_until_stable")
+    @patch.object(BatchWatcher, "_retry_later")
+    @patch("pharma_dwh.ingestion.watcher.runner.time.sleep")
+    @patch("pharma_dwh.ingestion.watcher.runner.requests.post")
+    def test_other_client_errors_are_retried_not_rejected(
+        self, post, _sleep, retry, _wait
+    ):
+        post.return_value.status_code = 404
+        post.return_value.text = "not found"
+
+        self.watcher._process(
+            self.workbook,
+            self.landing,
+            self.archive,
+            self.rejected,
+            "http://ingestion-api:8000/ingest",
+        )
+
+        self.assertTrue(self.workbook.exists())
+        retry.assert_called_once_with(self.workbook)
+
+    @patch.object(BatchWatcher, "_wait_until_stable")
+    @patch.object(BatchWatcher, "_retry_later")
+    @patch("pharma_dwh.ingestion.watcher.runner.time.sleep")
+    @patch("pharma_dwh.ingestion.watcher.runner.requests.post")
+    def test_file_the_api_keeps_failing_on_is_rejected_after_many_rounds(
+        self, post, _sleep, retry, _wait
+    ):
+        post.return_value.status_code = 500
+        post.return_value.text = "boom"
+
+        for _ in range(MAX_SERVER_ERROR_CYCLES):
+            self.watcher._process(
+                self.workbook,
+                self.landing,
+                self.archive,
+                self.rejected,
+                "http://ingestion-api:8000/ingest",
+            )
+
+        self.assertFalse(self.workbook.exists())
+        self.assertTrue((self.rejected / self.workbook.name).exists())
+        self.assertEqual(retry.call_count, MAX_SERVER_ERROR_CYCLES - 1)
 
 
 if __name__ == "__main__":

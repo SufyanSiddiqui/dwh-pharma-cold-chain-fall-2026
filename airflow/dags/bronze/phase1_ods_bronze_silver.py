@@ -18,6 +18,7 @@ from pharma_dwh.silver.transform import transform_all
     default_args={
         "retries": 2,
         "retry_delay": timedelta(minutes=1),
+        "execution_timeout": timedelta(minutes=30),
     },
     tags=["phase1", "bronze", "silver"],
 )

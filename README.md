@@ -411,7 +411,7 @@ git push
 >
 > | Phase | DAGs | Status |
 > |---|---|---|
-> | Phase 1: Sales & Demand mart | ODS seed and batch ingestion ready; Bronze/Silver SQL DAG implemented; Gold, generator, BI remain | ⏳ in progress |
+> | Phase 1: Sales & Demand mart | ODS seed and batch ingestion ready; Bronze/Silver SQL DAG and batch generator implemented; Gold, BI remain | ⏳ in progress |
 > | Phase 2: Inventory mart | — | not started |
 > | Phase 3: Traceability / IoT mart | — | not started |
 > | Phase 4: Fact constellation | — | not started |
@@ -502,6 +502,17 @@ On success the file moves to `data/archive/`; invalid files move to
 `data/rejected/`. Transient API/database failures leave the file in the landing
 folder for retry. The API is not published on a host port; the watcher calls it
 over the internal Compose network.
+
+**Phase 1: generate and load one refresh (one month of new data)**
+
+The `generate_batch` DAG writes three `.xlsx` files for one month into `data/landing/batch/`. The watcher then loads them into the ODS. Each month can be generated once.
+
+1. Trigger `phase1_ods_bronze_silver` once first. Both tasks must go green (Silver: 63 medicines, 500,000 sales, 27,216 hospital rows).
+2. Trigger `generate_batch` with `period` = `2026-01`.
+3. Within about a minute the three files (`01_master_data_2026-01.xlsx`, `05_pharmacy_sales_data_2026-01.xlsx`, `06_hospital_demand_data_2026-01.xlsx`) move from `data/landing/batch/` to `data/archive/`. If one lands in `data/rejected/`, run `docker compose logs ingestion-watcher ingestion-api --tail 50`.
+4. Check the ODS: `ods.master_data` 68 rows, `ods.pharmacy_sales` 512,000, `ods.hospital_demand` 27,972, and three new `succeeded` rows in `observability.batch_load_log`.
+5. Trigger `phase1_ods_bronze_silver` again. Silver should now have 68 medicine rows (5 price changes) and 512,000 sales.
+6. For the second refresh, repeat steps 2 to 5 with `period` = `2026-02`.
 
 **Where things live inside the containers**
 

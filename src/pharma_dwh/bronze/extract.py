@@ -45,8 +45,11 @@ def _connect_duckdb(path: Path) -> duckdb.DuckDBPyConnection:
         "SET threads = ?",
         [int(os.environ.get("DUCKDB_THREADS", "2"))],
     )
-    connection.execute("INSTALL postgres")
-    connection.execute("LOAD postgres")
+    try:
+        connection.execute("LOAD postgres")  # already installed, no internet needed
+    except duckdb.Error:
+        connection.execute("INSTALL postgres")
+        connection.execute("LOAD postgres")
     dsn = os.environ.get("AIRFLOW_CONN_PHARMA_DWH_PG")
     if not dsn:
         raise RuntimeError("AIRFLOW_CONN_PHARMA_DWH_PG must be set")

@@ -120,6 +120,8 @@ def _load_file(connection, path: Path, table_name: str) -> str:
                 sql.SQL("SELECT count(*) FROM {}").format(stage)
             )
             rows_read = cursor.fetchone()[0]
+            if rows_read == 0:
+                raise RuntimeError(f"{path.name} has no data rows")
 
             target_columns = [
                 *(sql.Identifier(column) for column in columns),

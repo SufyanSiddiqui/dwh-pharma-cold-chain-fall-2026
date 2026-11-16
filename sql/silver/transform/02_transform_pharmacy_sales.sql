@@ -45,6 +45,14 @@ WITH parsed AS (
         NULLIF(TRIM("EcommerceDeliveryStatus"), '') AS ecommerce_delivery_status
     FROM bronze_source.bronze.pharmacy_sales
     WHERE "_source_batch_id" = getvariable('source_batch_id')
+       -- retry rows from earlier batches that were only rejected because their medicine was not loaded yet
+       OR "_source_ods_row_id" IN (
+           SELECT held.source_ods_row_id
+           FROM silver_db.silver.quarantine_rows AS held
+           WHERE held.source_table = 'ods.pharmacy_sales'
+             AND held.reason_codes = 'MEDICINE_NOT_FOUND'
+             AND held.source_batch_id <> getvariable('source_batch_id')
+       )
 ),
 assessed AS (
     SELECT *,
@@ -141,6 +149,11 @@ WHERE transaction_rank = 1
       FROM silver_db.silver.sales_transaction AS existing
       WHERE existing."SalesTransactionID" = sales_ranked.transaction_id
   );
+
+-- rows that now pass are no longer quarantined
+DELETE FROM silver_db.silver.quarantine_rows
+WHERE source_table = 'ods.pharmacy_sales'
+  AND source_ods_row_id IN (SELECT "_source_ods_row_id" FROM sales_valid);
 
 INSERT INTO silver_db.silver.location
 SELECT DISTINCT

@@ -18,6 +18,7 @@ from pharma_dwh.ingestion.ods import PHASE1_SOURCE_PREFIXES, repository_root
 LOGGER = logging.getLogger(__name__)
 RETRY_DELAYS_SECONDS = (1, 2, 4, 8, 16)
 RETRY_AFTER_SECONDS = 60
+MAX_SERVER_ERROR_CYCLES = 10  # a file the API keeps failing on is moved to rejected/ after this many rounds
 FILE_STABLE_TIMEOUT_SECONDS = 180
 FILE_STABLE_INTERVAL_SECONDS = 1
 
@@ -27,6 +28,7 @@ class BatchWatcher(FileSystemEventHandler):
         self._queue: queue.Queue[Path] = queue.Queue()
         self._queued: set[Path] = set()
         self._lock = threading.Lock()
+        self._server_error_cycles: dict[Path, int] = {}
 
     def enqueue(self, path: Path) -> None:
         if path.name.startswith(".") or path.suffix.lower() == ".tmp":
@@ -104,6 +106,7 @@ class BatchWatcher(FileSystemEventHandler):
             self._retry_later(path)
             return
 
+        got_server_error = False
         for attempt, delay in enumerate(RETRY_DELAYS_SECONDS, start=1):
             try:
                 with path.open("rb") as workbook:
@@ -137,18 +140,23 @@ class BatchWatcher(FileSystemEventHandler):
                     path.name,
                     response.text[:500],
                 )
+                self._server_error_cycles.pop(path, None)
                 self._move_or_retry(path, archive)
                 return
-            if 400 <= response.status_code < 500 and response.status_code != 429:
+            # Only 400/422 mean "this file is bad". Other errors (404, 408, 413, 5xx) can be our own
+            # setup problem, so they are retried instead of moving good files to rejected/.
+            if response.status_code in (400, 422):
                 LOGGER.error(
                     "API rejected %s (%s): %s",
                     path.name,
                     response.status_code,
                     response.text[:500],
                 )
+                self._server_error_cycles.pop(path, None)
                 self._move_or_retry(path, rejected)
                 return
 
+            got_server_error = True
             LOGGER.warning(
                 "API returned %s for %s (attempt %s/%s): %s",
                 response.status_code,
@@ -160,6 +168,14 @@ class BatchWatcher(FileSystemEventHandler):
             if attempt < len(RETRY_DELAYS_SECONDS):
                 time.sleep(delay)
 
+        if got_server_error:
+            cycles = self._server_error_cycles.get(path, 0) + 1
+            self._server_error_cycles[path] = cycles
+            if cycles >= MAX_SERVER_ERROR_CYCLES:
+                LOGGER.error("Giving up on %s after %s failed rounds; moving to rejected", path.name, cycles)
+                self._server_error_cycles.pop(path, None)
+                self._move_or_retry(path, rejected)
+                return
         LOGGER.error("Leaving %s in landing after retry attempts", path.name)
         self._retry_later(path)
 
