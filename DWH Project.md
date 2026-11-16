@@ -2,7 +2,7 @@
 
 > Context document for the Data Analytics & Warehousing course project (Fall 2026, 30% + bonus).
 > Source of truth: `Pharma_Cold_Chain_DAWH_BI_Project_Plan.docx` (spec) and `data/source/Pharma Supply Chain Dataset Guide and Relationship Mapping.docx` (dataset guide).
-> Last updated: 2026-11-14
+> Last updated: 2026-11-16
 
 ---
 
@@ -24,8 +24,8 @@ We follow a strict **Medallion architecture** (Bronze → Silver → Gold). The 
 
 | Milestone | Deadline | Scope | Status |
 |---|---|---|---|
-| Phase 1, M1 | **11 Nov 2026** | SDI mart up to the **Query layer** | ⚠️ **Deadline passed 3 days ago.** Nothing implemented in the repo yet. |
-| Phase 1, M2 | **25 Nov 2026** | Full SDI pipeline + BI + 2 refreshes | ⏳ 11 days left |
+| Phase 1, M1 | **11 Nov 2026** | SDI mart up to the **Query layer** | ⚠️ **Deadline passed.** The design workbook and ODS seed load are complete; the Query layer is still outstanding. |
+| Phase 1, M2 | **25 Nov 2026** | Full SDI pipeline + BI + 2 refreshes | ⏳ 9 days left |
 | Phase 2 | **5 Dec 2026** | Inventory mart + BI + 2 refreshes | Not started |
 | Phase 3 | **14 Dec 2026** | Traceability/IoT mart + BI + 2 refreshes | Not started |
 | Phase 4 (bonus) | **Not stated in spec** (confirm with instructor) | Fact constellation + master DAG + 24/7 sim | Not started |
@@ -35,10 +35,14 @@ We follow a strict **Medallion architecture** (Bronze → Silver → Gold). The 
 **What exists today**
 - ✅ Dataset extracted into `data/source/`. Row counts match the spec exactly (verified, see §3).
 - ✅ Repository worktree scaffolded (see §10) and pushed to the personal GitHub (see §12).
-- ✅ Docker stack, `.env.example`, health-check script and end-to-end Windows README (not yet run on real Docker).
+- ✅ Docker stack, `.env.example`, health-check script and end-to-end Windows README; upgraded stack verified healthy on real Docker (2026-11-16).
 - ✅ Architecture decided (2026-11-14): **Postgres = source / ODS; Bronze, Silver and Gold = one DuckDB file each** (see §4).
 - ✅ Reference material in the project root: the spec, the `DAWH.DWH.Template.xlsx` design template, and a sample constellation workbook.
-- ❌ No pipeline code yet (DAGs, Python, SQL), no dashboards, no design workbooks filled.
+- ✅ Phase 1 design workbook filled and reviewed (`docs/design/phase1_sdi.xlsx`); two optional case-study/competitor citation TODOs remain in its review.
+- ✅ Phase 1 Postgres ODS DDL and historical seed loader implemented and run: 63 master rows, 500,000 sales rows, and 27,216 hospital-demand rows loaded with batch metrics.
+- ✅ Phase 1 incremental `.xlsx` ingestion API and landing-folder watcher implemented; services run on the internal Docker network only.
+- ✅ Phase 1 ODS → Bronze → Silver SQL transformations are implemented and verified against the historical seed; the scheduled Airflow DAG is registered and paused by default.
+- ❌ Remaining: Gold transformations, generator DAG, and BI dashboards.
 
 ---
 
@@ -119,7 +123,9 @@ Cross-cutting: the **`observability` schema in Postgres** stores metrics for the
 - **The spec is still met**: ingested data is stored in an RDBMS (Postgres) as the ODS, and the marts are in DuckDB.
 
 **Mechanics and rules**
-- **ODS → Bronze is incremental**, using a watermark on `_ingested_at` / `_batch_id` per ODS table, stored in `observability`. Each run copies only new rows. Nothing is reloaded and nothing is truncated.
+- **ODS → Bronze is incremental by successful ingestion batch** (`_batch_id`), not by a maximum row ID or timestamp. DuckDB's `metadata.extracted_batches` ledger commits with the copied rows; Postgres `observability.ods_extract_log` mirrors status and row counts. If the Postgres status write fails after the DuckDB commit, a rerun reconciles from the DuckDB ledger without duplicating rows.
+- **Bronze → Silver is incremental by extracted batch.** The Silver SQL and its processed-batch ledger commit in one DuckDB transaction. Re-running a completed batch is a no-op.
+- **Transformation logic is SQL-first.** Airflow/Python only opens the connections, binds batch IDs, and executes the SQL files. The same convention applies to the future Gold loads.
 - **The raw data exists twice (ODS and Bronze) on purpose.** The ODS is the *operational, mutable* copy and could be purged or corrected. Bronze is the *immutable, append-only history of what the warehouse received and when*. This goes in the report's assumptions.
 - **One file per layer** isolates BI from pipeline writes. Superset only locks against `gold.duckdb`, which is written only during Gold builds. Frequent Bronze loads never break dashboards, and the layers are physically visible on disk (the storage dashboard can show MB per layer with `os.path.getsize`, exactly as the spec suggests).
 - **Single-writer rule:** every Airflow task that writes a DuckDB file runs in the **`duckdb_writer` pool (1 slot)**, created by `airflow-init`, so DuckDB writes never collide. A layer reads the previous one with `ATTACH '<file>' (READ_ONLY)`.
@@ -137,6 +143,7 @@ Cross-cutting: the **`observability` schema in Postgres** stores metrics for the
 
 ### 5.2 Data Ingestion Layer: into the Postgres ODS (batch 2% + streaming 2%)
 - The spec requires **an API for ingestion** and a **Python file watcher**. Design: `watchdog` watches `data/landing/batch/` → POSTs to the FastAPI `/ingest` endpoint → bulk loads into `ods.*` → moves the file to `data/archive/` (or `data/rejected/`).
+- **Phase 1 batch path is implemented:** the watcher accepts `.xlsx` files named with the source prefixes `01_master_data_`, `05_pharmacy_sales_data_`, or `06_hospital_demand_data_`. The first worksheet must have the exact source CSV headers. Successful loads are appended to the matching ODS table and logged in `observability.batch_load_log`; successful files are archived, validation failures are rejected, and transient failures are retried.
 - **Excel vs CSV.** The spec says "ingest the relevant Excel files". Plan:
   - **Initial historical load** from the CSVs. They hold the same data as the xlsx, and the xlsx is too large to parse in any reasonable time. We document this as an assumption.
   - **Incremental batches** from the generator are written as **`.xlsx` per domain**. That satisfies the Excel-ingestion requirement and gives the batch dashboard real per-file metrics.
@@ -372,7 +379,7 @@ DWH Project/
 
 **Step 0: Foundation**
 1. ✅ Git repo created and pushed to the **personal** GitHub (private), see §12. The dataset stays out of Git; the README tells people to download it.
-2. ✅ `docker-compose.yml` written. Upgraded on 2026-11-16 to **Airflow 3.3.2** (api-server, scheduler, dag-processor, triggerer; LocalExecutor), **PostgreSQL 18.7** (databases `airflow` + `pharma_dwh` with schemas `ods`/`observability`), **Grafana 13.2.6** (Postgres data source provisioned), **Superset 6.1.0** behind the optional `bi` profile, and **DuckDB 1.5.6**. Includes the `duckdb_writer` pool. Validated offline with `docker compose config`; first real run is on the Windows laptop (`scripts/upgrade_stack.sh` for existing setups).
+2. ✅ `docker-compose.yml` written. Upgraded and verified live on 2026-11-16: **Airflow 3.3.2** (api-server, scheduler, dag-processor, triggerer; LocalExecutor), **PostgreSQL 18.7** (databases `airflow` + `pharma_dwh` with schemas `ods`/`observability`), **Grafana 13.2.6** (Postgres data source provisioned), **Superset 6.1.0** behind the optional `bi` profile, and **DuckDB 1.5.6**. Includes the `duckdb_writer` pool.
 3. ✅ `.env.example`, Airflow/Superset Dockerfiles, Postgres init script, and `scripts/doctor.sh` (pre/post health checks).
 4. ✅ `README.md`: end-to-end Windows (WSL2) setup guide that a person can follow alone.
 5. ⏳ Python config module (`src/pharma_dwh/common/`), done as part of Phase 1.
@@ -380,11 +387,11 @@ DWH Project/
 *Version policy (2026-11-16):* pin the newest **settled** release of each component, not the newest few-weeks-old one: Airflow 3.3.2 over 3.4.0 (10 days old), DuckDB 1.5.6 over 2.0.0 (new major). The scaffold first used Airflow 2.10.5, but the 2.x line is end-of-life and no DAGs existed yet, so moving to 3.x cost almost nothing. Airflow 3 changes we design for: no `sla=` (Deadline Alerts / callbacks instead), Assets for data-aware scheduling, `airflow.sdk` DAG API, the Task Execution API (tasks never touch the metadata DB).
 
 **Step 1: Phase 1 SDI (target 25 Nov)**
-1. Fill `docs/design/phase1_sdi.xlsx` (DAWH template).
-2. ODS DDL (Postgres) + seed load of 01/05/06 from CSV, with batch metrics logging.
-3. File watcher + FastAPI ingestion for `.xlsx` increments into the ODS.
-4. Bronze: incremental ODS → `bronze.duckdb` extract with watermarks.
-5. Silver: validation + normalized entities + quarantine in `silver.duckdb`.
+1. ✅ Fill `docs/design/phase1_sdi.xlsx` (DAWH template). Two non-blocking citation TODOs remain; see its review.
+2. ✅ ODS DDL (Postgres) + seed load of 01/05/06 from CSV, with batch metrics logging. Verified counts: 63 / 500,000 / 27,216; identical files are skipped on rerun.
+3. ✅ File watcher + FastAPI ingestion for `.xlsx` increments into the ODS (internal Docker services; see the README's Part D).
+4. ✅ Bronze: SQL-based incremental ODS → `bronze.duckdb` extract by successful ODS batch, with atomic batch ledger.
+5. ✅ Silver: SQL validation, typed/normalized entities and facts, warning records, and row-level quarantine in `silver.duckdb`.
 6. Gold (`gold.duckdb`): `dim_date`, `dim_medicine` (SCD2), `dim_pharmacy`, `dim_hospital`, junk dim, `fact_sales`, `fact_hospital_demand`.
 7. Query library + summary tables + query-timing wrapper.
 8. Generator (01/05/06 first) + DAG → refresh #1 and #2.

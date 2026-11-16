@@ -1,8 +1,8 @@
 # =====================================================================
 #  Pharma DWH: local stack
 #
-#  Core (always):  postgres, airflow-init, airflow-apiserver, airflow-scheduler,
-#                  airflow-dag-processor, airflow-triggerer, grafana
+#  Core (always):  postgres, airflow-init, airflow services, ingestion-api,
+#                  ingestion-watcher, grafana
 #  BI (optional):  superset-init, superset         -> add  --profile bi
 #
 #  Start core:          docker compose up -d --build
@@ -171,6 +171,47 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Batch ingestion: internal only; the watcher posts landed workbooks to the API.
+  ingestion-api:
+    <<: *airflow-common
+    entrypoint: ["/usr/bin/dumb-init", "--"]
+    command:
+      - python
+      - -m
+      - uvicorn
+      - pharma_dwh.ingestion.api.app:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  ingestion-watcher:
+    <<: *airflow-common
+    entrypoint: ["/usr/bin/dumb-init", "--"]
+    command:
+      - python
+      - -m
+      - pharma_dwh.ingestion.watcher.runner
+    environment:
+      <<: *airflow-env
+      PHARMA_INGEST_API_URL: http://ingestion-api:8000/ingest
+    depends_on:
+      ingestion-api:
+        condition: service_healthy
     restart: unless-stopped
 
   # ------------------------------------------------------------------

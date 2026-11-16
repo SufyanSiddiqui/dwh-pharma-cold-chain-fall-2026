@@ -38,6 +38,7 @@ This guide takes a **fresh Windows laptop** to a **running stack**. You can foll
 | Service | What it does | URL |
 |---|---|---|
 | Airflow | Runs the pipeline (DAGs) | <http://localhost:8080> |
+| Batch ingestion | FastAPI endpoint and file watcher for generated `.xlsx` batches | Internal Compose network only |
 | Grafana | Data engineering dashboards (ingestion, storage, query metrics) | <http://localhost:3000> |
 | Superset *(optional)* | BI dashboards for the data marts | <http://localhost:8088> |
 | PostgreSQL | Source side: `ods` (raw ingested data) + `observability` (pipeline metrics) | `localhost:5432` |
@@ -303,7 +304,7 @@ Choose **one**:
 
 `Ubuntu`
 ```bash
-# Core stack: Postgres, Airflow, Grafana (enough for most work; use this on 8 GB laptops)
+# Core stack: Postgres, Airflow, batch ingestion, Grafana (enough for most work; use this on 8 GB laptops)
 docker compose up -d --build
 
 # OR core + Superset BI (needs ~2 GB more RAM)
@@ -322,7 +323,8 @@ docker compose --profile bi ps -a
 
 | Service | Expected STATUS |
 |---|---|
-| `postgres`, `airflow-apiserver`, `airflow-scheduler`, `airflow-dag-processor`, `airflow-triggerer`, `grafana` | `Up … (healthy)` |
+| `postgres`, `airflow-apiserver`, `airflow-scheduler`, `airflow-dag-processor`, `airflow-triggerer`, `ingestion-api`, `grafana` | `Up … (healthy)` |
+| `ingestion-watcher` | `Up` |
 | `airflow-init` | `Exited (0)`. It is a one-off setup job, so **exited is correct**. |
 | `superset-init` *(only with `--profile bi`)* | `Exited (0)` |
 | `superset` *(only with `--profile bi`)* | `Up … (healthy)` |
@@ -409,7 +411,7 @@ git push
 >
 > | Phase | DAGs | Status |
 > |---|---|---|
-> | Phase 1: Sales & Demand mart | ingestion → ODS, bronze, silver, gold, generator | ⏳ in progress |
+> | Phase 1: Sales & Demand mart | ODS seed and batch ingestion ready; Bronze/Silver SQL DAG implemented; Gold, generator, BI remain | ⏳ in progress |
 > | Phase 2: Inventory mart | — | not started |
 > | Phase 3: Traceability / IoT mart | — | not started |
 > | Phase 4: Fact constellation | — | not started |
@@ -427,6 +429,79 @@ docker compose exec airflow-scheduler airflow dags list
 docker compose exec airflow-scheduler airflow dags unpause <dag_id>
 docker compose exec airflow-scheduler airflow dags trigger <dag_id>
 ```
+
+The Phase 1 Bronze/Silver DAG is `phase1_ods_bronze_silver`. It runs every
+5 minutes after you unpause it; it only processes successfully ingested batches
+that have not already been extracted/transformed. You can also trigger it manually
+with the command above.
+
+**Phase 1: load the historical seed into the ODS**
+
+After adding the CSVs in Part B2, run this once from the repository root:
+
+```bash
+docker compose exec -T airflow-scheduler python -m pharma_dwh.ingestion.seed
+```
+
+This creates the Phase 1 ODS tables and loads `01_master_data.csv`,
+`05_pharmacy_sales_data.csv`, and `06_hospital_demand_data.csv`. Source values
+are retained as text for later Silver-layer typing. Each load records row counts,
+duration, status, filename, and file hash in `observability.batch_load_log`.
+Running it again skips files whose content was already loaded successfully;
+changed files are appended as new batches.
+
+**Phase 1: ODS → Bronze → Silver**
+
+The DAG runs SQL from `sql/bronze/` and `sql/silver/`; its Python tasks only
+coordinate the databases and execute those scripts. Bronze copies successful
+ODS ingestion batches into `warehouse/bronze.duckdb` once, recording batch
+watermarks in DuckDB and an extraction status in Postgres
+`observability.ods_extract_log`. Silver uses SQL `TRY_CAST` checks to type and
+normalize the rows into entity and fact-like tables in `warehouse/silver.duckdb`.
+Invalid rows are stored in `silver.quarantine_rows` with reason codes and
+Bronze row lineage; non-blocking consistency issues are recorded in
+`silver.dq_warnings`.
+
+**Explore Silver in a notebook**
+
+The notebook uses the Ubuntu Python already installed in WSL; it does not need
+a different Python version. VS Code needs `ipykernel` in the selected interpreter
+to start notebook cells. If creating a virtual environment reports that
+`ensurepip` is missing, install the matching Ubuntu venv package once (for the
+current Python 3.14 interpreter, `sudo apt install python3.14-venv`). Then, from
+the repository root, run:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r notebooks/requirements.txt
+```
+
+In VS Code, open `notebooks/eda_silver.ipynb` and select `.venv/bin/python` as
+the notebook kernel. This environment uses the same Ubuntu Python version and
+keeps notebook dependencies separate from system Python and Docker. The notebook
+connects read-only to `warehouse/silver.duckdb` and includes table counts, null
+and DQ profiles, monthly sales by channel, and hospital-demand charts. Avoid
+running it while an Airflow task is writing to Silver.
+
+**Phase 1: ingest generated batch workbooks**
+
+The watcher monitors `data/landing/batch/`. Put one `.xlsx` source table per file
+there, using the exact CSV column headers in the first worksheet and one of these
+filename prefixes:
+
+| Source | Filename prefix |
+|---|---|
+| Master data | `01_master_data_` |
+| Pharmacy sales | `05_pharmacy_sales_data_` |
+| Hospital demand | `06_hospital_demand_data_` |
+
+For example, `05_pharmacy_sales_data_2026-01.xlsx`. Write to a temporary filename
+and rename to `.xlsx` when complete so the watcher does not pick up a partial file.
+On success the file moves to `data/archive/`; invalid files move to
+`data/rejected/`. Transient API/database failures leave the file in the landing
+folder for retry. The API is not published on a host port; the watcher calls it
+over the internal Compose network.
 
 **Where things live inside the containers**
 

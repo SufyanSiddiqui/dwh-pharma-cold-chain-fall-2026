@@ -1,0 +1,36 @@
+"""Incremental Phase 1 ODS -> Bronze -> Silver pipeline."""
+
+from datetime import datetime, timedelta, timezone
+
+from airflow.sdk import dag, task
+
+from pharma_dwh.bronze.extract import extract_all
+from pharma_dwh.silver.transform import transform_all
+
+
+@dag(
+    dag_id="phase1_ods_bronze_silver",
+    description="Extract successful Phase 1 ODS batches into Bronze and normalize to Silver.",
+    schedule="*/5 * * * *",
+    start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
+    catchup=False,
+    max_active_runs=1,
+    default_args={
+        "retries": 2,
+        "retry_delay": timedelta(minutes=1),
+    },
+    tags=["phase1", "bronze", "silver"],
+)
+def phase1_ods_bronze_silver():
+    @task(pool="duckdb_writer")
+    def extract_ods_to_bronze() -> dict[str, int]:
+        return extract_all()
+
+    @task(pool="duckdb_writer")
+    def validate_normalize_to_silver(_extract_result: dict[str, int]) -> dict[str, int]:
+        return transform_all()
+
+    validate_normalize_to_silver(extract_ods_to_bronze())
+
+
+phase1_ods_bronze_silver()

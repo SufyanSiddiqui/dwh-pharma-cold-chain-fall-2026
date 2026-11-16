@@ -232,7 +232,7 @@ check_services() {
   fi
 
   local svc h
-  for svc in postgres airflow-apiserver airflow-scheduler airflow-dag-processor airflow-triggerer grafana; do
+  for svc in postgres airflow-apiserver airflow-scheduler airflow-dag-processor airflow-triggerer ingestion-api grafana; do
     h=$(service_health "$svc")
     case "$h" in
       healthy) pass "$svc is healthy" ;;
@@ -240,6 +240,13 @@ check_services() {
       *) fail "$svc is '$h'" "docker compose logs $svc   (README Part F)" ;;
     esac
   done
+
+  h=$(service_health ingestion-watcher)
+  case "$h" in
+    running|healthy) pass "ingestion-watcher is running" ;;
+    starting) warn "ingestion-watcher is still starting" "Wait a few seconds and run the check again." ;;
+    *) fail "ingestion-watcher is '$h'" "docker compose logs ingestion-watcher   (README Part F)" ;;
+  esac
 
   h=$(service_health superset)
   case "$h" in
