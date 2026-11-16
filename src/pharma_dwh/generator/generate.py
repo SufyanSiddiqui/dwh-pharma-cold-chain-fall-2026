@@ -42,7 +42,9 @@ def make_master(period, rng):
         changed[col] = (changed[col].astype(float) * factor).round(2)
     changed["EffectiveFromDate"] = period + "-01"
     # price lookup for the sales: original prices, overridden by the changed rows
-    prices = master.set_index("MedicineID")[["WholesalePriceUSD", "RecommendedRetailPriceUSD", "PrescriptionClass"]]
+    prices = master.set_index("MedicineID")[["WholesalePriceUSD", "RecommendedRetailPriceUSD", "PrescriptionClass"]].copy()
+    price_columns = ["WholesalePriceUSD", "RecommendedRetailPriceUSD"]
+    prices[price_columns] = prices[price_columns].astype(float)  # pandas 3 will not put numbers into a text column
     prices.loc[changed.MedicineID, ["WholesalePriceUSD", "RecommendedRetailPriceUSD"]] = (
         changed.set_index("MedicineID")[["WholesalePriceUSD", "RecommendedRetailPriceUSD"]]
     )
