@@ -1,9 +1,9 @@
-# Phase 1 design review: Mudassir's template → `phase1_sdi.xlsx`
+# Phase 1 design review: Mudassir's template → `SDI.Excel.xlsx`
 
 | | |
 |---|---|
 | **Reviewed** | `DAWH.DWH.Template.Updated.xlsx` (commit `e60feb4`, "Phase 1 Template by Mudassir"), kept **unchanged** in the repo root |
-| **Result** | `docs/design/phase1_sdi.xlsx` (fixed copy) + star schema `docs/diagrams/phase1_sdi_star_schema.svg/.png` |
+| **Result** | `SDI.Excel.xlsx` (fixed copy) + star schema `docs/diagrams/phase1_sdi_star_schema.svg/.png` |
 | **Method** | Cell-by-cell x-ray. Three independent reviewers (template/spec compliance, correctness against the real CSVs, dimensional modelling and dashboard coverage) produced 61 findings, deduplicated to the 37 gaps below. Every data claim was checked with pandas on the full source files. |
 | **Date** | 2026-11-14 |
 
@@ -40,11 +40,11 @@ The fixes build on that structure. They do not replace it.
 
 ## Gap register
 
-Location = sheet and cells in Mudassir's file. "Fixed in" = where to look in `phase1_sdi.xlsx`.
+Location = sheet and cells in Mudassir's file. "Fixed in" = where to look in `SDI.Excel.xlsx`.
 
 ### Blockers
 
-| # | Location | Gap | Evidence | Fix (in `phase1_sdi.xlsx`) | Status |
+| # | Location | Gap | Evidence | Fix (in `SDI.Excel.xlsx`) | Status |
 |---|---|---|---|---|---|
 | G01 | Star.Schema A5:H40, L6:O8 | No star schema image and no 3 dimensional queries (the template's Step 6). | The sheet is identical to the blank template. | Embedded constellation diagram. Three queries mapped to the 3 spec dashboards, each with a proof. DuckDB SQL for each. Bus matrix. | ✅ Fixed |
 | G02 | Fact.Table B2, B22 | Neither fact table has a name. | Cells empty (the label merge A2:H2 swallowed the value cell). | `Fact_Sales`, `Fact_HospitalDemand` | ✅ Fixed |
@@ -117,4 +117,4 @@ Location = sheet and cells in Mudassir's file. "Fixed in" = where to look in `ph
 - Excel integrity: table object `Table223` resized to `A4:F106`, with header names unchanged.
 - **Not yet executed:** the Star.Schema DuckDB SQL. DuckDB can't be installed on the work Mac, so run the queries on the laptop once Gold is built.
 
-**Regenerating:** the workbook and the diagram are produced by `scripts/design/build_phase1_sdi_xlsx.py` and `scripts/design/build_phase1_star_schema_svg.py`. If you edit `phase1_sdi.xlsx` by hand, the script no longer reflects it; either keep editing by hand from then on, or change the script and rebuild.
+**Regenerating:** `python3 scripts/design/build_phase1_sdi_xlsx.py` (needs openpyxl) writes `SDI.Excel.xlsx` at the repo root. The workbook and the diagram are produced by `scripts/design/build_phase1_sdi_xlsx.py` and `scripts/design/build_phase1_star_schema_svg.py`. If you edit `SDI.Excel.xlsx` by hand, the script no longer reflects it; either keep editing by hand from then on, or change the script and rebuild.

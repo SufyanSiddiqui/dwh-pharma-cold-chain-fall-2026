@@ -1,0 +1,149 @@
+"""Build the Phase 1 SDI star schema (Gold) from Silver.
+
+Each public function is one Airflow task. Every task opens its own DuckDB
+connection, attaches Silver read-only and Gold read-write, and closes them at
+the end, so the file lock is released between tasks.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+from pathlib import Path
+
+import duckdb
+
+from pharma_dwh.ingestion.ods import repository_root
+
+LOGGER = logging.getLogger(__name__)
+SQL_DIR = Path(os.environ.get("PHARMA_SQL_DIR", repository_root() / "sql"))
+
+
+def duckdb_path(layer: str) -> Path:
+    default_dir = Path(os.environ.get("PHARMA_DUCKDB_DIR", repository_root() / "warehouse"))
+    return Path(os.environ.get(f"PHARMA_DUCKDB_{layer.upper()}", default_dir / f"{layer}.duckdb"))
+
+
+def connect_gold(attach_silver: bool = True) -> duckdb.DuckDBPyConnection:
+    connection = duckdb.connect(":memory:")
+    connection.execute("SET memory_limit = ?", [os.environ.get("DUCKDB_MEMORY_LIMIT", "2GB")])
+    connection.execute("SET threads = ?", [int(os.environ.get("DUCKDB_THREADS", "2"))])
+    if attach_silver:
+        silver = duckdb_path("silver")
+        if not silver.is_file():
+            raise FileNotFoundError(f"Silver database does not exist: {silver}; run the Silver DAG first")
+        connection.execute(f"ATTACH '{silver}' AS silver_db (READ_ONLY)")
+    gold = duckdb_path("gold")
+    gold.parent.mkdir(parents=True, exist_ok=True)
+    connection.execute(f"ATTACH '{gold}' AS gold")
+    connection.execute((SQL_DIR / "gold" / "sdi" / "ddl" / "01_create_gold_sdi.sql").read_text())
+    return connection
+
+
+def _run_sql_file(connection: duckdb.DuckDBPyConnection, relative_path: str) -> None:
+    sql = (SQL_DIR / relative_path).read_text()
+    connection.execute("BEGIN TRANSACTION")
+    try:
+        connection.execute(sql)
+        connection.execute("COMMIT")
+    except Exception:
+        connection.execute("ROLLBACK")
+        raise
+
+
+def _count(connection: duckdb.DuckDBPyConnection, table: str) -> int:
+    return connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+
+def build_dimensions() -> dict[str, int]:
+    connection = connect_gold()
+    try:
+        _run_sql_file(connection, "gold/sdi/load/01_load_dimensions.sql")
+        tables = ["dim_date", "dim_location", "dim_pharmacy", "dim_hospital",
+                  "dim_medicine", "junk_sales_profile", "junk_demand_status"]
+        counts = {table: _count(connection, f"gold.{table}") for table in tables}
+        LOGGER.info("Gold dimensions: %s", counts)
+        return counts
+    finally:
+        connection.close()
+
+
+def load_facts() -> dict[str, int]:
+    connection = connect_gold()
+    try:
+        before = {t: _count(connection, f"gold.{t}") for t in ("fact_sales", "fact_hospital_demand")}
+        _run_sql_file(connection, "gold/sdi/load/02_load_facts.sql")
+        result = {}
+        for table, old in before.items():
+            new = _count(connection, f"gold.{table}")
+            result[f"{table}_rows"] = new
+            result[f"{table}_inserted"] = new - old
+        LOGGER.info("Gold facts: %s", result)
+        return result
+    finally:
+        connection.close()
+
+
+# Each check returns the number of bad rows; anything above 0 fails the task.
+CHECKS = {
+    "fact_sales rows missing vs Silver":
+        "SELECT (SELECT COUNT(*) FROM silver_db.silver.sales_transaction) - (SELECT COUNT(*) FROM gold.fact_sales)",
+    "fact_hospital_demand rows missing vs Silver":
+        "SELECT (SELECT COUNT(*) FROM silver_db.silver.hospital_demand) - (SELECT COUNT(*) FROM gold.fact_hospital_demand)",
+    "fact_sales rows with unknown date/medicine/pharmacy/profile":
+        "SELECT COUNT(*) FROM gold.fact_sales WHERE -1 IN (SalesDateKey, MedicineKey, PharmacyKey, SalesProfileKey)",
+    "fact_sales hospital sales without a hospital version":
+        """SELECT COUNT(*) FROM gold.fact_sales f
+           JOIN silver_db.silver.sales_transaction s USING (SalesTransactionID)
+           WHERE s.HospitalID IS NOT NULL AND f.HospitalKey = -1""",
+    "fact_hospital_demand rows with an unknown key":
+        "SELECT COUNT(*) FROM gold.fact_hospital_demand WHERE -1 IN (DemandMonthKey, HospitalKey, MedicineKey, PharmacyKey, DemandStatusKey)",
+    "fact_sales rows with quantity or price <= 0":
+        "SELECT COUNT(*) FROM gold.fact_sales WHERE QuantitySoldPacks <= 0 OR UnitRetailPriceUSD <= 0",
+    "dim_medicine IDs without exactly one current version":
+        "SELECT COUNT(*) FROM (SELECT MedicineID FROM gold.dim_medicine GROUP BY MedicineID HAVING COUNT(*) FILTER (WHERE IsCurrent) <> 1)",
+    "dim_hospital IDs without exactly one current version":
+        "SELECT COUNT(*) FROM (SELECT HospitalID FROM gold.dim_hospital GROUP BY HospitalID HAVING COUNT(*) FILTER (WHERE IsCurrent) <> 1)",
+    "dim_medicine overlapping versions":
+        """SELECT COUNT(*) FROM gold.dim_medicine a JOIN gold.dim_medicine b
+           ON a.MedicineID = b.MedicineID AND a.MedicineKey < b.MedicineKey
+           AND a.EffectiveFromDate <= b.EffectiveToDate AND b.EffectiveFromDate <= a.EffectiveToDate""",
+}
+
+
+def validate() -> dict[str, int]:
+    connection = connect_gold()
+    try:
+        results = {name: connection.execute(sql).fetchone()[0] for name, sql in CHECKS.items()}
+    finally:
+        connection.close()
+    for name, bad_rows in results.items():
+        LOGGER.info("Check %-60s bad rows: %s", name, bad_rows)
+    failed = {name: n for name, n in results.items() if n != 0}
+    if failed:
+        raise ValueError(f"Gold validation failed: {failed}")
+    return results
+
+
+def refresh_summary_tables() -> dict[str, int]:
+    connection = connect_gold(attach_silver=False)
+    try:
+        _run_sql_file(connection, "gold/optimization/01_summary_tables.sql")
+        counts = {t: _count(connection, f"gold.{t}") for t in ("agg_sales_month", "agg_demand_month")}
+        LOGGER.info("Summary tables: %s", counts)
+        return counts
+    finally:
+        connection.close()
+
+
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    build_dimensions()
+    load_facts()
+    validate()
+    refresh_summary_tables()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

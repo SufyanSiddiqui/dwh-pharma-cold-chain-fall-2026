@@ -1,0 +1,459 @@
+{
+  "uid": "de-storage",
+  "title": "DE 2 - Storage & Staging",
+  "description": "Row counts, storage footprint and date coverage of every layer (Postgres ODS, DuckDB Bronze / Silver / Gold). Source: observability.storage_snapshot, written by the phase1_gold_sdi DAG after every refresh.",
+  "tags": [
+    "phase1",
+    "data-engineering"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Gold dimension + fact rows",
+      "description": "SELECT COUNT(*) summed over every Gold dimension and fact table.",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pharma-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pharma-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH s AS (\n  SELECT * FROM observability.storage_snapshot\n  WHERE snapshot_id = (SELECT snapshot_id FROM observability.storage_snapshot ORDER BY snapshot_at DESC LIMIT 1)\n)\nSELECT SUM(row_count) AS \"Rows\" FROM s\nWHERE layer = 'gold' AND (table_name LIKE 'dim%' OR table_name LIKE 'fact%' OR table_name LIKE 'junk%')"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Total storage footprint",
+      "description": "Postgres database size + size of bronze.duckdb, silver.duckdb and gold.duckdb files (os.path.getsize).",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pharma-pg"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pharma-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH s AS (\n  SELECT * FROM observability.storage_snapshot\n  WHERE snapshot_id = (SELECT snapshot_id FROM observability.storage_snapshot ORDER BY snapshot_at DESC LIMIT 1)\n)\nSELECT SUM(size_mb) AS \"MB\" FROM s WHERE table_name = '(database file)'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decmbytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Date coverage (days)",
+      "description": "MAX(date) - MIN(date) over the Gold fact tables.",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pharma-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pharma-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH s AS (\n  SELECT * FROM observability.storage_snapshot\n  WHERE snapshot_id = (SELECT snapshot_id FROM observability.storage_snapshot ORDER BY snapshot_at DESC LIMIT 1)\n)\nSELECT MAX(max_date) - MIN(min_date) AS \"Days\" FROM s WHERE layer = 'gold' AND table_name LIKE 'fact%'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Distinct year-months",
+      "description": "2023-2025 = 36 months; each generated refresh adds one month.",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pharma-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pharma-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH s AS (\n  SELECT * FROM observability.storage_snapshot\n  WHERE snapshot_id = (SELECT snapshot_id FROM observability.storage_snapshot ORDER BY snapshot_at DESC LIMIT 1)\n)\nSELECT MAX(distinct_months) AS \"Months\" FROM s WHERE layer = 'gold' AND table_name LIKE 'fact%'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Gold storage breakdown by source domain (% of rows)",
+      "description": "Share of Gold dimension + fact rows contributed by each source file domain (01 master, 05 sales, 06 hospital demand).",
+      "type": "piechart",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pharma-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 8,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pharma-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH s AS (\n  SELECT * FROM observability.storage_snapshot\n  WHERE snapshot_id = (SELECT snapshot_id FROM observability.storage_snapshot ORDER BY snapshot_at DESC LIMIT 1)\n)\nSELECT source_domain AS \"Domain\", SUM(row_count) AS \"Rows\"\nFROM s WHERE layer = 'gold' AND (table_name LIKE 'dim%' OR table_name LIKE 'fact%' OR table_name LIKE 'junk%')\nGROUP BY source_domain ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "pieType": "donut",
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "displayLabels": [
+          "percent"
+        ],
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Storage footprint by layer (MB)",
+      "description": "",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pharma-pg"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 8,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pharma-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH s AS (\n  SELECT * FROM observability.storage_snapshot\n  WHERE snapshot_id = (SELECT snapshot_id FROM observability.storage_snapshot ORDER BY snapshot_at DESC LIMIT 1)\n)\nSELECT layer AS \"Layer\", size_mb AS \"MB\" FROM s\nWHERE table_name = '(database file)'\nORDER BY CASE layer WHEN 'ods' THEN 1 WHEN 'bronze' THEN 2 WHEN 'silver' THEN 3 ELSE 4 END"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decmbytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xField": "Layer",
+        "showValue": "auto",
+        "stacking": "none",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xTickLabelRotation": -30
+      }
+    },
+    {
+      "id": 7,
+      "title": "Gold table row counts",
+      "description": "",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pharma-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pharma-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH s AS (\n  SELECT * FROM observability.storage_snapshot\n  WHERE snapshot_id = (SELECT snapshot_id FROM observability.storage_snapshot ORDER BY snapshot_at DESC LIMIT 1)\n)\nSELECT table_name AS \"Table\", row_count AS \"Rows\" FROM s\nWHERE layer = 'gold' AND table_name <> '(database file)' ORDER BY row_count DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Table",
+        "showValue": "auto",
+        "stacking": "none",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xTickLabelRotation": 0
+      }
+    },
+    {
+      "id": 8,
+      "title": "Fact rows over time (each step = a refresh)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pharma-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pharma-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT snapshot_at AS time, layer || '.' || table_name AS metric, row_count AS value\nFROM observability.storage_snapshot WHERE table_name IN ('fact_sales', 'fact_hospital_demand') AND layer = 'gold' AND $__timeFilter(snapshot_at)\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "pointSize": 6,
+            "showPoints": "always",
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Row counts and date coverage per table (latest snapshot)",
+      "description": "",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pharma-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pharma-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH s AS (\n  SELECT * FROM observability.storage_snapshot\n  WHERE snapshot_id = (SELECT snapshot_id FROM observability.storage_snapshot ORDER BY snapshot_at DESC LIMIT 1)\n)\nSELECT layer AS \"Layer\", table_name AS \"Table\", source_domain AS \"Domain\",\n       row_count AS \"Rows\", size_mb AS \"MB\", min_date AS \"First date\", max_date AS \"Last date\", distinct_months AS \"Months\"\nFROM s ORDER BY CASE layer WHEN 'ods' THEN 1 WHEN 'bronze' THEN 2 WHEN 'silver' THEN 3 ELSE 4 END, table_name"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

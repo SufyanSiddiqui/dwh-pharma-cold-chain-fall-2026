@@ -10,6 +10,15 @@ An automated data engineering pipeline that builds a data warehouse and BI dashb
 
 Project requirements, design and decisions: [DWH Project.md](DWH%20Project.md).
 
+**Group members**
+
+| Student ID | Name |
+|---|---|
+| 36389 | Muhammad Sufyan Siddiqui |
+| 36374 | Muhammad Mudassir |
+
+**Phase 1 submission:** report [docs/reports/Phase.1.Report.md](docs/reports/Phase.1.Report.md) (PDF: `docs/reports/Phase.1.Report.pdf`) · SDI design workbook [SDI.Excel.xlsx](SDI.Excel.xlsx) · demo video: *link to be added*
+
 ![Architecture](docs/diagrams/architecture.svg)
 
 *Editable source: [docs/diagrams/architecture.svg](docs/diagrams/architecture.svg) · high-resolution PNG for reports and slides: [docs/diagrams/architecture.png](docs/diagrams/architecture.png)*
@@ -411,7 +420,7 @@ git push
 >
 > | Phase | DAGs | Status |
 > |---|---|---|
-> | Phase 1: Sales & Demand mart | ODS seed and batch ingestion ready; Bronze/Silver SQL DAG and batch generator implemented; Gold, BI remain | ⏳ in progress |
+> | Phase 1: Sales & Demand mart | Ingestion, Bronze/Silver, generator, Gold star schema, query layer and Grafana DE dashboards implemented; Superset BI dashboards remain (Milestone 2) | ⏳ in progress |
 > | Phase 2: Inventory mart | — | not started |
 > | Phase 3: Traceability / IoT mart | — | not started |
 > | Phase 4: Fact constellation | — | not started |
@@ -514,6 +523,33 @@ The `generate_batch` DAG writes three `.xlsx` files for one month into `data/lan
 5. Trigger `phase1_ods_bronze_silver` again. Silver should now have 68 medicine rows (5 price changes) and 512,000 sales.
 6. For the second refresh, repeat steps 2 to 5 with `period` = `2026-02`.
 
+**Phase 1: Gold star schema, query layer and DE metrics**
+
+The `phase1_gold_sdi` DAG starts by itself every time the Silver task of
+`phase1_ods_bronze_silver` succeeds (Airflow Asset `phase1_silver_sdi`); you only
+need to **unpause** it once. Its six tasks run in the `duckdb_writer` pool:
+
+| Task | What it does | SQL / code |
+|---|---|---|
+| `build_dimensions` | Adds new dimension members; SCD1 pharmacy, SCD2 medicine and hospital, junk dimensions, calendar 2023-2029 | `sql/gold/sdi/load/01_load_dimensions.sql` |
+| `load_facts` | Appends only new rows to `fact_sales` and `fact_hospital_demand` | `sql/gold/sdi/load/02_load_facts.sql` |
+| `validate_gold` | 9 checks (row counts vs Silver, no unknown keys, one current SCD2 version, ...); fails the run on any bad row | `src/pharma_dwh/gold/sdi/load.py` |
+| `refresh_summary_tables` | Rebuilds `agg_sales_month` and `agg_demand_month` | `sql/gold/optimization/01_summary_tables.sql` |
+| `run_analytical_queries` | Runs and times the 6 queries, logs to `observability.query_log` | `sql/gold/sdi/queries/`, `src/pharma_dwh/observability/metrics.py` |
+| `record_storage_metrics` | Row counts, MB and date coverage of every layer to `observability.storage_snapshot` | `src/pharma_dwh/observability/metrics.py` |
+
+Check it worked (tables live in `warehouse/gold.duckdb`):
+
+```bash
+docker compose exec -T postgres psql -U pharma -d pharma_dwh -c "SELECT query_name, query_variant, round(avg(duration_ms),2) AS avg_ms, count(*) FROM observability.query_log GROUP BY 1,2 ORDER BY 1,2;"
+```
+
+Then open Grafana → **Dashboards → Pharma DWH**: **DE 1 - Batch Ingestion**,
+**DE 2 - Storage & Staging**, **DE 3 - Analytical Query Layer**. They refresh
+every 30 seconds, so after a `generate_batch` refresh you can watch the numbers
+change. Run the Gold SQL yourself in DuckDB with the files in
+`sql/gold/sdi/queries/` (tables are named `gold.<table>`).
+
 **Where things live inside the containers**
 
 | On your laptop | Inside Airflow |
@@ -566,7 +602,7 @@ The Airflow connection id for the Postgres source database is **`pharma_dwh_pg`*
 - **Import on another machine:** **Dashboards** → import icon (↑) → choose the `.zip`.
 
 ### Screenshots for the report
-Save before/after refresh screenshots in `bi/screenshots/`, named like `phase1_refresh1_before.png`.
+Save before/after refresh screenshots in `bi/screenshots/`, named like `phase1_refresh1_before.png`. The report expects `de_1_batch_ingestion.png`, `de_2_storage.png` and `de_3_query.png`.
 
 ---
 

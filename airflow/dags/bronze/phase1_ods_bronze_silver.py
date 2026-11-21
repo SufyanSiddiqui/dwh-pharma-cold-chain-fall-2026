@@ -2,10 +2,12 @@
 
 from datetime import datetime, timedelta, timezone
 
-from airflow.sdk import dag, task
+from airflow.sdk import Asset, dag, task
 
 from pharma_dwh.bronze.extract import extract_all
 from pharma_dwh.silver.transform import transform_all
+
+SILVER_SDI = Asset("phase1_silver_sdi")  # triggers the phase1_gold_sdi DAG
 
 
 @dag(
@@ -27,7 +29,7 @@ def phase1_ods_bronze_silver():
     def extract_ods_to_bronze() -> dict[str, int]:
         return extract_all()
 
-    @task(pool="duckdb_writer")
+    @task(pool="duckdb_writer", outlets=[SILVER_SDI])
     def validate_normalize_to_silver(_extract_result: dict[str, int]) -> dict[str, int]:
         return transform_all()
 

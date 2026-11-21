@@ -62,35 +62,34 @@ add('<text x="40" y="44" font-size="25" font-weight="800" fill="#0F172A">Phase 1
 add('<text x="40" y="68" font-size="13.5" fill="#475569">Two facts share conformed dimensions (Date, Medicine, Hospital, Pharmacy) → drill-across at month × medicine × hospital. Gold layer: gold.duckdb</text>')
 
 # ---------------- top row ----------------
-box(200, 95, 360, "Junk_SalesProfile", "Junk dimension · 2,216 observed combos", [
+box(200, 95, 360, "junk_sales_profile", "Junk dimension · 4,198 combos after 2 refreshes", [
     ("PK", "SalesProfileKey"), ("", "ChannelGroup (Retail / Hospital / E-com)"),
-    ("", "SalesChannel"), ("", "CustomerSegment · PayerType"), ("", "PaymentMethod · PromotionCode"),
+    ("", "SalesChannel · PharmacyType"), ("", "CustomerSegment · PayerType"), ("", "PaymentMethod · PromotionCode"),
     ("", "PrescriptionRequiredFlag"), ("", "ReturnFlag · SaleStatus"), ("", "EcommerceDeliveryStatus"),
 ], "junk")
-box(650, 95, 400, "Dim_Date", "Role-playing · 2023-01-01 → 2029-12-31", [
+box(650, 95, 400, "dim_date", "Role-playing · 2023-01-01 → 2029-12-31", [
     ("PK", "DateKey (YYYYMMDD)"), ("NK", "FullDate"), ("", "Year › Quarter › YearMonth › Date"),
     ("", "MonthName · MonthStartDate · WeekOfYear"), ("", "DayOfMonth · DayName · IsWeekend"),
     ("", "Roles: Sales · Delivery · Expiry · DemandMonth"),
 ], "date")
-box(1140, 95, 360, "Junk_DemandStatus", "Junk dimension", [
+box(1140, 95, 360, "junk_demand_status", "Junk dimension", [
     ("PK", "DemandStatusKey"), ("", "MedicationRequestStatus"), ("", "FormularyStatus"),
 ], "junk")
 
 # ---------------- middle row ----------------
 fs_y, fh_y = 360, 360
-box(200, fs_y, 360, "Fact_Sales", "Transactional · 1 row = 1 sales transaction", [
+box(200, fs_y, 360, "fact_sales", "Transactional · 1 row = 1 sales transaction", [
     ("PK", "SalesTransactionID (degenerate)"),
     ("FK", "SalesDateKey · DeliveryDateKey · ExpiryDateKey"),
     ("FK", "MedicineKey (SCD2 version on SalesDate)"),
     ("FK", "PharmacyKey"), ("FK", "HospitalKey (−1 = not a hospital)"), ("FK", "SalesProfileKey"),
-    ("DD", "PharmacyOrderID · PharmacyDeliveryID"), ("DD", "PrescriptionID"),
-    ("DD", "WarehouseLotID · ProductionBatchID"),
+    ("DD", "PharmacyOrderID · PharmacyDeliveryID"), ("DD", "WarehouseLotID · ProductionBatchID"),
     ("A", "QuantitySoldPacks"), ("A", "GrossSalesAmountUSD"), ("A", "DiscountAmountUSD"),
     ("A", "NetSalesAmountUSD  (= revenue)"), ("A", "SalesTaxUSD"), ("A", "CostOfGoodsSoldUSD"),
     ("A", "GrossMarginUSD  (= Net − COGS)"), ("A", "ReturnedQuantityPacks"),
     ("N", "UnitRetailPriceUSD"), ("N", "DaysToExpiryAtSale"),
 ], "fact")
-box(1140, fh_y, 360, "Fact_HospitalDemand", "Periodic snapshot · hospital × medicine × month", [
+box(1140, fh_y, 360, "fact_hospital_demand", "Periodic snapshot · hospital × medicine × month", [
     ("PK", "DemandMonthKey + HospitalKey + MedicineKey"),
     ("FK", "PharmacyKey (hospital pharmacy)"), ("FK", "DemandStatusKey"),
     ("DD", "HospitalDemandRecordID"),
@@ -102,21 +101,21 @@ box(1140, fh_y, 360, "Fact_HospitalDemand", "Periodic snapshot · hospital × me
     ("N", "ServiceLevelPct"), ("N", "AverageLeadTimeDays"), ("N", "DemandTrendIndex"),
 ], "fact")
 
-box(650, 400, 400, "Dim_Hospital", "Conformed · SCD2", [
+box(650, 400, 400, "dim_hospital", "Conformed · SCD2", [
     ("PK", "HospitalKey"), ("NK", "HospitalID · HospitalPharmacyID"),
     ("", "HospitalName · HospitalType · HospitalGLN"),
     ("S2", "LicensedBeds · ICUBeds"), ("S2", "AverageOccupancyRatePct"),
     ("", "TraumaLevel · CatchmentPopulation"), ("FK", "LocationKey"),
     ("", "EffectiveFrom · EffectiveTo · IsCurrent"),
 ], "dim")
-box(650, 640, 400, "Dim_Pharmacy", "Conformed · SCD1", [
+box(650, 640, 400, "dim_pharmacy", "Conformed · SCD1", [
     ("PK", "PharmacyKey"), ("NK", "PharmacyID"),
     ("", "PharmacyName · PharmacyGLN"), ("", "PharmacyType (Chain / Independent / Hospital)"),
     ("FK", "LocationKey"),
 ], "dim")
 
 # ---------------- bottom row ----------------
-box(200, 860, 420, "Dim_Medicine", "Conformed · SCD2 on prices & status", [
+box(200, 860, 420, "dim_medicine", "Conformed · SCD2 on prices & status", [
     ("PK", "MedicineKey"), ("NK", "MedicineID"),
     ("", "DiseaseCategory › TherapeuticClass › GenericName"),
     ("", "FictionalBrandName · GTIN14 · ICD10Category · ATCCode"),
@@ -125,20 +124,20 @@ box(200, 860, 420, "Dim_Medicine", "Conformed · SCD2 on prices & status", [
     ("S2", "UnitMfgCost · WholesalePrice · RetailPrice · ProductStatus"),
     ("", "EffectiveFrom · EffectiveTo · IsCurrent"),
 ], "dim")
-box(700, 860, 300, "Dim_Location", "Outrigger · 18 cities", [
+box(700, 860, 300, "dim_location", "Outrigger · 18 cities (+ unknown member)", [
     ("PK", "LocationKey"), ("NK", "City + State"),
     ("", "Country › Region › State › City"),
     ("", "Region = US Census region"),
 ], "outrig")
 
 # ---------------- relationships (crow's foot = many side at the fact) ----------------
-# Junk_SalesProfile -> Fact_Sales
+# junk_sales_profile -> fact_sales
 path("M380,360 V309", label="SalesProfileKey", lx=388, ly=330, anchor="start")
-# Dim_Date -> Fact_Sales (3 roles)
+# dim_date -> fact_sales (3 roles)
 path("M520,360 V335 H700 V275", label="Sales · Delivery · Expiry roles", lx=610, ly=328)
-# Dim_Date -> Fact_HospitalDemand
+# dim_date -> fact_hospital_demand
 path("M1180,360 V335 H1000 V275", label="DemandMonth role", lx=1090, ly=328)
-# Junk_DemandStatus -> Fact_HospitalDemand
+# junk_demand_status -> fact_hospital_demand
 path("M1320,360 V222", label="DemandStatusKey", lx=1328, ly=330, anchor="start")
 # Hospital <-> facts
 path("M560,470 H650", label="HospitalKey", lx=605, ly=462)
@@ -147,7 +146,7 @@ path("M1140,470 H1050", label="HospitalKey", lx=1095, ly=462)
 path("M560,690 H650", label="PharmacyKey", lx=605, ly=682)
 path("M1140,690 H1050", label="PharmacyKey", lx=1095, ly=682)
 # Medicine <-> facts
-path("M380,767 V860", cls="rel")
+path("M380,749 V860", cls="rel")
 add('<text x="388" y="820" class="lbl">MedicineKey</text>')
 path("M1170,732 V1112 H410 V1075", label="MedicineKey", lx=800, ly=1106)
 # Outrigger: Location -> Pharmacy / Hospital
