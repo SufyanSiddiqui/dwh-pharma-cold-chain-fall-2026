@@ -18,7 +18,7 @@ Codebase and end-to-end data-flow map: [docs/PROJECT_MAP.md](docs/PROJECT_MAP.md
 | 36389 | Muhammad Sufyan Siddiqui |
 | 36374 | Muhammad Mudassir |
 
-**Phase 1 submission:** report [docs/reports/Phase.1.Report.md](docs/reports/Phase.1.Report.md) (PDF: `docs/reports/Phase.1.Report.pdf`) · SDI design workbook [SDI.Excel.xlsx](SDI.Excel.xlsx) · demo video: *link to be added*
+**Phase 1 submission:** report [Phase.1.Report.pdf](docs/reports/Phase.1.Report.pdf) (source: [Phase.1.Report.md](docs/reports/Phase.1.Report.md)) · SDI design workbook [SDI.Excel.xlsx](SDI.Excel.xlsx) · demo video: *link to be added*
 
 ![Architecture](docs/diagrams/architecture.svg)
 
@@ -626,7 +626,7 @@ Superset runs with the optional `--profile bi` profile.
 - **Import on another machine:** **Dashboards** → import icon (↑) → choose the exported `.zip`. Ensure the target Superset has a compatible Gold database connection.
 
 ### Screenshots for the report
-Save before/after refresh screenshots in `bi/screenshots/`, named like `phase1_refresh1_before.png`. The report expects `de_1_batch_ingestion.png`, `de_2_storage.png` and `de_3_query.png`.
+Full Grafana screenshots are in `bi/screenshots/` (`DE-1-Batch-Ingestion.png`, `DE-2-Storage-&-Staging.png`, `DE-3-Analytical-Query-Layer.png`). The report uses copies cropped to the dashboard area in `bi/screenshots/report/` (`de_1_batch_ingestion.png`, `de_2_storage.png`, `de_3_query.png`).
 
 ---
 
