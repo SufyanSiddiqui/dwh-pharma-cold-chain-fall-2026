@@ -5,6 +5,9 @@ Single source of truth: the DIMS / FACTS definitions below generate OLTP.XRay, T
 Dim.Tables and Fact.Table, so names and types can never disagree between sheets.
 The six query files are read from sql/gold/sdi/queries so the workbook always shows the exact SQL.
 Usage (from anywhere): python3 scripts/design/build_phase1_sdi_xlsx.py
+
+WARNING: SDI.Excel.xlsx has since been edited by hand in Excel (hand-drawn star schema on Star.Schema,
+text edits on several sheets). Running this script overwrites those edits. Edit the workbook in Excel instead.
 """
 from copy import copy
 from pathlib import Path
@@ -205,7 +208,7 @@ FACTS = [
     dict(name="fact_sales", grain="One row per sales transaction (one medicine, one pharmacy, one timestamp), identified by SalesTransactionID",
          type="Transactional. (An accumulating snapshot of order -> delivery -> sale is not needed in Phase 1: order/delivery are carried as degenerate IDs and the delivery-date role.)",
          pk="PRIMARY KEY (SalesTransactionID) (degenerate; unique across all 524,000 rows). The FK combination is NOT unique: (PharmacyID, MedicineID, SalesDate) has duplicates in the supplied data.",
-         part="DuckDB has no declarative partitions. Rows are appended ORDER BY SalesDateKey (02_load_facts.sql) so every row group covers a narrow date range and DuckDB min/max zone maps skip row groups on date filters. Loads are incremental appends (WHERE NOT EXISTS on SalesTransactionID), never full reloads. Summary table gold.agg_sales_month (YearMonth x MedicineID x ChannelGroup, 6,157 rows) serves Q2 and Q3 (sheet Summary.Tables). Not implemented: Hive-partitioned Parquet export.",
+         part="DuckDB has no declarative partitions. Rows are appended ORDER BY SalesDateKey (02_load_facts.sql) so every row group covers a narrow date range and DuckDB min/max zone maps skip row groups on date filters. Loads are incremental appends (WHERE NOT EXISTS on SalesTransactionID), never full reloads. Summary table gold.agg_sales_month (YearMonth x MedicineID x ChannelGroup, 6,157 rows) serves Q2 and Q3 (see Star.Schema, Query optimization). Not implemented: Hive-partitioned Parquet export.",
          idx="No clustered index (DuckDB is columnar). PRIMARY KEY on SalesTransactionID is an ART index that enforces uniqueness for idempotent incremental loads. No secondary indexes; no declared FK constraints (key integrity is checked by the Gold validation rules). Row counts: 500,000 (real) -> 512,000 (+2026-01) -> 524,000 (+2026-02).",
          cols=[
             ("SalesTransactionID", "VARCHAR", "N", "Non", "Y", f"{S05}.SalesTransactionID", "PK / lineage", "Trimmed in Silver; NOT NULL; duplicates quarantined"),
@@ -243,7 +246,7 @@ FACTS = [
     dict(name="fact_hospital_demand", grain="One row per hospital x medicine x month (dense: 12 x 63 x months; 756 rows per month; 36 supplied months = 27,216 rows, no duplicates)",
          type="Periodic Snapshot (monthly). No factless fact needed: every hospital x medicine x month row exists, so 'no demand' is an explicit 0, not a missing row.",
          pk="PRIMARY KEY (DemandMonthKey, HospitalKey, MedicineKey). HospitalDemandRecordID is UNIQUE (degenerate lineage key).",
-         part="Appended ORDER BY DemandMonthKey (zone-map pruning on month). Incremental (WHERE NOT EXISTS on HospitalDemandRecordID). Summary table gold.agg_demand_month (YearMonth x HospitalID x DiseaseCategory, 3,192 rows) serves Q1 (sheet Summary.Tables). Row counts: 27,216 (real) -> 27,972 (+2026-01) -> 28,728 (+2026-02).",
+         part="Appended ORDER BY DemandMonthKey (zone-map pruning on month). Incremental (WHERE NOT EXISTS on HospitalDemandRecordID). Summary table gold.agg_demand_month (YearMonth x HospitalID x DiseaseCategory, 3,192 rows) serves Q1 (see Star.Schema, Query optimization). Row counts: 27,216 (real) -> 27,972 (+2026-01) -> 28,728 (+2026-02).",
          idx="PRIMARY KEY on (DemandMonthKey, HospitalKey, MedicineKey) is an ART index that keeps one row per hospital-medicine-month; UNIQUE on HospitalDemandRecordID for idempotent loads. No clustered index in DuckDB; no declared FK constraints.",
          cols=[
             ("HospitalDemandRecordID", "VARCHAR", "N", "Non", "Y", f"{H06}.HospitalDemandRecordID", "Lineage; UNIQUE", "Copied from Silver"),
@@ -606,157 +609,6 @@ for i, (dname, a, b) in enumerate(BUS, 1):
     put(ss, f"L{r}", i, "row"); put(ss, f"M{r}", dname, "row"); put(ss, f"N{r}", a, "row"); put(ss, f"O{r}", b, "row"); r += 1
 ss.column_dimensions["L"].width = 6; ss.column_dimensions["M"].width = 48; ss.column_dimensions["N"].width = 48; ss.column_dimensions["O"].width = 48
 
-
-# ------------------------------------------------------------------ 7. New sheets (information the template has no place for)
-def add_sheet(name, title, intro, header, rows, widths):
-    """One title, one intro line, then a table. Styles are copied from Dim.Tables."""
-    ws = wb.create_sheet(name)
-    n = len(header)
-    put(ws, "A1", title, "title"); ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=n)
-    put(ws, "A2", intro, "row"); ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=n)
-    ws.row_dimensions[2].height = 48
-    for c, h in enumerate(header, 1):
-        put(ws, f"{chr(64 + c)}4", h, "hdr")
-    for i, row in enumerate(rows, 5):
-        for c, v in enumerate(row, 1):
-            put(ws, f"{chr(64 + c)}{i}", v, "row")
-    for c, w in enumerate(widths, 1):
-        ws.column_dimensions[chr(64 + c)].width = w
-    ws.freeze_panes = "A5"
-
-# ---- Summary.Tables
-AGG_SALES = [
-    ("YearMonth", "VARCHAR", "Grain", "dim_date.YearMonth of the sales date"),
-    ("YearQuarter", "VARCHAR", "Rolled-up attribute", "dim_date.YearQuarter (lets Q2 group by quarter without dim_date)"),
-    ("MonthStartDate", "DATE", "Rolled-up attribute", "dim_date.MonthStartDate"),
-    ("MedicineID", "VARCHAR", "Grain", "Natural key: versions of one medicine are merged"),
-    ("GenericName / TherapeuticClass / DiseaseCategory / ColdChainFlag", "VARCHAR / VARCHAR / VARCHAR / BOOLEAN", "Attributes", "ANY_VALUE from the CURRENT version of dim_medicine"),
-    ("ChannelGroup", "VARCHAR", "Grain", "junk_sales_profile.ChannelGroup (Retail / Hospital / E-commerce)"),
-    ("Transactions", "BIGINT", "Measure", "COUNT(*)"),
-    ("QuantitySoldPacks, ReturnedQuantityPacks", "HUGEINT", "Measures", "SUM over the fact rows"),
-    ("GrossSalesAmountUSD, DiscountAmountUSD, NetSalesAmountUSD, CostOfGoodsSoldUSD, GrossMarginUSD", "DECIMAL(38,2)", "Measures", "SUM over the fact rows"),
-]
-AGG_DEMAND = [
-    ("YearMonth", "VARCHAR", "Grain", "dim_date.YearMonth of the demand month"),
-    ("MonthStartDate", "DATE", "Rolled-up attribute", "dim_date.MonthStartDate"),
-    ("HospitalID", "VARCHAR", "Grain", "Natural key: versions of one hospital are merged"),
-    ("HospitalName, Region", "VARCHAR", "Attributes", "ANY_VALUE from the CURRENT hospital version and its dim_location"),
-    ("DiseaseCategory", "VARCHAR", "Grain", "dim_medicine.DiseaseCategory (version valid in the month)"),
-    ("DemandRows", "BIGINT", "Measure", "COUNT(*)"),
-    ("ForecastDemandPacks, RequestedQuantityPacks, ReceivedQuantityPacks, ConsumedQuantityPacks, UnfulfilledDemandPacks, StockoutDays", "HUGEINT", "Measures", "SUM over the fact rows"),
-    ("UnfulfilledDemandValueUSD", "DECIMAL(38,2)", "Measure", "SUM(UnfulfilledDemandPacks x WholesalePriceUSD of the version valid in the month): pre-computed at load time, so the price version is baked in"),
-]
-rows = [("gold.agg_sales_month", a, b, c, d) for a, b, c, d in AGG_SALES] + [("gold.agg_demand_month", a, b, c, d) for a, b, c, d in AGG_DEMAND]
-add_sheet("Summary.Tables", "Summary (aggregate) tables: materialized-view substitutes in gold.duckdb",
-          "DuckDB has no materialized views, so two pre-aggregated tables are rebuilt with CREATE OR REPLACE TABLE (sql/gold/optimization/01_summary_tables.sql) after every successful Gold load. "
-          "gold.agg_sales_month (grain YearMonth x MedicineID x ChannelGroup, 6,157 rows) is built from fact_sales and serves Q2 and Q3. "
-          "gold.agg_demand_month (grain YearMonth x HospitalID x DiseaseCategory, 3,192 rows) is built from fact_hospital_demand and serves Q1. "
-          "Only additive measures are stored; ratios are computed at query time.",
-          ["Table", "Column(s)", "Data.Type", "Role", "Definition"], rows, [24, 52, 28, 22, 80])
-
-# ---- ETL.Flow
-FLOW = [
-    ("1", "Generation (test periods)", "generate_batch (manual, schedule=None, param period YYYY-MM)", "generate", "src/pharma_dwh/generator/generate.py",
-     "Writes one month of new 01 / 05 / 06 workbooks into data/landing/batch/. Each period runs once (rerun fails on purpose). Used for 2026-01 and 2026-02."),
-    ("2", "Landing -> ODS (EL)", "no DAG: container ingestion-watcher + ingestion API", "watcher.runner -> api.app (seed.py for the supplied CSVs)", "src/pharma_dwh/ingestion/**",
-     "Watches the landing folder, posts each workbook to the API, which loads Postgres ods.* tables and writes one row per batch to observability.batch_load_log (status, rows_read, rows_loaded, duration_ms). Failed files retry, then move to rejected/."),
-    ("3", "ODS -> Bronze (EL)", "phase1_ods_bronze_silver (every 5 min, max_active_runs=1, retries=2, pool duckdb_writer)", "extract_ods_to_bronze", "src/pharma_dwh/bronze/extract.py -> bronze.duckdb",
-     "Incremental: reads only batches marked succeeded in batch_load_log that Bronze does not have yet; copies rows as-is plus lineage columns (_source_batch_id, _source_ods_row_id, _source_file, ...)."),
-    ("4", "Bronze -> Silver (T)", "phase1_ods_bronze_silver", "validate_normalize_to_silver (outlet: Asset phase1_silver_sdi)", "src/pharma_dwh/silver/transform.py runs sql/silver/transform/01_master_data, 02_pharmacy_sales, 03_hospital_demand -> silver.duckdb",
-     "Types and trims, derives ChannelGroup, Region, hashes; validates every row (reason codes, see Transform.OLTP); invalid rows go to silver.quarantine_rows, soft problems to silver.dq_warnings; processed_bronze_batches makes the step idempotent. Emits the Asset that triggers Gold."),
-    ("5a", "Silver -> Gold: dimensions (T)", "phase1_gold_sdi (schedule = Asset phase1_silver_sdi, i.e. after every successful Silver load; max_active_runs=1, retries=2, pool duckdb_writer)", "build_dimensions", "gold/sdi/load/01_load_dimensions.sql",
-     "Unknown members, dim_date, dim_location, dim_pharmacy (SCD1), dim_medicine and dim_hospital (SCD2 by hash), junk dimensions. One transaction."),
-    ("5b", "Silver -> Gold: facts (T)", "phase1_gold_sdi", "load_facts (after build_dimensions)", "gold/sdi/load/02_load_facts.sql",
-     "Incremental insert of fact_sales and fact_hospital_demand (WHERE NOT EXISTS, ORDER BY date key) with SCD2 lookups and -1 fallbacks. Returns rows inserted per fact."),
-    ("5c", "Gold validation", "phase1_gold_sdi", "validate_gold (after load_facts)", "gold/sdi/load.py CHECKS",
-     "9 checks must return 0 bad rows (see Transform.OLTP); otherwise the task fails and the summary and metrics tasks do not run."),
-    ("5d", "Query layer: summary tables", "phase1_gold_sdi", "refresh_summary_tables (after validate_gold)", "gold/optimization/01_summary_tables.sql",
-     "Rebuilds agg_sales_month and agg_demand_month."),
-    ("6a", "DE metric: query timings", "phase1_gold_sdi", "run_analytical_queries (after refresh_summary_tables)", "observability/metrics.py run_analytical_queries",
-     "Runs the six files in sql/gold/sdi/queries (read-only), times each with perf_counter, writes observability.query_log in Postgres."),
-    ("6b", "DE metric: storage snapshot", "phase1_gold_sdi", "record_storage_metrics (last task)", "observability/metrics.py record_storage_snapshot",
-     "Writes one row per table and layer (ods, bronze, silver, gold) to observability.storage_snapshot: rows, size MB, first/last date, distinct months."),
-    ("7", "Dashboards", "none (Grafana provisioned from JSON)", "-", "bi/grafana/dashboards/de_1_batch_ingestion.json, de_2_storage.json, de_3_query.json",
-     "Grafana reads only Postgres: batch_load_log (DE 1), storage_snapshot (DE 2), query_log (DE 3), refresh every 30 s. Not implemented in Phase 1: Superset BI dashboards and the Phase 2/3 Gold DAGs (conformed, inventory, traceability, constellation folders are empty)."),
-]
-add_sheet("ETL.Flow", "ETL / ELT flow per layer (Airflow 3 DAGs and tasks as implemented)",
-          "ODS (Postgres) -> Bronze (bronze.duckdb) -> Silver (silver.duckdb) -> Gold (gold.duckdb). Extract-load steps copy data unchanged; transformations run as SQL inside DuckDB. "
-          "Every task that touches a DuckDB file uses the 1-slot Airflow pool duckdb_writer, so two tasks never hold a file lock at the same time. The Gold DAG is event-driven: it runs after each successful Silver load, not on a clock.",
-          ["Step", "Layer / stage", "Airflow DAG", "Task", "Code", "What it does"], FLOW, [7, 28, 42, 36, 46, 100])
-
-# ---- DE.Metrics
-M = "Grafana panel"
-METRICS = [
-    ("Batch success rate (%)", "DE 1 - Batch Ingestion (ODS)", "Batch success rate (stat)", "100 x COUNT(status='succeeded') / COUNT(status IN ('succeeded','failed')) over the selected time range", "observability.batch_load_log (started_at)"),
-    ("Batches attempted", "DE 1", "Batches attempted (stat)", "COUNT(*) of batch_load_log rows in the time range", "observability.batch_load_log"),
-    ("Rows loaded", "DE 1", "Rows loaded (stat)", "SUM(rows_loaded) of succeeded batches", "observability.batch_load_log"),
-    ("Average load duration (s)", "DE 1", "Average load duration (stat)", "AVG(duration_ms) / 1000 of succeeded batches", "observability.batch_load_log"),
-    ("Load duration per file / over time by target table", "DE 1", "Load duration per file (seconds) (barchart); Load duration over time by target table (timeseries)", "duration_ms / 1000 per source_file (last 25) and per source_table over started_at", "observability.batch_load_log"),
-    ("Rows read vs rows loaded per batch", "DE 1", "Rows processed per batch (barchart); Recent batches (table)", "rows_read and rows_loaded per source_file (last 25); table adds status, duration and error_message", "observability.batch_load_log"),
-    ("Gold dimension + fact rows", "DE 2 - Storage & Staging", "Gold dimension + fact rows (stat)", "In the latest snapshot: SUM(row_count) for layer 'gold' and table_name LIKE dim% / fact% / junk%", "observability.storage_snapshot (written by record_storage_metrics)"),
-    ("Total storage footprint (MB)", "DE 2", "Total storage footprint (stat); Storage footprint by layer (MB) (barchart)", "Latest snapshot: SUM(size_mb) of the '(database file)' rows. ODS = pg_database_size; Bronze/Silver/Gold = DuckDB file size on disk", "observability.storage_snapshot"),
-    ("Date coverage (days)", "DE 2", "Date coverage (days) (stat)", "Latest snapshot, gold fact tables: MAX(max_date) - MIN(min_date); dates come from SalesDateKey / DemandMonthKey converted back to DATE", "observability.storage_snapshot"),
-    ("Distinct year-months", "DE 2", "Distinct year-months (stat)", "Latest snapshot, gold fact tables: MAX(distinct_months) = COUNT(DISTINCT date_trunc('month', date))", "observability.storage_snapshot"),
-    ("Storage breakdown by source domain", "DE 2", "Storage breakdown by source domain (% of rows) (piechart)", "Latest snapshot: SUM(row_count) per source_domain (01 Master data / 05 Pharmacy sales / 06 Hospital demand / Shared), excluding file totals and pipeline metadata", "observability.storage_snapshot"),
-    ("Gold table row counts / per-table coverage", "DE 2", "Gold table row counts (barchart); Row counts and date coverage per table (table)", "row_count (COUNT(*)), size_mb, min_date, max_date, distinct_months per layer and table, latest snapshot", "observability.storage_snapshot"),
-    ("Fact rows over time (refresh evidence)", "DE 2", "Fact rows over time (each step = a refresh) (timeseries)", "row_count of gold.fact_sales and gold.fact_hospital_demand for every snapshot over snapshot_at; each Gold DAG run adds one snapshot, so each refresh is one step", "observability.storage_snapshot"),
-    ("Queries today / error rate", "DE 3 - Analytical Query Layer", "Queries today (stat); Query error rate (stat)", "COUNT(*) since midnight; 100 x COUNT(status='failed') / COUNT(*) in the time range", "observability.query_log (written by run_analytical_queries)"),
-    ("Average query time: star schema vs summary", "DE 3", "Avg time - star schema (stat); Avg time - summary tables (stat); Average execution time per dashboard query (ms) (barchart)", "ROUND(AVG(duration_ms), 2) of succeeded runs, split by query_variant 'base' and 'summary' (and by query_name in the bar chart). duration_ms = time.perf_counter() around connection.execute(sql).fetchall() in DuckDB", "observability.query_log"),
-    ("Query activity and latency per run", "DE 3", "Daily active query count (timeseries); Execution time per run (timeseries); Recent query executions (table)", "COUNT(*) per day and variant; duration_ms per run; table adds row_count, status and error_message", "observability.query_log"),
-]
-add_sheet("DE.Metrics", "Data-engineering metrics, exact computation and Grafana panel",
-          "Grafana reads Postgres only, so Airflow tasks measure the DuckDB side and write the numbers to Postgres schema observability: batch_load_log (created with the ODS tables, filled by the ingestion API), query_log and storage_snapshot (sql/observability/01_create_de_metrics.sql, filled by run_analytical_queries and record_storage_snapshot). "
-          "Dashboard JSON: bi/grafana/dashboards/de_1_batch_ingestion.json, de_2_storage.json, de_3_query.json.",
-          ["Metric", "Grafana dashboard", "Panel (type)", "Exact computation", "Source table"], METRICS, [38, 30, 52, 100, 46])
-
-# ---- Refresh.Evidence
-add_sheet("Refresh.Evidence", "Refresh evidence: incremental loads of two generated periods",
-          "Row counts of the loaded test warehouse (bronze/silver/gold.duckdb built from the real CSVs, then generate_batch periods 2026-01 and 2026-02, each followed by the ODS -> Bronze -> Silver -> Gold chain). "
-          "Counts come from running the same SQL and Python as the DAGs on that warehouse (a host without Docker). Each step adds only new rows; nothing is reloaded and no surrogate key changes. "
-          "Each Gold run also appends one observability.storage_snapshot row set, which the Grafana panel 'Fact rows over time' draws as one step per refresh.",
-          ["Stage", "fact_sales rows", "Added", "fact_hospital_demand rows", "Added", "dim_medicine real versions", "Added"],
-          [("Real data (36 months, 2023-01 to 2025-12)", "500,000", "-", "27,216", "-", "63", "-"),
-           ("After generated period 2026-01", "512,000", "+12,000", "27,972", "+756", "68", "+5 (wholesale / retail price changes)"),
-           ("After generated period 2026-02", "524,000", "+12,000", "28,728", "+756", "73", "+5 (wholesale / retail price changes)")],
-          [44, 18, 14, 28, 12, 26, 28])
-ws = wb["Refresh.Evidence"]
-r0 = ws.max_row + 2
-put(ws, f"A{r0}", "Gold tables after the 2 refreshes (rows include the -1 unknown member of each dimension)", "ss_hdr"); ws.merge_cells(f"A{r0}:G{r0}")
-FINAL = [("dim_date", "2,558", "2,557 days + unknown"), ("dim_location", "19", "18 + unknown"), ("dim_pharmacy", "61", "60 + unknown"),
-         ("dim_hospital", "13", "12 versions (no SCD2 change observed yet) + unknown"), ("dim_medicine", "74", "73 versions of 63 medicines + unknown"),
-         ("junk_sales_profile", "4,199", "4,198 combinations + unknown"), ("junk_demand_status", "7", "6 + unknown"),
-         ("fact_sales", "524,000", "Retail 319,659 | Hospital 114,519 | E-commerce 89,822; 0 rows with an unknown medicine, date, pharmacy or profile key"),
-         ("fact_hospital_demand", "28,728", "38 months x 12 hospitals x 63 medicines"),
-         ("agg_sales_month", "6,157", "summary table, rebuilt each run"), ("agg_demand_month", "3,192", "summary table, rebuilt each run (38 months x 12 hospitals x 7 disease categories)"),
-         ("silver.quarantine_rows", "0", "no row rejected in the supplied or generated data"), ("silver.dq_warnings", "2", "HOSPITAL_STOCK_BALANCE (generated periods)")]
-for c, h in zip("ABC", ["Table", "Rows", "Comment"]):
-    put(ws, f"{c}{r0 + 1}", h, "hdr")
-for i, row in enumerate(FINAL, r0 + 2):
-    for c, v in zip("ABC", row):
-        put(ws, f"{c}{i}", v, "row")
-ws.merge_cells(f"C{r0 + 1}:G{r0 + 1}")
-for i in range(r0 + 2, r0 + 2 + len(FINAL)):
-    ws.merge_cells(f"C{i}:G{i}")
-
-# ---- Assumptions
-ASSUME = [
-    ("Scope", "Phase 1 = Sales & Demand Intelligence star schema (two facts, shared dimensions). Phase 2/3 Gold models (inventory, traceability, constellation, conformed) and Superset dashboards are future work; their DAG folders are empty."),
-    ("Source grain", "05 pharmacy sales: one row per SalesTransactionID. 06 hospital demand: one row per hospital x medicine x month, 12 hospitals x 63 medicines x 36 supplied months."),
-    ("Revenue", "Revenue = NetSalesAmountUSD (Gross - Discount). Tax is excluded. Returns are not netted out of net sales in the source; ReturnedQuantityPacks is kept as its own measure."),
-    ("Margin", "GrossMarginUSD = Net - COGS as supplied; it is loaded, not recomputed. Silver warns (SALES_AMOUNT_RECONCILIATION) if the identities break by more than 0.01."),
-    ("Channel group", "Derived in Silver: Ecommerce sales channel -> 'E-commerce'; else Hospital Pharmacy type -> 'Hospital'; else 'Retail'."),
-    ("Hospital actual demand", "Hospital 'actual' = ConsumedQuantityPacks from 06. Hospital-pharmacy sales in 05 are NOT added to it (same hospitals, would double count)."),
-    ("SCD2 basis", "dim_medicine versions come from silver.medicine history (price or status change). dim_hospital versions come from monthly observations: a version starts in the first month where beds, ICU beds or occupancy change. The supplied and generated hospital data have no such change, so every hospital has one version today; the SCD2 logic is implemented but not yet exercised by data (the unit test covers the medicine price change)."),
-    ("Unknown members", "Key -1 in every dimension. A fact row that finds no dimension row gets -1 and the Gold checks fail the run if that happens for date, medicine, pharmacy, profile or demand keys. HospitalKey -1 is legitimate for non-hospital sales."),
-    ("Generated periods", "2026-01 and 2026-02 are synthetic (generate_batch DAG) to demonstrate incremental refresh, SCD2 price changes and the summary-table rebuild; they are not real business data."),
-    ("Calendar", "dim_date is generated for 2023-01-01 to 2029-12-31 so that batch expiry dates and future generated months resolve."),
-    ("Not loaded in Phase 1", "PrescriptionID (sales), warehouse / supplier / plant / storage attributes (master data), delivery OTIF and source warehouse fields. They belong to later phases."),
-    ("Timings", "Query timings are from a small in-memory-friendly dataset (524,000 sales rows); they show the relative gain of summary tables, not production latency."),
-    ("Time zone / currency", "All amounts are USD; dates are calendar dates (no time zone conversion); load timestamps (_loaded_at) are TIMESTAMPTZ."),
-    ("Environment", "Everything runs in Docker (Airflow 3.3.2, Postgres 18, DuckDB 1.5, Grafana 13). Gold DAG tasks run with a 2 GB memory limit and 2 threads by default (DUCKDB_MEMORY_LIMIT, DUCKDB_THREADS)."),
-]
-add_sheet("Assumptions", "Assumptions and design decisions", "Decisions that shape the model and are not obvious from the table definitions.",
-          ["Topic", "Assumption / decision"], ASSUME, [30, 160])
 
 wb.save(OUT)
 print("saved", OUT, "| OLTP.XRay rows:", last - 4, "| table ref:", ox.tables["Table223"].ref)

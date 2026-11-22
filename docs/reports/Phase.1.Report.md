@@ -154,7 +154,7 @@ DuckDB has no materialized views, so two plain tables take that role. They are r
 | `agg_sales_month` | Month x medicine x channel group | 6,157 (from 524,000 sales) | Q2, Q3 |
 | `agg_demand_month` | Month x hospital x disease category | 3,192 (from 28,728 demand rows) | Q1 |
 
-All measures in them are additive, so any coarser grouping can be computed from them without changing the result. Current medicine and hospital names are joined in when the table is built, so the queries need no joins.
+All measures in them are additive, so any coarser grouping can be computed from them without changing the result. Current medicine and hospital names are joined in when the table is built, so the queries need no joins. `agg_demand_month` also stores the unfulfilled demand value (USD), computed at build time with the medicine price version valid in each month. Ratios are not stored; the queries compute them.
 
 ### 5.3 Measured timings
 
@@ -187,6 +187,8 @@ The generator writes one month per run, using a fixed seed, so the same period a
 
 The 10 price changes created 10 new SCD2 medicine versions (`dim_medicine` has 10 non-current versions). Old sales keep the price version valid on their date. New sales use the new version. On the dashboards, each period adds three files to DE 1, a new step to the fact line and one more month to DE 2, and new query runs in DE 3.
 
+Each refresh adds only new rows: nothing is reloaded and no surrogate key changes. No row was quarantined in Silver, either in the supplied data or in the generated data. Silver logged 2 warnings (`HOSPITAL_STOCK_BALANCE`), both from the generated periods.
+
 ## 7. Assumptions
 
 1. **Scope.** Phase 1 uses sources 01, 05 and 06. The spec gives no dataset scope, so we inferred it from the sales and hospital topic.
@@ -201,6 +203,13 @@ The 10 price changes created 10 new SCD2 medicine versions (`dim_medicine` has 1
 10. **Generated data.** Generated sales reuse existing deliveries and lots, so no new warehouse lots are created in Phase 1. Margin percentages are synthetic.
 11. **Environment.** Timings are from a local test machine, not the Docker stack, and will differ by hardware.
 12. **Gold is append-only.** Facts are inserted once and never updated. Corrections are expected to arrive as new rows, and a generated period cannot be loaded twice. A price change that arrives after sales of the same period were already loaded would not re-point those sales to the new version (late-arriving dimension); our generator always writes the master file first, so this does not occur.
+13. **Revenue and margin.** Revenue is `NetSalesAmountUSD` (gross minus discount). Sales tax is excluded. Returns are not netted out of net sales in the source, so `ReturnedQuantityPacks` is kept as its own measure. `GrossMarginUSD` (net minus COGS) is loaded as supplied, not recomputed. Silver warns if these identities are off by more than 0.01.
+14. **Hospital actual demand.** Hospital actual demand is `ConsumedQuantityPacks` from source 06. Hospital-pharmacy sales from source 05 are not added to it, because both describe the same hospitals and would be counted twice.
+15. **SCD2 on hospitals.** The hospital SCD2 logic is implemented, but the supplied and generated data have no change in beds, ICU beds or occupancy, so every hospital has one version today. The medicine SCD2 path is exercised by the generated price changes.
+16. **Unknown members.** Every dimension has a key -1 "Unknown" row, so facts never hold NULL keys. The Gold checks fail the run if a fact gets -1 for date, medicine, pharmacy, sales profile or demand keys. Hospital key -1 is valid for non-hospital sales.
+17. **Calendar.** `dim_date` is generated for 2023-01-01 to 2029-12-31, so batch expiry dates and future generated months find a date row.
+18. **Columns not loaded in Phase 1.** PrescriptionID, warehouse, supplier, plant and storage attributes, and delivery OTIF fields belong to later phases.
+19. **Units.** All amounts are USD. Dates are calendar dates with no time zone conversion.
 
 ## 8. Group members
 
