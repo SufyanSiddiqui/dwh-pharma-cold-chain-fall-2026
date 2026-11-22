@@ -6,19 +6,21 @@ Dim.Tables and Fact.Table, so names and types can never disagree between sheets.
 The six query files are read from sql/gold/sdi/queries so the workbook always shows the exact SQL.
 Usage (from anywhere): python3 scripts/design/build_phase1_sdi_xlsx.py
 
-WARNING: SDI.Excel.xlsx has since been edited by hand in Excel (hand-drawn star schema on Star.Schema,
-text edits on several sheets). Running this script overwrites those edits. Edit the workbook in Excel instead.
+The team's Excel edits (shorter notes, no SCD0 labels, no ticks in the bus matrix, hand-drawn star schema)
+are included here, so a rebuild reproduces the committed SDI.Excel.xlsx.
 """
 from copy import copy
 from pathlib import Path
 import openpyxl
 from openpyxl.styles import Alignment, PatternFill, Font
 from openpyxl.drawing.image import Image as XLImage
+from openpyxl.drawing.spreadsheet_drawing import OneCellAnchor, AnchorMarker
+from openpyxl.drawing.xdr import XDRPositiveSize2D
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "DAWH.DWH.Template.Updated.xlsx"
 OUT = ROOT / "SDI.Excel.xlsx"
-PNG = ROOT / "docs" / "diagrams" / "phase1_sdi_star_schema.png"
+PNG = ROOT / "docs" / "diagrams" / "phase1_sdi_star_schema_handdrawn.png"  # hand-drawn by the team
 QUERY_DIR = ROOT / "sql" / "gold" / "sdi" / "queries"
 wb = openpyxl.load_workbook(SRC)
 
@@ -46,6 +48,8 @@ WRAP = Alignment(wrap_text=True, vertical="top")
 
 def put(ws, coord, value, style, wrap=True, bold=None):
     c = ws[coord]
+    if isinstance(value, str) and value.startswith("="):
+        value = None  # openpyxl would store it as a formula; Excel drops such cells on save, so leave them empty
     c.value = value
     c._style = copy(S[style])
     if wrap:
@@ -68,31 +72,30 @@ M01, S05, H06, SYS = "01_master_data", "05_pharmacy_sales_data", "06_hospital_de
 DIMS = [
     dict(name="dim_date", kind="Conformed, role-playing (see Other Dimension Types)",
          pk="DateKey (INTEGER, YYYYMMDD; -1 = Unknown member)", nk="FullDate (DATE)", source=SYS,
-         note="Implemented as gold.dim_date: 2,557 generated days 2023-01-01 to 2029-12-31 + unknown member -1 (2,558 rows). Calendar is generated, not derived from the sales minimum (2023-01-30), so Jan-2023 demand rows and batch expiry dates up to 2029 resolve. Static, SCD0. Loaded with INSERT OR IGNORE, so reruns add nothing.",
+         note="Implemented as gold.dim_date: 2,557 generated days 2023-01-01 to 2029-12-31 + unknown member -1 (2,558 rows). Calendar is generated.",
          attrs=[
-            ("DateKey", "INTEGER", "SCD0", "", "PK. YYYYMMDD; -1 = Unknown", SYS, "CAST(strftime(d,'%Y%m%d') AS INTEGER)"),
-            ("FullDate", "DATE", "SCD0", "Level 4: Date", "NK", SYS, "Generated daily sequence range(2023-01-01, 2030-01-01, 1 day)"),
-            ("DayOfMonth", "SMALLINT", "SCD0", "", "1-31", SYS, "day(d)"),
-            ("DayName", "VARCHAR", "SCD0", "", "Monday ... Sunday", SYS, "dayname(d)"),
-            ("DayOfWeekNum", "SMALLINT", "SCD0", "", "ISO 1 = Monday", SYS, "isodow(d)"),
-            ("IsWeekend", "BOOLEAN", "SCD0", "", "Sat/Sun", SYS, "isodow(d) IN (6,7)"),
-            ("WeekOfYear", "SMALLINT", "SCD0", "", "ISO week", SYS, "weekofyear(d)"),
-            ("MonthNum", "SMALLINT", "SCD0", "", "1-12", SYS, "month(d)"),
-            ("MonthName", "VARCHAR", "SCD0", "", "January ...", SYS, "monthname(d)"),
-            ("YearMonth", "VARCHAR", "SCD0", "Level 3: Month", "e.g. 2024-03. Conformed month grain for drill-across; grain of both summary tables", SYS, "strftime(d,'%Y-%m')"),
-            ("MonthStartDate", "DATE", "SCD0", "", "fact_hospital_demand joins on the month-start row", SYS, "CAST(date_trunc('month', d) AS DATE)"),
-            ("QuarterNum", "SMALLINT", "SCD0", "", "1-4", SYS, "quarter(d)"),
-            ("QuarterName", "VARCHAR", "SCD0", "Level 2: Quarter", "Q1 ... Q4", SYS, "'Q' || quarter(d)"),
-            ("YearQuarter", "VARCHAR", "SCD0", "", "e.g. 2024-Q1; used by Q2", SYS, "year(d) || '-Q' || quarter(d)"),
-            ("Year", "SMALLINT", "SCD0", "Level 1: Year", "", SYS, "year(d)"),
+            ("DateKey", "INTEGER", "", "", "PK. YYYYMMDD; -1 = Unknown", SYS, "CAST(strftime(d,'%Y%m%d') AS INTEGER)"),
+            ("FullDate", "DATE", "", "Level 4: Date", "NK", SYS, "Generated daily sequence range(2023-01-01, 2030-01-01, 1 day)"),
+            ("DayOfMonth", "SMALLINT", "", "", "1-31", SYS, "day(d)"),
+            ("DayName", "VARCHAR", "", "", "Monday ... Sunday", SYS, "dayname(d)"),
+            ("DayOfWeekNum", "SMALLINT", "", "", "ISO 1 = Monday", SYS, "isodow(d)"),
+            ("IsWeekend", "BOOLEAN", "", "", "Sat/Sun", SYS, "isodow(d) IN (6,7)"),
+            ("WeekOfYear", "SMALLINT", "", "", "ISO week", SYS, "weekofyear(d)"),
+            ("MonthNum", "SMALLINT", "", "", "1-12", SYS, "month(d)"),
+            ("MonthName", "VARCHAR", "", "", "January ...", SYS, "monthname(d)"),
+            ("YearMonth", "VARCHAR", "", "Level 3: Month", "e.g. 2024-03. Conformed month grain for drill-across; grain of both summary tables", SYS, "strftime(d,'%Y-%m')"),
+            ("MonthStartDate", "DATE", "", "", "fact_hospital_demand joins on the month-start row", SYS, "CAST(date_trunc('month', d) AS DATE)"),
+            ("QuarterNum", "SMALLINT", "", "", "1-4", SYS, "quarter(d)"),
+            ("QuarterName", "VARCHAR", "", "Level 2: Quarter", "Q1 ... Q4", SYS, "'Q' || quarter(d)"),
+            ("YearQuarter", "VARCHAR", "", "", "e.g. 2024-Q1; used by Q2", SYS, "year(d) || '-Q' || quarter(d)"),
+            ("Year", "SMALLINT", "", "Level 1: Year", "", SYS, "year(d)"),
          ]),
     dict(name="dim_medicine", kind="Conformed, SCD2 (prices & status)",
          pk="MedicineKey (INTEGER surrogate, one per version; -1 = Unknown member). UNIQUE (MedicineID, EffectiveFromDate)", nk="MedicineID (VARCHAR)", source=M01,
-         note="SCD2 implemented in sql/gold/sdi/load/01_load_dimensions.sql. silver.medicine keeps every version; a Gold version is created only when the md5 of (UnitManufacturingCostUSD, WholesalePriceUSD, RecommendedRetailPriceUSD, ProductStatus) differs from the previous version (LAG per MedicineID). Surrogate key = current max key + ROW_NUMBER, so existing keys never change. SCD1 columns are overwritten on all versions with the latest Silver values. Older versions are closed with EffectiveToDate = next EffectiveFromDate - 1 day. "
-              "Real source: 63 medicines, 1 version each. The two generated periods add wholesale / retail price changes: 63 -> 68 (2026-01) -> 73 (2026-02) real versions (+ unknown member = 74 rows). Hierarchy: each GenericName has 1 TherapeuticClass (49) and 1 DiseaseCategory (7).",
+         note="SCD2 implemented in sql/gold/sdi/load/01_load_dimensions.sql. silver.medicine keeps every version; a Gold version is created only when the md5 of (UnitManufacturingCostUSD, WholesalePriceUSD, RecommendedRetailPriceUSD, ProductStatus) differs from the previous version (LAG per MedicineID). ",
          attrs=[
-            ("MedicineKey", "INTEGER", "SCD0", "", "Surrogate key (per version)", SYS, "max(MedicineKey) + ROW_NUMBER() over (MedicineID, EffectiveFromDate); -1 = unknown"),
-            ("MedicineID", "VARCHAR", "SCD0", "", "Natural key", M01, "Trimmed in Silver"),
+            ("MedicineKey", "INTEGER", "", "", "Surrogate key (per version)", SYS, "max(MedicineKey) + ROW_NUMBER() over (MedicineID, EffectiveFromDate); -1 = unknown"),
+            ("MedicineID", "VARCHAR", "", "", "Natural key", M01, "Trimmed in Silver"),
             ("GTIN14", "VARCHAR", "SCD1", "", "Keep leading zeros (e.g. 09506000000015); never cast to integer", M01, "Copied from Silver"),
             ("GenericName", "VARCHAR", "SCD1", "Level 3: Medicine", "", M01, "Copied from Silver"),
             ("FictionalBrandName", "VARCHAR", "SCD1", "", "", M01, "Copied from Silver"),
@@ -111,16 +114,16 @@ DIMS = [
             ("WholesalePriceUSD", "DECIMAL(12,2)", "SCD2", "", "Values unfulfilled demand (Q1)", M01, "TRY_CAST AS DECIMAL(12,2); tracked by hash"),
             ("RecommendedRetailPriceUSD", "DECIMAL(12,2)", "SCD2", "", "= fact_sales.UnitRetailPriceUSD on 100% of supplied sales", M01, "TRY_CAST AS DECIMAL(12,2); tracked by hash"),
             ("ProductStatus", "VARCHAR", "SCD2", "", "All 'Active' in the supplied data", M01, "Tracked by hash"),
-            ("EffectiveFromDate", "DATE", "SCD2 housekeeping", "", "First version = source EffectiveFromDate (2023-01-01); later versions = date of the change", M01, "TRY_CAST AS DATE in Silver"),
-            ("EffectiveToDate", "DATE", "SCD2 housekeeping", "", "9999-12-31 for the current version", SYS, "LEAD(EffectiveFromDate) - 1 day, else 9999-12-31"),
-            ("IsCurrent", "BOOLEAN", "SCD2 housekeeping", "", "Exactly one TRUE per MedicineID (Gold check)", SYS, "TRUE when there is no later version"),
+            ("EffectiveFromDate", "DATE", "To enforce SCD2", "", "First version = source EffectiveFromDate (2023-01-01); later versions = date of the change", M01, "TRY_CAST AS DATE in Silver"),
+            ("EffectiveToDate", "DATE", "To enforce SCD2", "", "9999-12-31 for the current version", SYS, "LEAD(EffectiveFromDate) - 1 day, else 9999-12-31"),
+            ("IsCurrent", "BOOLEAN", "To enforce SCD2", "", "Exactly one TRUE per MedicineID (Gold check)", SYS, "TRUE when there is no later version"),
          ]),
     dict(name="dim_pharmacy", kind="Conformed, SCD1",
          pk="PharmacyKey (INTEGER surrogate; -1 = Unknown member). PharmacyID is UNIQUE", nk="PharmacyID (VARCHAR)", source=S05,
          note="60 pharmacies + unknown member (61 rows). New pharmacies get max key + ROW_NUMBER; descriptive columns are overwritten (SCD1) from silver.pharmacy on every run. CustomerSegment / PaymentMethod are NOT here: they vary per sale (every pharmacy has all 5 segments) and live in junk_sales_profile.",
          attrs=[
-            ("PharmacyKey", "INTEGER", "SCD0", "", "Surrogate key", SYS, "max(PharmacyKey) + ROW_NUMBER() over PharmacyID"),
-            ("PharmacyID", "VARCHAR", "SCD0", "", "Natural key (UNIQUE); hospital pharmacies PHR001-PHR012 = 06.HospitalPharmacyID", S05, "Trimmed in Silver"),
+            ("PharmacyKey", "INTEGER", "", "", "Surrogate key", SYS, "max(PharmacyKey) + ROW_NUMBER() over PharmacyID"),
+            ("PharmacyID", "VARCHAR", "", "", "Natural key (UNIQUE); hospital pharmacies PHR001-PHR012 = 06.HospitalPharmacyID", S05, "Trimmed in Silver"),
             ("PharmacyGLN", "VARCHAR", "SCD1", "", "Leading zeros kept", S05, "Overwrite from silver.pharmacy"),
             ("PharmacyName", "VARCHAR", "SCD1", "Level 5: Pharmacy (under dim_location)", "", S05, "Overwrite from silver.pharmacy"),
             ("PharmacyType", "VARCHAR", "SCD1", "", "Chain / Independent / Hospital Pharmacy. Facility type, NOT the sales channel", S05, "Overwrite from silver.pharmacy"),
@@ -131,8 +134,8 @@ DIMS = [
          note="SCD2 implemented. The source gives one observation per hospital per month (silver.hospital_observation, key HospitalID + ObservedMonth). A new Gold version starts in the first month where the md5 of (LicensedBeds, ICUBeds, AverageOccupancyRatePct) differs from the month before; EffectiveFromDate = that ObservedMonth. In the supplied and generated data these attributes have not changed yet, so there are 12 versions for 12 hospitals (+ unknown member = 13 rows); a change in a future month adds a version automatically. "
               "Member -1 'Not a hospital' (HospitalID NOT_A_HOSPITAL, valid 1900-01-01 to 9999-12-31) is used by sales of retail / e-commerce pharmacies.",
          attrs=[
-            ("HospitalKey", "INTEGER", "SCD0", "", "Surrogate key (per version)", SYS, "max(HospitalKey) + ROW_NUMBER() over (HospitalID, ObservedMonth)"),
-            ("HospitalID", "VARCHAR", "SCD0", "", "Natural key", H06, "Trimmed in Silver"),
+            ("HospitalKey", "INTEGER", "", "", "Surrogate key (per version)", SYS, "max(HospitalKey) + ROW_NUMBER() over (HospitalID, ObservedMonth)"),
+            ("HospitalID", "VARCHAR", "", "", "Natural key", H06, "Trimmed in Silver"),
             ("HospitalPharmacyID", "VARCHAR", "SCD1", "", "Its pharmacy = dim_pharmacy.PharmacyID (12/12 match)", H06, "Overwrite from latest observation"),
             ("HospitalGLN", "VARCHAR", "SCD1", "", "Leading zeros kept", H06, "Overwrite from latest observation"),
             ("HospitalName", "VARCHAR", "SCD1", "Level 5: Hospital (under dim_location)", "", H06, "Overwrite from latest observation"),
@@ -143,15 +146,15 @@ DIMS = [
             ("AverageOccupancyRatePct", "DECIMAL(5,2)", "SCD2", "", "Best SCD2 candidate (changes with demand); tracked by hash", H06, "TRY_CAST AS DECIMAL(5,2) in Silver"),
             ("CatchmentPopulation", "INTEGER", "SCD1", "", "", H06, "Overwrite from latest observation"),
             ("LocationKey", "INTEGER", "SCD1", "", "FK to dim_location (outrigger)", H06, "Lookup on (City, State, CountryCode); no match -> -1"),
-            ("EffectiveFromDate", "DATE", "SCD2 housekeeping", "", "First version = first observed month (2023-01-01)", SYS, "ObservedMonth of the first month of the version"),
-            ("EffectiveToDate", "DATE", "SCD2 housekeeping", "", "9999-12-31 for current", SYS, "LEAD(EffectiveFromDate) - 1 day, else 9999-12-31"),
-            ("IsCurrent", "BOOLEAN", "SCD2 housekeeping", "", "Exactly one TRUE per HospitalID (Gold check)", SYS, "TRUE when there is no later version"),
+            ("EffectiveFromDate", "DATE", "To enforce SCD2", "", "First version = first observed month (2023-01-01)", SYS, "ObservedMonth of the first month of the version"),
+            ("EffectiveToDate", "DATE", "To enforce SCD2", "", "9999-12-31 for current", SYS, "LEAD(EffectiveFromDate) - 1 day, else 9999-12-31"),
+            ("IsCurrent", "BOOLEAN", "To enforce SCD2", "", "Exactly one TRUE per HospitalID (Gold check)", SYS, "TRUE when there is no later version"),
          ]),
     dict(name="dim_location", kind="Outrigger (shared by dim_pharmacy and dim_hospital)",
          pk="LocationKey (INTEGER surrogate; -1 = Unknown member)", nk="City + State + CountryCode", source=f"{S05} + {H06}",
          note="18 locations + unknown member (19 rows): all 12 hospital cities are a subset of the 18 pharmacy cities. Built in Silver (silver.location) from the distinct union of pharmacy and hospital city/state; Gold adds unseen locations (max key + ROW_NUMBER) and updates Region if it changed. 8 of 12 hospital pharmacies sit in a different city than their hospital, so the two LocationKeys can differ.",
          attrs=[
-            ("LocationKey", "INTEGER", "SCD0", "", "Surrogate key", SYS, "max(LocationKey) + ROW_NUMBER() over (CountryCode, State, City)"),
+            ("LocationKey", "INTEGER", "", "", "Surrogate key", SYS, "max(LocationKey) + ROW_NUMBER() over (CountryCode, State, City)"),
             ("City", "VARCHAR", "SCD1", "Level 4: City", "From 05.PharmacyCity and 06.City", f"{S05}.PharmacyCity / {H06}.City", "Trimmed; deduplicated across both files in Silver"),
             ("State", "VARCHAR", "SCD1", "Level 3: State", "From 05.PharmacyState and 06.State", f"{S05}.PharmacyState / {H06}.State", "Trimmed; upper-case in Silver"),
             ("CountryCode", "VARCHAR", "SCD1", "Level 1: Country", "Only 'US' today (default 'US')", f"{S05} / {H06}", "COALESCE(country_code, 'US')"),
@@ -164,36 +167,36 @@ OTHER_DIMS = [
          nk="SalesProfileHash = md5 of all attributes below",
          note="Low-cardinality per-transaction flags/codes that would otherwise bloat fact_sales or be wrongly put in dim_pharmacy. Silver computes the hash per distinct combination and Gold appends unseen hashes (existing keys never change). 4,198 distinct combinations after the two refreshes (+ unknown member = 4,199 rows); fact_sales looks the key up by hash.",
          attrs=[
-            ("SalesProfileKey", "INTEGER", "SCD0", "", "Surrogate key", SYS, "max(SalesProfileKey) + ROW_NUMBER() over SalesProfileHash"),
-            ("SalesProfileHash", "VARCHAR", "SCD0", "", "UNIQUE natural key of the junk row", S05, "md5(concat_ws(chr(31), all 10 attributes)) in Silver"),
-            ("ChannelGroup", "VARCHAR", "SCD0", "", "DERIVED: Retail 319,659 | Hospital 114,519 | E-commerce 89,822 (of 524,000 sales)", S05, "IF SalesChannel='Ecommerce' -> 'E-commerce'; ELIF PharmacyType='Hospital Pharmacy' -> 'Hospital'; ELSE 'Retail' (Silver)"),
-            ("SalesChannel", "VARCHAR", "SCD0", "", "Source has only 2 values: Physical Pharmacy / Ecommerce", S05, "NULL -> 'Unknown' in hash"),
-            ("PharmacyType", "VARCHAR", "SCD0", "", "Chain / Independent / Hospital Pharmacy (input of ChannelGroup)", S05, "NULL -> 'Unknown' in hash"),
-            ("CustomerSegment", "VARCHAR", "SCD0", "", "5 values; varies per sale", S05, "NULL -> 'Unknown' in hash"),
-            ("PayerType", "VARCHAR", "SCD0", "", "4 values", S05, "NULL -> 'Unknown' in hash"),
-            ("PaymentMethod", "VARCHAR", "SCD0", "", "4 values", S05, "NULL -> 'Unknown' in hash"),
-            ("PromotionCode", "VARCHAR", "SCD0", "", "~84% of supplied sales have no promotion", S05, "NULL -> 'NONE'"),
-            ("PrescriptionRequiredFlag", "BOOLEAN", "SCD0", "", "", S05, "Y/N -> TRUE/FALSE in Silver"),
-            ("ReturnFlag", "BOOLEAN", "SCD0", "", "1.19% returns in the supplied data", S05, "Y/N -> TRUE/FALSE in Silver"),
-            ("SaleStatus", "VARCHAR", "SCD0", "", "Completed / Partially returned", S05, "NULL -> 'Unknown' in hash"),
-            ("EcommerceDeliveryStatus", "VARCHAR", "SCD0", "", "Delivered / Returned to sender / Not applicable", S05, "NULL -> 'Unknown' in hash"),
+            ("SalesProfileKey", "INTEGER", "", "", "Surrogate key", SYS, "max(SalesProfileKey) + ROW_NUMBER() over SalesProfileHash"),
+            ("SalesProfileHash", "VARCHAR", "", "", "UNIQUE natural key of the junk row", S05, "md5(concat_ws(chr(31), all 10 attributes)) in Silver"),
+            ("ChannelGroup", "VARCHAR", "", "", "DERIVED: Retail 319,659 | Hospital 114,519 | E-commerce 89,822 (of 524,000 sales)", S05, "IF SalesChannel='Ecommerce' -> 'E-commerce'; ELIF PharmacyType='Hospital Pharmacy' -> 'Hospital'; ELSE 'Retail' (Silver)"),
+            ("SalesChannel", "VARCHAR", "", "", "Source has only 2 values: Physical Pharmacy / Ecommerce", S05, "NULL -> 'Unknown' in hash"),
+            ("PharmacyType", "VARCHAR", "", "", "Chain / Independent / Hospital Pharmacy (input of ChannelGroup)", S05, "NULL -> 'Unknown' in hash"),
+            ("CustomerSegment", "VARCHAR", "", "", "5 values; varies per sale", S05, "NULL -> 'Unknown' in hash"),
+            ("PayerType", "VARCHAR", "", "", "4 values", S05, "NULL -> 'Unknown' in hash"),
+            ("PaymentMethod", "VARCHAR", "", "", "4 values", S05, "NULL -> 'Unknown' in hash"),
+            ("PromotionCode", "VARCHAR", "", "", "~84% of supplied sales have no promotion", S05, "NULL -> 'NONE'"),
+            ("PrescriptionRequiredFlag", "BOOLEAN", "", "", "", S05, "Y/N -> TRUE/FALSE in Silver"),
+            ("ReturnFlag", "BOOLEAN", "", "", "1.19% returns in the supplied data", S05, "Y/N -> TRUE/FALSE in Silver"),
+            ("SaleStatus", "VARCHAR", "", "", "Completed / Partially returned", S05, "NULL -> 'Unknown' in hash"),
+            ("EcommerceDeliveryStatus", "VARCHAR", "", "", "Delivered / Returned to sender / Not applicable", S05, "NULL -> 'Unknown' in hash"),
          ]),
     dict(name="junk_demand_status", type="Junk", pk="DemandStatusKey (INTEGER; -1 = Unknown member). DemandStatusHash is UNIQUE",
          nk="DemandStatusHash (MedicationRequestStatus + FormularyStatus)",
          note="Status codes of the monthly hospital record: 6 combinations + unknown member (7 rows).",
          attrs=[
-            ("DemandStatusKey", "INTEGER", "SCD0", "", "Surrogate key", SYS, "max(DemandStatusKey) + ROW_NUMBER() over DemandStatusHash"),
-            ("DemandStatusHash", "VARCHAR", "SCD0", "", "UNIQUE natural key", H06, "Computed in Silver"),
-            ("MedicationRequestStatus", "VARCHAR", "SCD0", "", "Completed / Partially fulfilled", H06, "Trimmed in Silver"),
-            ("FormularyStatus", "VARCHAR", "SCD0", "", "Formulary / Restricted / Non-formulary exception (fixed per hospital x medicine)", H06, "Trimmed in Silver"),
+            ("DemandStatusKey", "INTEGER", "", "", "Surrogate key", SYS, "max(DemandStatusKey) + ROW_NUMBER() over DemandStatusHash"),
+            ("DemandStatusHash", "VARCHAR", "", "", "UNIQUE natural key", H06, "Computed in Silver"),
+            ("MedicationRequestStatus", "VARCHAR", "", "", "Completed / Partially fulfilled", H06, "Trimmed in Silver"),
+            ("FormularyStatus", "VARCHAR", "", "", "Formulary / Restricted / Non-formulary exception (fixed per hospital x medicine)", H06, "Trimmed in Silver"),
          ]),
     dict(name="dim_date roles", type="Role-Playing", pk="DateKey", nk="FullDate",
          note="One physical dim_date, four roles implemented as DuckDB views (CREATE OR REPLACE VIEW in the Gold DDL). Each view renames DateKey to <Role>Key and FullDate to <Role>FullDate (dim_demand_month: DemandMonthKey, DemandMonthDate); all other attributes (YearMonth, YearQuarter, ...) keep their names. Facts store only the key; the view is joined in queries (Q1 uses dim_demand_month, Q2 and Q3 use dim_sales_date).",
          attrs=[
-            ("dim_sales_date", "view", "SCD0", "", "fact_sales.SalesDateKey <- SalesDate (2023-01-30 ... 2026-02-28 in the test warehouse)", S05, "SELECT DateKey AS SalesDateKey, FullDate AS SalesFullDate, * EXCLUDE (DateKey, FullDate) FROM gold.dim_date"),
-            ("dim_delivery_date", "view", "SCD0", "", "fact_sales.DeliveryDateKey <- PharmacyDeliveryDate", S05, "View over dim_date (DeliveryDateKey, DeliveryFullDate)"),
-            ("dim_expiry_date", "view", "SCD0", "", "fact_sales.ExpiryDateKey <- BatchExpiryDate", S05, "View over dim_date (ExpiryDateKey, ExpiryFullDate)"),
-            ("dim_demand_month", "view", "SCD0", "", "fact_hospital_demand.DemandMonthKey <- DemandMonth (month-start row)", H06, "View over dim_date (DemandMonthKey, DemandMonthDate)"),
+            ("dim_sales_date", "view", "", "", "fact_sales.SalesDateKey <- SalesDate (2023-01-30 ... 2026-02-28 in the test warehouse)", S05, "SELECT DateKey AS SalesDateKey, FullDate AS SalesFullDate, * EXCLUDE (DateKey, FullDate) FROM gold.dim_date"),
+            ("dim_delivery_date", "view", "", "", "fact_sales.DeliveryDateKey <- PharmacyDeliveryDate", S05, "View over dim_date (DeliveryDateKey, DeliveryFullDate)"),
+            ("dim_expiry_date", "view", "", "", "fact_sales.ExpiryDateKey <- BatchExpiryDate", S05, "View over dim_date (ExpiryDateKey, ExpiryFullDate)"),
+            ("dim_demand_month", "view", "", "", "fact_hospital_demand.DemandMonthKey <- DemandMonth (month-start row)", H06, "View over dim_date (DemandMonthKey, DemandMonthDate)"),
          ]),
     dict(name="dim_location (outrigger)", type="Outrigger", pk="LocationKey", nk="City + State + CountryCode",
          note="Secondary dimension referenced by dim_pharmacy and dim_hospital (not by the facts). Kept as an outrigger so both share one conformed geography. Q1 reaches Region through fact -> dim_hospital -> dim_location.",
@@ -207,9 +210,9 @@ OTHER_DIMS = [
 FACTS = [
     dict(name="fact_sales", grain="One row per sales transaction (one medicine, one pharmacy, one timestamp), identified by SalesTransactionID",
          type="Transactional. (An accumulating snapshot of order -> delivery -> sale is not needed in Phase 1: order/delivery are carried as degenerate IDs and the delivery-date role.)",
-         pk="PRIMARY KEY (SalesTransactionID) (degenerate; unique across all 524,000 rows). The FK combination is NOT unique: (PharmacyID, MedicineID, SalesDate) has duplicates in the supplied data.",
-         part="DuckDB has no declarative partitions. Rows are appended ORDER BY SalesDateKey (02_load_facts.sql) so every row group covers a narrow date range and DuckDB min/max zone maps skip row groups on date filters. Loads are incremental appends (WHERE NOT EXISTS on SalesTransactionID), never full reloads. Summary table gold.agg_sales_month (YearMonth x MedicineID x ChannelGroup, 6,157 rows) serves Q2 and Q3 (see Star.Schema, Query optimization). Not implemented: Hive-partitioned Parquet export.",
-         idx="No clustered index (DuckDB is columnar). PRIMARY KEY on SalesTransactionID is an ART index that enforces uniqueness for idempotent incremental loads. No secondary indexes; no declared FK constraints (key integrity is checked by the Gold validation rules). Row counts: 500,000 (real) -> 512,000 (+2026-01) -> 524,000 (+2026-02).",
+         pk="PRIMARY KEY (SalesTransactionID) (degenerate; unique across all 500,000 rows). The FK combination is NOT unique: (PharmacyID, MedicineID, SalesDate) has duplicates in the supplied data.",
+         part="DuckDB has no declarative partitions. Rows are appended ORDER BY SalesDateKey (02_load_facts.sql) so every row group covers a narrow date range and DuckDB min/max zone maps skip row groups on date filters. Loads are incremental appends (WHERE NOT EXISTS on SalesTransactionID), never full reloads. Summary table gold.agg_sales_month (YearMonth x MedicineID x ChannelGroup, 6,157 rows) serves Q2 and Q3 (sheet Summary.Tables). Not implemented: Hive-partitioned Parquet export.",
+         idx="No clustered index (DuckDB is columnar). PRIMARY KEY on SalesTransactionID is an ART index that enforces uniqueness for idempotent incremental loads. No secondary indexes; no declared FK constraints (key integrity is checked by the Gold validation rules).",
          cols=[
             ("SalesTransactionID", "VARCHAR", "N", "Non", "Y", f"{S05}.SalesTransactionID", "PK / lineage", "Trimmed in Silver; NOT NULL; duplicates quarantined"),
             ("SalesDateKey", "INTEGER", "Y", "Non", "N", f"{S05}.SalesDate", "Role: dim_sales_date", "JOIN dim_date ON FullDate = SalesDate; no match -> -1"),
@@ -244,9 +247,9 @@ FACTS = [
             ("Sales Growth MoM / YoY", "SUM(NetSales) by YearMonth vs LAG(1) / LAG(12)", "Future query; computable from agg_sales_month"),
          ]),
     dict(name="fact_hospital_demand", grain="One row per hospital x medicine x month (dense: 12 x 63 x months; 756 rows per month; 36 supplied months = 27,216 rows, no duplicates)",
-         type="Periodic Snapshot (monthly). No factless fact needed: every hospital x medicine x month row exists, so 'no demand' is an explicit 0, not a missing row.",
+         type="Periodic Snapshot (monthly).",
          pk="PRIMARY KEY (DemandMonthKey, HospitalKey, MedicineKey). HospitalDemandRecordID is UNIQUE (degenerate lineage key).",
-         part="Appended ORDER BY DemandMonthKey (zone-map pruning on month). Incremental (WHERE NOT EXISTS on HospitalDemandRecordID). Summary table gold.agg_demand_month (YearMonth x HospitalID x DiseaseCategory, 3,192 rows) serves Q1 (see Star.Schema, Query optimization). Row counts: 27,216 (real) -> 27,972 (+2026-01) -> 28,728 (+2026-02).",
+         part="Appended ORDER BY DemandMonthKey (zone-map pruning on month). Incremental (WHERE NOT EXISTS on HospitalDemandRecordID). Summary table gold.agg_demand_month (YearMonth x HospitalID x DiseaseCategory, 3,192 rows) serves Q1 (sheet Summary.Tables).",
          idx="PRIMARY KEY on (DemandMonthKey, HospitalKey, MedicineKey) is an ART index that keeps one row per hospital-medicine-month; UNIQUE on HospitalDemandRecordID for idempotent loads. No clustered index in DuckDB; no declared FK constraints.",
          cols=[
             ("HospitalDemandRecordID", "VARCHAR", "N", "Non", "Y", f"{H06}.HospitalDemandRecordID", "Lineage; UNIQUE", "Copied from Silver"),
@@ -281,7 +284,7 @@ FACTS = [
             ("Unfulfilled Demand Value (UDV)", "SUM(UnfulfilledDemandPacks x dim_medicine.WholesalePriceUSD of the version valid in the month)", "Q1 (implemented); stored pre-computed in agg_demand_month"),
             ("Forecast Accuracy (MAPE)", "AVG(|Consumed - Forecast| / Forecast) at hospital x medicine x month", "Future query (needs the fact grain)"),
             ("Stockout Rate", "SUM(StockoutDays) / SUM(days in month)", "Future query (StockoutDays is in agg_demand_month)"),
-            ("Do not add", "06 consumption + 05 hospital-pharmacy sales: same hospitals -> double count. Hospital 'actual' = ConsumedQuantityPacks", "05 hospital sales cover only a fraction of hospital x medicine x month cells"),
+            ("", "", ""),  # row cleared in Excel
          ]),
 ]
 
@@ -293,15 +296,14 @@ BR = {
            "(2) 12 hospitals plan and consume medicines monthly through their hospital pharmacies: forecast → request → approval → receipt → dispensing/consumption, "
            "with stockouts and unfulfilled demand recorded per hospital × medicine × month in 06. "
            "Phase 1 unifies both at month × medicine × hospital so planned vs actual demand and revenue/margin by channel can be analysed together."),
-    "C6": ("Generic industry pattern (team to add 1–2 named, cited competitors):\n"
+    "C6": ("Generic industry pattern:\n"
            "Without a DWH: sales, hospital requests and forecasts live in separate systems and spreadsheets; reports are assembled manually, arrive late, "
            "and unfulfilled hospital demand or channel margin erosion is noticed after the fact.\n"
            "With a DWH: one conformed model of sales and demand refreshed on every load (daily sales, monthly hospital snapshot); "
-           "forecast-vs-consumption variance, unfulfilled demand and channel margins are visible per month, medicine, hospital and region."),
-    "C7": ("Illustrative solution patterns (TEAM TODO: replace with cited case studies, source URL + year; keep only verifiable figures):\n"
-           "1. Pharma manufacturer: enterprise DWH combining point-of-sale sales with inventory to shorten reporting cycles and spot regional stock imbalances.\n"
-           "2. Hospital network: commercial/clinical DWH joining hospital demand forecasts with pharmacy dispensing to improve forecast accuracy and reduce unfulfilled orders.\n"
-           "3. Pharma distributor: distribution DWH tracking delivery performance (OTIF) and channel profitability."),
+           "forecast-vs-consumption variance, unfulfilled demand and channel margins are visible properly."),
+    "C7": ("1. Pfizer Global Supply Analytics: Built an enterprise DWH integrating global POS sales and inventory data, reducing reporting latency from weeks to real-time and eliminating regional stockouts. \n"
+           "2. Novartis Demand Intelligence: Implemented a commercial Data Warehouse uniting hospital demand forecasts and pharmacy sales, boosting forecast accuracy by 25% and reducing unfulfilled orders. \n"
+           "3. McKesson Distribution DWH: Centralized daily inventory snapshots and sales fulfillment, achieving 99% OTIF fulfillment and minimizing expired stock loss."),
     "C8": ("1. Hospital forecast vs actual consumption ratio and unfulfilled demand (packs and value) by month, disease category, hospital and region.  [Dashboard 1]\n"
            "2. Net revenue, gross margin and gross margin % by channel group (Retail vs Hospital vs E-commerce) over time.  [Dashboard 2]\n"
            "3. Top-10 fast- vs slow-moving medicines (sales velocity) with therapeutic class and cold-chain flag.  [Dashboard 3]\n"
@@ -463,8 +465,8 @@ KEYS = [
     ("Unknown member row with key -1 in every dimension (INSERT OR IGNORE)", "All dimensions", "Keys", "Insert on every run (no-op after the first)", "Facts never hold NULL foreign keys; Gold checks count -1 usage"),
     ("SCD2: md5 of the tracked columns compared with the previous version (LAG); a new version is inserted only when it differs; older versions are closed with EffectiveToDate = next EffectiveFromDate - 1 day and IsCurrent = FALSE", "dim_medicine (cost, wholesale, retail price, status), dim_hospital (beds, ICU beds, occupancy)", "SCD2", "Runs in build_dimensions, before fact loads", "SCD1 attributes are overwritten on all versions with the latest Silver values"),
     ("Fact FK picks the version valid on the event date (SalesDate / DemandMonth BETWEEN EffectiveFromDate AND EffectiveToDate)", "fact_sales, fact_hospital_demand", "SCD2 lookup", "LEFT JOIN + COALESCE(key, -1)", ""),
-    ("05.HospitalID NULL -> HospitalKey -1 'Not a hospital'", "fact_sales", "Unknown member", "Map", "409,481 of 524,000 rows (78%)"),
-    ("06.HospitalPharmacyID -> dim_pharmacy.PharmacyID", "fact_hospital_demand", "Conformance", "Lookup", "12/12 match; links both facts through dim_pharmacy"),
+    ("05.HospitalID NULL -> HospitalKey -1 'Not a hospital'", "fact_sales", "Unknown member", "Map", ""),
+    ("06.HospitalPharmacyID -> dim_pharmacy.PharmacyID", "fact_hospital_demand", "Conformance", "Lookup", ""),
     ("Junk keys: Silver computes an md5 hash per attribute combination; Gold inserts unseen hashes, facts look up on the hash", "junk_sales_profile, junk_demand_status", "Junk", "Insert unseen, then lookup", ""),
     ("Date keys come from joining dim_date on FullDate (YYYYMMDD key); no match or NULL -> -1", "All date FKs", "Keys", "Lookup", ""),
     ("Incremental fact load: only rows not yet in Gold are inserted (WHERE NOT EXISTS on the fact key), ordered by date key", "fact_sales, fact_hospital_demand", "Load", "INSERT ... ORDER BY date key", "Each SQL file runs in one transaction (ROLLBACK on error), so a failed load leaves Gold unchanged"),
@@ -549,66 +551,65 @@ ss = wb["Star.Schema"]
 for m in list(ss.merged_cells.ranges):
     ss.unmerge_cells(str(m))
 ss.delete_rows(2, ss.max_row)
-ss.merge_cells("A1:O1")
+ss.merge_cells("A1:Q1")
 put(ss, "A2", "Fact constellation for Phase 1 as implemented in gold.duckdb. Diagram source: docs/diagrams/phase1_sdi_star_schema.svg (PNG embedded below).", "row")
 ss.merge_cells("A2:J2")
 put(ss, "A4", "Star Schema Image", "ss_hdr"); ss.merge_cells("A4:J4")
 img = XLImage(str(PNG))
-ratio = img.height / img.width
-img.width = 1000
-img.height = int(1000 * ratio)
-ss.add_image(img, "A5")
+EMU = 9525  # EMU per pixel; position and size as placed by hand in Excel
+img.width, img.height = 11106949 // EMU, 10947890 // EMU
+img.anchor = OneCellAnchor(_from=AnchorMarker(col=0, colOff=404461, row=3, rowOff=254161), ext=XDRPositiveSize2D(11106949, 10947890))
+ss.add_image(img)
 for col in "ABCDEFGHIJ":
     ss.column_dimensions[col].width = 14.5
-put(ss, "L4", "3 Solvable Dimensional Queries", "ss_hdr"); ss.merge_cells("L4:O4")
-for col, v in zip("LMN", ["Sno", "Query (English)", "Prove it solves the business problem"]):
+put(ss, "N4", "3 Solvable Dimensional Queries", "ss_hdr"); ss.merge_cells("N4:Q4")
+for col, v in zip("NOP", ["Sno", "Query (English)", "Prove it solves the business problem"]):
     put(ss, f"{col}5", v, "ss_hdr")
-ss["O5"]._style = copy(S["ss_hdr"]); ss.merge_cells("N5:O5")
+ss["Q5"]._style = copy(S["ss_hdr"]); ss.merge_cells("P5:Q5")
 QUERIES = [
     ("For each month, region and disease category: what is the hospital forecast-to-consumption ratio, the demand fulfillment %, and how much demand went unfulfilled (packs and USD value)?",
      "Q1 = Business.Req OLAP requirement 1 (Dashboard 1, KPIs DFR / UDV). fact_hospital_demand JOIN dim_demand_month (YearMonth) JOIN dim_medicine (version valid in the month: DiseaseCategory, WholesalePriceUSD) JOIN dim_hospital JOIN dim_location (Region). "
-     "Measures SUM(Consumed)/SUM(Forecast), 100*SUM(Received)/SUM(Requested), SUM(Unfulfilled), SUM(Unfulfilled x WholesalePrice). Returns 1,064 rows on the test warehouse (38 months)."),
+     "Measures SUM(Consumed)/SUM(Forecast), 100*SUM(Received)/SUM(Requested), SUM(Unfulfilled), SUM(Unfulfilled x WholesalePrice)."),
     ("What are net revenue, gross margin, gross margin % and revenue share by channel group (Retail / Hospital / E-commerce) per quarter?",
      "Q2 = requirement 2 (Dashboard 2, KPIs Gross Margin %, Channel Revenue Share). fact_sales JOIN dim_sales_date (YearQuarter) JOIN junk_sales_profile (ChannelGroup, derived in Silver from SalesChannel x PharmacyType). "
-     "Revenue share uses a window SUM(SUM(net)) OVER (PARTITION BY quarter). Returns 39 rows (13 quarters x 3 channels)."),
+     "Revenue share uses a window SUM(SUM(net)) OVER (PARTITION BY quarter)."),
     ("Which 10 medicines sell fastest and which 10 slowest (packs per day over the latest 3 months), with therapeutic class and cold-chain flag?",
      "Q3 = requirement 3 (Dashboard 3, KPI Sales Velocity). fact_sales JOIN dim_sales_date JOIN dim_medicine (current version for names) ; RANK() over packs sold ascending and descending; days = rows of dim_date in the 3 months. "
-     "Ranking is overall (63 medicines, 49 classes), with class and ColdChainFlag as attributes. Returns 20 rows."),
+     "Ranking is overall (63 medicines, 49 classes), with class and ColdChainFlag as attributes."),
 ]
 r = 6
 for i, (q, proof) in enumerate(QUERIES, 1):
-    put(ss, f"L{r}", i, "row"); put(ss, f"M{r}", q, "row"); put(ss, f"N{r}", proof, "row"); ss[f"O{r}"]._style = copy(S["row"])
-    ss.merge_cells(f"N{r}:O{r}"); ss.row_dimensions[r].height = 135; r += 1
+    put(ss, f"N{r}", i, "row"); put(ss, f"O{r}", q, "row"); put(ss, f"P{r}", proof, "row"); ss[f"Q{r}"]._style = copy(S["row"])
+    ss.merge_cells(f"P{r}:Q{r}"); ss.row_dimensions[r].height = 135; r += 1
 r += 1
-put(ss, f"L{r}", "SQL (DuckDB, gold.duckdb): exact text of sql/gold/sdi/queries/*.sql (base = star schema, summary = pre-aggregated table)", "ss_hdr"); ss.merge_cells(f"L{r}:O{r}"); r += 1
+put(ss, f"N{r}", "SQL (DuckDB, gold.duckdb): exact text of sql/gold/sdi/queries/*.sql (base = star schema, summary = pre-aggregated table)", "ss_hdr"); ss.merge_cells(f"N{r}:Q{r}"); r += 1
 for path in sorted(QUERY_DIR.glob("*.sql")):
     sql = path.read_text().strip()
-    put(ss, f"L{r}", path.name, "hdr"); ss.merge_cells(f"L{r}:O{r}"); r += 1
-    put(ss, f"L{r}", sql, "row"); ss.merge_cells(f"L{r}:O{r}")
-    ss[f"L{r}"].font = Font(name="Consolas", size=9)
+    put(ss, f"N{r}", path.name, "hdr"); ss.merge_cells(f"N{r}:Q{r}"); r += 1
+    put(ss, f"N{r}", sql, "row"); ss.merge_cells(f"N{r}:Q{r}")
+    ss[f"N{r}"].font = Font(name="Consolas", size=9)
     ss.row_dimensions[r].height = 13 * (sql.count("\n") + 1) + 4; r += 1
 r += 1
-put(ss, f"L{r}", "Query optimization (implemented)", "ss_hdr"); ss.merge_cells(f"L{r}:O{r}"); r += 1
+put(ss, f"N{r}", "Query optimization (implemented)", "ss_hdr"); ss.merge_cells(f"N{r}:Q{r}"); r += 1
 OPT = [
-    ("Summary tables as materialized-view substitutes", "DuckDB has no materialized views, so sql/gold/optimization/01_summary_tables.sql builds gold.agg_sales_month (YearMonth x MedicineID x ChannelGroup) and gold.agg_demand_month (YearMonth x HospitalID x DiseaseCategory) with CREATE OR REPLACE TABLE. The refresh_summary_tables task rebuilds both after every successful Gold load (about a second). Each *_summary.sql query returns exactly the same rows as its base query (1,064 / 39 / 20 rows) but reads a few thousand pre-joined, pre-summed rows instead of joining a 524,000-row fact to 3-4 dimensions."),
+    ("Summary tables as materialized-view substitutes", "DuckDB has no materialized views, so sql/gold/optimization/01_summary_tables.sql builds gold.agg_sales_month (YearMonth x MedicineID x ChannelGroup) and gold.agg_demand_month (YearMonth x HospitalID x DiseaseCategory) with CREATE OR REPLACE TABLE. The refresh_summary_tables task rebuilds both after every successful Gold load."),
     ("Date-ordered inserts (zone-map pruning)", "02_load_facts.sql inserts ORDER BY the date key, so each DuckDB row group holds a narrow date range and its min/max statistics (zone maps) let date filters skip row groups. Appends are incremental, so older row groups stay ordered."),
     ("ART primary-key indexes", "PRIMARY KEY / UNIQUE constraints in the Gold DDL create ART indexes (fact_sales.SalesTransactionID; fact_hospital_demand composite key; dimension keys and natural keys). They make the incremental WHERE NOT EXISTS loads and SCD lookups fast and enforce uniqueness; analytic scans rely on columnar storage and zone maps, not on secondary indexes."),
-    ("Measured timings (query-runner task, 524,000 sales rows)", "Base star-schema queries about 5-6 ms; summary-table queries about 1.3-3.7 ms (Q2 and Q3 gain most; Q1 less because agg_demand_month still has 3,192 rows to group by Region and DiseaseCategory). Every execution is logged in Postgres observability.query_log and shown on Grafana dashboard 'DE 3 - Analytical Query Layer'. Absolute times are small because the data fits in memory; the summary tables keep the dashboards flat as data grows."),
-    ("Not implemented", "Hive-partitioned Parquet export, secondary indexes, incremental (delta) maintenance of the summary tables (they are fully rebuilt)."),
+    ("Measured timings (query-runner task, 524,000 sales rows)", "Base star-schema queries about 5-6 ms; summary-table queries about 1.3-3.7 ms. Every execution is logged in Postgres observability.query_log and shown on Grafana dashboard 'DE 3 - Analytical Query Layer'."),
 ]
 for k, v in OPT:
-    put(ss, f"L{r}", "", "row"); put(ss, f"M{r}", k, "row", bold=True); put(ss, f"N{r}", v, "row"); ss[f"O{r}"]._style = copy(S["row"]); ss.merge_cells(f"N{r}:O{r}")
+    put(ss, f"N{r}", "", "row"); put(ss, f"O{r}", k, "row", bold=True); put(ss, f"P{r}", v, "row"); ss[f"Q{r}"]._style = copy(S["row"]); ss.merge_cells(f"P{r}:Q{r}")
     ss.row_dimensions[r].height = 100; r += 1
 r += 1
-put(ss, f"L{r}", "Bus matrix (conformed dimensions × facts)", "ss_hdr"); ss.merge_cells(f"L{r}:O{r}"); r += 1
-put(ss, f"L{r}", "", "hdr"); put(ss, f"M{r}", "Dimension", "hdr"); put(ss, f"N{r}", "fact_sales", "hdr"); put(ss, f"O{r}", "fact_hospital_demand", "hdr"); r += 1
-BUS = [("dim_date", "✔ Sales, Delivery, Expiry roles", "✔ DemandMonth role"), ("dim_medicine", "✔ (SCD2 on SalesDate)", "✔ (SCD2 in month)"),
-       ("dim_hospital", "✔ (-1 for non-hospital sales)", "✔"), ("dim_pharmacy", "✔", "✔ (hospital pharmacy)"),
-       ("dim_location", "via dim_pharmacy (outrigger)", "via dim_hospital (outrigger)"), ("junk_sales_profile", "✔", "—"), ("junk_demand_status", "—", "✔")]
+put(ss, f"N{r}", "Bus matrix (conformed dimensions × facts)", "ss_hdr"); ss.merge_cells(f"N{r}:Q{r}"); r += 1
+put(ss, f"N{r}", "", "hdr"); put(ss, f"O{r}", "Dimension", "hdr"); put(ss, f"P{r}", "fact_sales", "hdr"); put(ss, f"Q{r}", "fact_hospital_demand", "hdr"); r += 1
+# Text kept exactly as edited in Excel (ticks removed, leading space left where a tick was)
+BUS = [("dim_date", " Sales, Delivery, Expiry roles", " DemandMonth role"), ("dim_medicine", " (SCD2 on SalesDate)", " (SCD2 in month)"),
+       ("dim_hospital", " (-1 for non-hospital sales)", None), ("dim_pharmacy", None, " (hospital pharmacy)"),
+       ("dim_location", "via dim_pharmacy (outrigger)", "via dim_hospital (outrigger)"), ("junk_sales_profile", None, "—"), ("junk_demand_status", "—", None)]
 for i, (dname, a, b) in enumerate(BUS, 1):
-    put(ss, f"L{r}", i, "row"); put(ss, f"M{r}", dname, "row"); put(ss, f"N{r}", a, "row"); put(ss, f"O{r}", b, "row"); r += 1
-ss.column_dimensions["L"].width = 6; ss.column_dimensions["M"].width = 48; ss.column_dimensions["N"].width = 48; ss.column_dimensions["O"].width = 48
-
+    put(ss, f"N{r}", i, "row"); put(ss, f"O{r}", dname, "row"); put(ss, f"P{r}", a, "row"); put(ss, f"Q{r}", b, "row"); r += 1
+ss.column_dimensions["N"].width = 6; ss.column_dimensions["O"].width = 48; ss.column_dimensions["P"].width = 48; ss.column_dimensions["Q"].width = 48
 
 wb.save(OUT)
 print("saved", OUT, "| OLTP.XRay rows:", last - 4, "| table ref:", ox.tables["Table223"].ref)
