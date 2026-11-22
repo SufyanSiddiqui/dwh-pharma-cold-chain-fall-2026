@@ -2,7 +2,7 @@
 
 > Context document for the Data Analytics & Warehousing course project (Fall 2026, 30% + bonus).
 > Source of truth: `Pharma_Cold_Chain_DAWH_BI_Project_Plan.docx` (spec) and `data/source/Pharma Supply Chain Dataset Guide and Relationship Mapping.docx` (dataset guide).
-> Last updated: 2026-11-16
+> Last updated: 2026-11-22
 
 ---
 
@@ -24,8 +24,8 @@ We follow a strict **Medallion architecture** (Bronze → Silver → Gold). The 
 
 | Milestone | Deadline | Scope | Status |
 |---|---|---|---|
-| Phase 1, M1 | **11 Nov 2026** | SDI mart up to the **Query layer** | ⚠️ **Deadline passed.** The design workbook and ODS seed load are complete; the Query layer is still outstanding. |
-| Phase 1, M2 | **25 Nov 2026** | Full SDI pipeline + BI + 2 refreshes | ⏳ 9 days left |
+| Phase 1, M1 | **11 Nov 2026** | SDI mart up to the **Query layer** | Deadline passed; design, ODS seed, and query-layer work are now implemented. |
+| Phase 1, M2 | **25 Nov 2026** | Full SDI pipeline + BI + 2 refreshes | Core implementation and BI dashboard are in place; confirm and capture the required two-refresh demo evidence. |
 | Phase 2 | **5 Dec 2026** | Inventory mart + BI + 2 refreshes | Not started |
 | Phase 3 | **14 Dec 2026** | Traceability/IoT mart + BI + 2 refreshes | Not started |
 | Phase 4 (bonus) | **Not stated in spec** (confirm with instructor) | Fact constellation + master DAG + 24/7 sim | Not started |
@@ -33,16 +33,14 @@ We follow a strict **Medallion architecture** (Bronze → Silver → Gold). The 
 > Phase 1 M2 says only "with BI and refreshing". The "≥2 refreshes" rule for Phase 1 comes from the general BI-layer rule ("refreshed at least twice in your demo"). Phases 2 and 3 state "2 times refreshing" explicitly.
 
 **What exists today**
-- ✅ Dataset extracted into `data/source/`. Row counts match the spec exactly (verified, see §3).
-- ✅ Repository worktree scaffolded (see §10) and pushed to the personal GitHub (see §12).
-- ✅ Docker stack, `.env.example`, health-check script and end-to-end Windows README; upgraded stack verified healthy on real Docker (2026-11-16).
-- ✅ Architecture decided (2026-11-14): **Postgres = source / ODS; Bronze, Silver and Gold = one DuckDB file each** (see §4).
-- ✅ Reference material in the project root: the spec, the `DAWH.DWH.Template.xlsx` design template, and a sample constellation workbook.
-- ✅ Phase 1 design workbook filled and reviewed (`docs/design/phase1_sdi.xlsx`); two optional case-study/competitor citation TODOs remain in its review.
-- ✅ Phase 1 Postgres ODS DDL and historical seed loader implemented and run: 63 master rows, 500,000 sales rows, and 27,216 hospital-demand rows loaded with batch metrics.
-- ✅ Phase 1 incremental `.xlsx` ingestion API and landing-folder watcher implemented; services run on the internal Docker network only.
-- ✅ Phase 1 ODS → Bronze → Silver SQL transformations are implemented and verified against the historical seed; the scheduled Airflow DAG is registered and paused by default.
-- ❌ Remaining: Gold transformations, generator DAG, and BI dashboards.
+- ✅ Dataset is in `data/source/`; the source row counts and known data quirks are documented in §3.
+- ✅ Docker stack, `.env.example`, health-check script, and Windows/WSL setup guide are in place.
+- ✅ Architecture: Postgres is the source/ODS; Bronze, Silver, and Gold each use a DuckDB file (§4).
+- ✅ Phase 1 design is in the root-level `SDI.Excel.xlsx`; its review and open design follow-ups are in `docs/design/phase1_sdi_review.md`.
+- ✅ Historical seed loading, the incremental `.xlsx` watcher/API, and ODS → Bronze → Silver processing are implemented.
+- ✅ The Phase 1 generator, Gold star schema and loads, validations, summary tables, analytical queries, and query/storage metrics are implemented.
+- ✅ Grafana engineering dashboards and the published Superset **Sales and Demand Intelligence** dashboard are available. The Superset dashboard export is `bi/superset/sales_demand_intelligence.zip`; the ZIP is for export/import, not runtime.
+- ⏳ Confirm and capture the required two-refresh demo evidence. Inventory, traceability/IoT, and constellation remain later-phase work.
 
 ---
 
@@ -170,13 +168,14 @@ Cross-cutting: the **`observability` schema in Postgres** stores metrics for the
 - Instrumentation: a timing wrapper around every query execution logs to `observability.query_log`. The spec says `time.time()`; we may use `time.perf_counter()` for precision, which is a documented deviation. The template's Fact.Table "Indexing" field must still be filled in, e.g. with sort keys / zone maps / PG indexes on Silver.
 
 ### 5.6 BI Layer (10%: the largest single block)
-- One dashboard per mart plus the final 360° dashboard. The dashboards must **visibly change after each refresh** during the live demo.
+- **Implemented for Phase 1:** the published Superset **Sales and Demand Intelligence** dashboard uses the Gold DuckDB connection and presents forecast vs. consumption, quarterly channel revenue/margin, and fast/slow movers. Its export bundle is `bi/superset/sales_demand_intelligence.zip`; Superset runs the dashboard from its own metadata database, not from the ZIP.
+- **Still required for the Phase 1 demo:** show and capture the dashboard changing after two refreshes. Inventory and traceability dashboards and the final 360° dashboard belong to later phases.
 
 ---
 
 ## 6. Phases in detail
 
-> Facts and dimensions below are **proposals** and get finalized when we fill in the DAWH template per phase.
+> Phase 1's implemented design is documented in `SDI.Excel.xlsx` and its review. Phase 2 and later facts and dimensions remain proposals until their designs are completed.
 
 ### Phase 1: Sales & Demand Intelligence (SDI) mart
 - **Sources:** 01 master, 05 pharmacy sales, 06 hospital demand. *Inferred:* the spec gives no dataset scope for Phase 1, and these come from "sales and hospital logs" plus the template's example row. This is an assumption to state in the report.
@@ -249,7 +248,7 @@ Cross-cutting: the **`observability` schema in Postgres** stores metrics for the
 | Query performance dashboard | 2% | `bi/grafana/` |
 | DAWH design Excel, Phase 1 / 2 / 3 | 2.5% × 3 | `docs/design/phase{1,2,3}_*.xlsx` (copies of `DAWH.DWH.Template.xlsx`) |
 | Transformation & dimensional modeling | 2.5% | `sql/gold/`, `src/pharma_dwh/gold/` |
-| BI dashboards | 10% | `bi/superset/` (or Power BI), `bi/screenshots/` |
+| BI dashboards | 10% | Superset exports in `bi/superset/`, evidence in `bi/screenshots/` |
 | Bonus: constellation | 3% (spec also says 4%, see §9) | `sql/gold/constellation/` |
 | PPTs | — | `docs/presentations/` |
 | Project report (assumptions + every dashboard's story) | — | `docs/reports/` |
@@ -273,7 +272,7 @@ Cross-cutting: the **`observability` schema in Postgres** stores metrics for the
 | File watcher | `watchdog` | "Python-based automated file-watcher" |
 | Transformations | Plain SQL files run by Python tasks (dbt-duckdb optional) | Transparent to graders |
 | DE dashboards | Grafana **13.2.6** (Postgres datasource on `observability`) | Native time series, auto-refresh |
-| BI dashboards | Superset **6.1.0** (duckdb-engine 0.17.0) **or** Power BI | Open decision (§9) |
+| BI dashboards | Superset **6.1.0** (duckdb-engine 0.17.0) | Selected for Gold-layer BI; Grafana serves the engineering/observability dashboards |
 | Runtime | Docker Compose | One-command demo |
 
 ### Development environments (two-machine workflow)
@@ -304,7 +303,7 @@ If dashboards still error during Gold builds, the fallback is to build into `gol
 ## 9. Open questions / spec ambiguities
 
 1. **Phase 1 M1 (11 Nov) is past.** Was anything submitted? This decides how hard we sprint toward 25 Nov.
-2. **BI tool:** Power BI (Windows-only, no native macOS) vs Superset vs Grafana for everything. Recommendation: **Grafana for the DE dashboards, Superset for the marts** (all Docker, runs on a Mac).
+2. **BI tool (resolved):** Grafana serves engineering/observability dashboards; Superset serves the Gold-layer mart dashboards.
 3. **Bonus weight:** the marks breakdown says 3%; the Phase 4 heading says 4%.
 4. **`Dim_Vehicle`** is named in Phase 3, but the data has no vehicle entity, and shipment DeviceIDs are one per shipment, so they are not vehicles either. Proposal: Carrier × TransportMode transport class, stated as an assumption.
 10. **IoT ↔ warehouse zone mismatch** (§3): accept zone-level exposure only where zones conform, and report the 10 IoT-only cold zones as a data-quality finding.
@@ -319,7 +318,7 @@ If dashboards still error during Gold builds, the fallback is to build into `gol
 
 ## 10. Repository layout
 
-The primary axis is **artifact type** (DAGs / Python / SQL). Each one is split by **medallion layer**, and Gold is split further **by mart**. Airflow scans a single `dags/` tree, so this keeps it Airflow-friendly while still enforcing layer separation.
+The primary axis is **artifact type** (DAGs / Python / SQL). Each one is split by **medallion layer**, and Gold is split further **by mart**. Airflow scans a single `dags/` tree, so this keeps it Airflow-friendly while still enforcing layer separation. For the current implemented flow and actual code paths, see [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md); this tree also shows reserved future-phase areas.
 
 ```
 DWH Project/
@@ -382,20 +381,20 @@ DWH Project/
 2. ✅ `docker-compose.yml` written. Upgraded and verified live on 2026-11-16: **Airflow 3.3.2** (api-server, scheduler, dag-processor, triggerer; LocalExecutor), **PostgreSQL 18.7** (databases `airflow` + `pharma_dwh` with schemas `ods`/`observability`), **Grafana 13.2.6** (Postgres data source provisioned), **Superset 6.1.0** behind the optional `bi` profile, and **DuckDB 1.5.6**. Includes the `duckdb_writer` pool.
 3. ✅ `.env.example`, Airflow/Superset Dockerfiles, Postgres init script, and `scripts/doctor.sh` (pre/post health checks).
 4. ✅ `README.md`: end-to-end Windows (WSL2) setup guide that a person can follow alone.
-5. ⏳ Python config module (`src/pharma_dwh/common/`), done as part of Phase 1.
+5. ✅ Python config module (`src/pharma_dwh/common/`) is implemented as part of Phase 1.
 
 *Version policy (2026-11-16):* pin the newest **settled** release of each component, not the newest few-weeks-old one: Airflow 3.3.2 over 3.4.0 (10 days old), DuckDB 1.5.6 over 2.0.0 (new major). The scaffold first used Airflow 2.10.5, but the 2.x line is end-of-life and no DAGs existed yet, so moving to 3.x cost almost nothing. Airflow 3 changes we design for: no `sla=` (Deadline Alerts / callbacks instead), Assets for data-aware scheduling, `airflow.sdk` DAG API, the Task Execution API (tasks never touch the metadata DB).
 
 **Step 1: Phase 1 SDI (target 25 Nov)**
-1. ✅ Fill `docs/design/phase1_sdi.xlsx` (DAWH template). Two non-blocking citation TODOs remain; see its review.
+1. ✅ Fill `SDI.Excel.xlsx` (DAWH template). Two non-blocking citation follow-ups remain; see `docs/design/phase1_sdi_review.md`.
 2. ✅ ODS DDL (Postgres) + seed load of 01/05/06 from CSV, with batch metrics logging. Verified counts: 63 / 500,000 / 27,216; identical files are skipped on rerun.
 3. ✅ File watcher + FastAPI ingestion for `.xlsx` increments into the ODS (internal Docker services; see the README's Part D).
 4. ✅ Bronze: SQL-based incremental ODS → `bronze.duckdb` extract by successful ODS batch, with atomic batch ledger.
 5. ✅ Silver: SQL validation, typed/normalized entities and facts, warning records, and row-level quarantine in `silver.duckdb`.
-6. Gold (`gold.duckdb`): `dim_date`, `dim_medicine` (SCD2), `dim_pharmacy`, `dim_hospital`, junk dim, `fact_sales`, `fact_hospital_demand`.
-7. Query library + summary tables + query-timing wrapper.
-8. Generator (01/05/06 first) + DAG → refresh #1 and #2.
-9. SDI BI dashboard + batch/storage/query Grafana dashboards.
+6. ✅ Gold (`gold.duckdb`): dimensions, SCD2, junk dimensions, `fact_sales`, and `fact_hospital_demand`, with validation.
+7. ✅ Query library, summary tables, query-timing wrapper, and storage metrics.
+8. ✅ Generator (01/05/06) and Airflow DAG are implemented. Capture proof of the required two refreshes for the demo.
+9. ✅ Published SDI Superset dashboard and Grafana batch/storage/query engineering dashboards.
 
 **Step 2: Phase 2 Inventory (target 5 Dec):** extend the generator (02/03/04), snapshot partitioning, accumulating-snapshot batch fact, FEFO/expiry metrics, dashboards.
 
@@ -440,7 +439,7 @@ git remote add origin https://github.com/SufyanSiddiqui/dwh-pharma-cold-chain-fa
 
 ### What is and is not committed
 - **Committed:** code scaffold, Docker stack, docs, plus the course reference files in the root (spec `.docx`, DAWH template, sample constellation `.xlsx`). Review the reference files before making the repo public.
-- **Never committed (git-ignored):** `data/source/*` (the dataset), `*.rar` / `*.zip`, `.env`, `Pharma.Dataset.Link.txt` (it contains the dataset password), `warehouse/*.duckdb`, Airflow logs, Office lock files (`~$*`).
+- **Never committed (git-ignored):** `data/source/*` (the dataset), `*.rar`, `.env`, `Pharma.Dataset.Link.txt` (it contains the dataset password), `warehouse/*.duckdb`, Airflow logs, Office lock files (`~$*`). Superset dashboard export ZIPs under `bi/superset/` are intentionally allowed so the dashboard bundle can be versioned.
 - Empty folders are kept with `.gitkeep`. `.gitattributes` forces LF line endings so scripts work in Linux containers when cloned on Windows.
 
 ### Commit conventions (personal repo)

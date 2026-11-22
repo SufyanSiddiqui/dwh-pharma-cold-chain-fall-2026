@@ -9,6 +9,7 @@ data/rejected/*
 !data/**/.gitkeep
 *.rar
 *.zip
+!bi/superset/*.zip
 
 # --- Warehouse files ---
 warehouse/*.duckdb

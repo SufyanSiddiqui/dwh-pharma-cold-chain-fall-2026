@@ -1,0 +1,26 @@
+{
+    "workbench.editorAssociations": {
+        "*.copilotmd": "vscode.markdown.preview.editor",
+        "*.parquet": "duckdb.dataFileViewer",
+        "*.csv": "duckdb.dataFileViewer",
+        "*.tsv": "duckdb.dataFileViewer",
+        "*.xlsx": "duckdb.dataFileViewer"
+    },
+    "duckdb.databases": [
+        {
+            "alias": "bronze",
+            "type": "file",
+            "path": "/home/sufyan/pharma-dwh/warehouse/bronze.duckdb",
+            "readOnly": true,
+            "attached": false
+        },
+        {
+            "alias": "silver",
+            "type": "file",
+            "path": "/home/sufyan/pharma-dwh/warehouse/silver.duckdb",
+            "readOnly": true,
+            "attached": false
+        }
+    ],
+    "duckdb.defaultDatabase": "silver"
+}

@@ -9,6 +9,7 @@ An automated data engineering pipeline that builds a data warehouse and BI dashb
 - **Runtime:** everything runs in Docker
 
 Project requirements, design and decisions: [DWH Project.md](DWH%20Project.md).
+Codebase and end-to-end data-flow map: [docs/PROJECT_MAP.md](docs/PROJECT_MAP.md).
 
 **Group members**
 
@@ -22,6 +23,23 @@ Project requirements, design and decisions: [DWH Project.md](DWH%20Project.md).
 ![Architecture](docs/diagrams/architecture.svg)
 
 *Editable source: [docs/diagrams/architecture.svg](docs/diagrams/architecture.svg) · high-resolution PNG for reports and slides: [docs/diagrams/architecture.png](docs/diagrams/architecture.png)*
+
+## Project walkthrough
+
+For an end-to-end teammate walkthrough, use this order rather than touring every
+folder:
+
+1. Start with [SDI.Excel.xlsx](SDI.Excel.xlsx) for the Phase 1 source mapping,
+   transformations, star schema, fact grains, and measures.
+2. Read [docs/PROJECT_MAP.md](docs/PROJECT_MAP.md) for the implemented data
+   path and the code/SQL behind each stage.
+3. Trace one batch from the generator through ingestion, ODS, Bronze, Silver,
+   Gold, and the analytical queries. Compare the workbook's design with the
+   executable SQL and Python; the workbook explains the model, while those
+   files show what the pipeline actually runs.
+4. Finish with the [Superset BI dashboard](#superset-bi-dashboards) and Grafana
+   observability dashboards, and identify which future phases remain
+   scaffolding.
 
 ---
 
@@ -416,11 +434,11 @@ git push
 
 ## Part D: Running the pipeline
 
-> **Status:** the infrastructure is ready. The pipeline DAGs are added phase by phase, and this section grows as they land.
+> **Status:** the Phase 1 SDI batch, warehouse, query, and BI path is implemented. Inventory, traceability/IoT, and constellation work remains future scope.
 >
 > | Phase | DAGs | Status |
 > |---|---|---|
-> | Phase 1: Sales & Demand mart | Ingestion, Bronze/Silver, generator, Gold star schema, query layer and Grafana DE dashboards implemented; Superset BI dashboards remain (Milestone 2) | ⏳ in progress |
+> | Phase 1: Sales & Demand mart | Generator and ingestion, Bronze/Silver, Gold star schema, query layer, Grafana observability, and the published Superset dashboard | Implemented; confirm the required two-refresh demo evidence before submission |
 > | Phase 2: Inventory mart | — | not started |
 > | Phase 3: Traceability / IoT mart | — | not started |
 > | Phase 4: Fact constellation | — | not started |
@@ -562,7 +580,7 @@ change. Run the Gold SQL yourself in DuckDB with the files in
 
 The Airflow connection id for the Postgres source database is **`pharma_dwh_pg`**, configured automatically. Every task that writes a DuckDB file runs in the **`duckdb_writer`** pool, which has 1 slot, so DuckDB writes happen one at a time. This pool is also created automatically.
 
-**Data flow:** files and stream events go to **Postgres `ods`**, are extracted to **`bronze.duckdb`**, cleaned into **`silver.duckdb`**, then modelled into **`gold.duckdb`**, which the dashboards read.
+**Implemented Phase 1 data flow:** generated `.xlsx` files go through the watcher/API into **Postgres `ods`**, then into **`bronze.duckdb`**, **`silver.duckdb`**, and **`gold.duckdb`**. Superset reads Gold; Grafana reads Postgres observability metrics. IoT streaming is future-phase scope, not part of this active batch path.
 
 ---
 
@@ -581,7 +599,13 @@ The Airflow connection id for the Postgres source database is **`pharma_dwh_pg`*
      ```
   3. Commit and push it (Part C).
 
-### Superset (BI dashboards; `--profile bi` only)
+### Superset BI dashboards
+
+Superset runs with the optional `--profile bi` profile.
+- The published **Sales and Demand Intelligence** dashboard contains hospital
+  forecast vs. consumption, quarterly revenue/margin by channel, and fast/slow
+  medicine movers. The live dashboard is stored in Superset; it queries the
+  read-only Gold DuckDB connection.
 - **Connect the Gold layer (DuckDB):** **Settings → Database Connections → + Database → DuckDB**. If DuckDB isn't listed, choose "Other". Use this SQLAlchemy URI:
   ```
   duckdb:////app/warehouse/gold.duckdb?access_mode=read_only
@@ -598,8 +622,8 @@ The Airflow connection id for the Postgres source database is **`pharma_dwh_pg`*
   postgresql://<POSTGRES_USER>:<POSTGRES_PASSWORD>@postgres:5432/pharma_dwh
   ```
   Inside Docker, the host is `postgres`, not `localhost`.
-- **Export a dashboard:** **Dashboards** → tick the dashboard (Bulk select) → **Export**. Move the `.zip` into `bi/superset/` and commit it.
-- **Import on another machine:** **Dashboards** → import icon (↑) → choose the `.zip`.
+- **Export/backup a dashboard:** **Dashboards** → tick the dashboard (Bulk select) → **Export**. The resulting `.zip` is a portable import/export bundle, not a file Superset uses to run the live dashboard. The current bundle is `bi/superset/sales_demand_intelligence.zip`.
+- **Import on another machine:** **Dashboards** → import icon (↑) → choose the exported `.zip`. Ensure the target Superset has a compatible Gold database connection.
 
 ### Screenshots for the report
 Save before/after refresh screenshots in `bi/screenshots/`, named like `phase1_refresh1_before.png`. The report expects `de_1_batch_ingestion.png`, `de_2_storage.png` and `de_3_query.png`.
@@ -628,7 +652,8 @@ First, run `bash scripts/doctor.sh post` (or `pre`) and follow its hints. Then u
 | `PermissionError` on `/opt/airflow/logs` | `AIRFLOW_UID` doesn't match your user | Set `AIRFLOW_UID=$(id -u)` in `.env`, run `sudo chown -R $(id -u):$(id -g) airflow/logs warehouse data`, then `docker compose down && docker compose up -d`. |
 | `exec … no such file or directory` or `$'\r': command not found` | Windows (CRLF) line endings | `git config --global core.autocrlf input`, delete the folder, and clone again (B1). |
 | Postgres schemas missing; doctor says "schemas not found" | The init script only runs on an **empty** database volume | `docker compose down -v && docker compose up -d` (⚠️ deletes database data). |
-| Airflow UI shows no DAGs | None added yet, or the scheduler hasn't scanned yet | Wait about 30 s. Check `docker compose exec airflow-scheduler airflow dags list-import-errors`. |
+| Airflow UI is missing DAGs that exist under `airflow/dags/` | The Airflow containers may have a stale or empty DAG bind mount after switching branches or pulling changes | First check `docker compose exec airflow-dag-processor find /opt/airflow/dags -type f -name '*.py'` and `docker compose exec airflow-scheduler airflow dags list-import-errors`. If the host files exist but the container DAG folder is empty/stale, run `docker compose up -d --force-recreate airflow-dag-processor airflow-scheduler airflow-apiserver`, wait about a minute for parsing, then refresh the UI. |
+| Airflow UI shows no DAGs and none have been added to the repo | The scheduler hasn't scanned yet, or the DAG processor encountered an import error | Wait about 30 s. Check `docker compose exec airflow-scheduler airflow dags list-import-errors` and `docker compose logs airflow-dag-processor --tail 100`. |
 | Airflow shows a red "Broken DAG" banner | Python error in a DAG file | Click the banner to see the traceback, fix the file, save; it reloads automatically. |
 | Superset: `IO Error: Could not set lock on file` | A pipeline task is writing to DuckDB at the same moment | Wait for the running DAG to finish, then refresh the chart. |
 | Superset: DuckDB connection test fails | Gold DAGs haven't created the file yet | Run the Gold DAG first (Part D). |
