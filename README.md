@@ -18,7 +18,7 @@ Codebase and end-to-end data-flow map: [docs/PROJECT_MAP.md](docs/PROJECT_MAP.md
 | 36389 | Muhammad Sufyan Siddiqui |
 | 36374 | Muhammad Mudassir |
 
-**Phase 1 submission:** report [Phase.1.Report.pdf](docs/reports/Phase.1.Report.pdf) (source: [Phase.1.Report.md](docs/reports/Phase.1.Report.md)) · SDI design workbook [SDI.Excel.xlsx](SDI.Excel.xlsx) · demo video: *link to be added*
+**Phase 1 submission:** report [Phase.1.Report.pdf](docs/reports/Phase.1.Report.pdf) (source: [Phase.1.Report.md](docs/reports/Phase.1.Report.md)) · SDI design workbook [SDI.Excel.xlsx](SDI.Excel.xlsx) · [Phase 1A demo video](https://drive.google.com/file/d/1cIvHm5eInF3dg93vvCPZ4bV8Q53eEAYK/view?usp=drive_link)
 
 ![Architecture](docs/diagrams/architecture.svg)
 
