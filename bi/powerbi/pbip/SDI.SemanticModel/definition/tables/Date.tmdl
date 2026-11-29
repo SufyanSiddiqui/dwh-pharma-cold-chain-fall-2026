@@ -1,0 +1,72 @@
+table Date
+	lineageTag: fc64e4c3-0e35-54c7-b4f1-c80993ab3f3b
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: f84fc3c4-e231-5509-a4c1-6ec56d56af04
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column FullDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a70fa01f-0ec6-5c8d-a216-f94e80c78534
+		summarizeBy: none
+		sourceColumn: FullDate
+
+	column MonthStartDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 8594e9df-3d75-57c8-9477-feb9d547f16c
+		summarizeBy: none
+		sourceColumn: MonthStartDate
+
+	column YearMonth
+		dataType: string
+		lineageTag: efa31b9d-d21f-5cbc-9812-f51f03359757
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+	column MonthNum
+		dataType: int64
+		lineageTag: 5ebfdcce-87ae-50f6-aa0a-f17ab90d3219
+		summarizeBy: none
+		sourceColumn: MonthNum
+
+	column MonthName
+		dataType: string
+		lineageTag: e82ce15b-d22b-5939-a6ff-b28ff82552d0
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNum
+
+	column YearQuarter
+		dataType: string
+		lineageTag: 3cce1275-2bc5-5a39-b464-52608d762897
+		summarizeBy: none
+		sourceColumn: YearQuarter
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d059819-a567-5724-8af5-b15ba4e528c8
+		summarizeBy: none
+		sourceColumn: Year
+
+	hierarchy Calendar
+		level Year
+			column: Year
+		level YearQuarter
+			column: YearQuarter
+		level YearMonth
+			column: YearMonth
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.""Date"""),
+				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"FullDate", type datetime}, {"MonthStartDate", type datetime}, {"YearMonth", type text}, {"MonthNum", Int64.Type}, {"MonthName", type text}, {"YearQuarter", type text}, {"Year", Int64.Type}})
+				in
+				    Typed

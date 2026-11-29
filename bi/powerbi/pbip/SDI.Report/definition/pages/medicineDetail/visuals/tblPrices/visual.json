@@ -1,0 +1,157 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "tblPrices",
+  "position": {
+    "x": 16,
+    "y": 400,
+    "z": 4000,
+    "width": 900,
+    "height": 300,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "GenericName"
+                }
+              },
+              "queryRef": "Medicine.GenericName",
+              "nativeQueryRef": "GenericName",
+              "displayName": "Medicine"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "EffectiveFromDate"
+                }
+              },
+              "queryRef": "Medicine.EffectiveFromDate",
+              "nativeQueryRef": "EffectiveFromDate",
+              "displayName": "From"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "EffectiveToDate"
+                }
+              },
+              "queryRef": "Medicine.EffectiveToDate",
+              "nativeQueryRef": "EffectiveToDate",
+              "displayName": "To"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "RetailPriceUSD"
+                }
+              },
+              "queryRef": "Medicine.RetailPriceUSD",
+              "nativeQueryRef": "RetailPriceUSD",
+              "displayName": "Retail price"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "WholesalePriceUSD"
+                }
+              },
+              "queryRef": "Medicine.WholesalePriceUSD",
+              "nativeQueryRef": "WholesalePriceUSD",
+              "displayName": "Wholesale price"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "ProductStatus"
+                }
+              },
+              "queryRef": "Medicine.ProductStatus",
+              "nativeQueryRef": "ProductStatus",
+              "displayName": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "IsCurrent"
+                }
+              },
+              "queryRef": "Medicine.IsCurrent",
+              "nativeQueryRef": "IsCurrent",
+              "displayName": "Current"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Price history (SCD2 versions)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

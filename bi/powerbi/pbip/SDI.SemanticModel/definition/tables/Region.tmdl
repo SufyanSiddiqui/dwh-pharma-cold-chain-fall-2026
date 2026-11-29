@@ -1,0 +1,17 @@
+table Region
+	lineageTag: a6ea16f4-a042-5a21-887f-d9367446fb3a
+
+	column Region
+		dataType: string
+		lineageTag: c61792a9-367c-5981-aa31-e54b600a138e
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Region = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.Region"),
+				    Typed = Table.TransformColumnTypes(Source, {{"Region", type text}})
+				in
+				    Typed

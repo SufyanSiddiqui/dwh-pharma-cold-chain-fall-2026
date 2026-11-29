@@ -1,0 +1,126 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "treeUnfulfilled",
+  "position": {
+    "x": 16,
+    "y": 400,
+    "z": 4000,
+    "width": 1248,
+    "height": 300,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "decompositionTreeVisual",
+    "query": {
+      "queryState": {
+        "Analyze": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Unfulfilled Packs"
+                }
+              },
+              "queryRef": "_Measures.Unfulfilled Packs",
+              "nativeQueryRef": "Unfulfilled Packs"
+            }
+          ]
+        },
+        "ExplainBy": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hospital"
+                    }
+                  },
+                  "Property": "Region"
+                }
+              },
+              "queryRef": "Hospital.Region",
+              "nativeQueryRef": "Region"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hospital"
+                    }
+                  },
+                  "Property": "HospitalName"
+                }
+              },
+              "queryRef": "Hospital.HospitalName",
+              "nativeQueryRef": "HospitalName"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "DiseaseCategory"
+                }
+              },
+              "queryRef": "Medicine.DiseaseCategory",
+              "nativeQueryRef": "DiseaseCategory"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "GenericName"
+                }
+              },
+              "queryRef": "Medicine.GenericName",
+              "nativeQueryRef": "GenericName"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Where does unfulfilled hospital demand come from?'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

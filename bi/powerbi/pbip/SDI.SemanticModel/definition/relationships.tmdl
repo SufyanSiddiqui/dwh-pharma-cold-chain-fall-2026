@@ -1,0 +1,35 @@
+relationship fd56e6ba-0c05-5bd0-8228-ae7ec1a6fa34
+	fromColumn: Sales.SalesDateKey
+	toColumn: Date.DateKey
+
+relationship c77bd6ac-4a99-5a4d-ac6d-34b7d5ca84fb
+	fromColumn: Demand.DemandMonthKey
+	toColumn: Date.DateKey
+
+relationship e92d24a2-62ff-551e-bcbe-18a08cebc7b8
+	fromColumn: Sales.MedicineKey
+	toColumn: Medicine.MedicineKey
+
+relationship 4cfd2632-4293-541c-a3c7-e7580520657c
+	fromColumn: Demand.MedicineKey
+	toColumn: Medicine.MedicineKey
+
+relationship 86838198-f4cd-56a5-8d7e-876d087a8352
+	fromColumn: Sales.PharmacyKey
+	toColumn: Pharmacy.PharmacyKey
+
+relationship 7d0159cc-6f8c-51d2-a7fe-674af18390ec
+	fromColumn: Sales.SalesProfileKey
+	toColumn: Channel.SalesProfileKey
+
+relationship ef64ae4e-eb6b-563a-b0cd-3bff9a46cfac
+	fromColumn: Demand.HospitalKey
+	toColumn: Hospital.HospitalKey
+
+relationship 3ada9357-0829-5dbe-b773-1a186f2182fc
+	fromColumn: Pharmacy.Region
+	toColumn: Region.Region
+
+relationship c6f80a52-cbc0-5216-843a-dbb2deac34b9
+	fromColumn: Hospital.Region
+	toColumn: Region.Region

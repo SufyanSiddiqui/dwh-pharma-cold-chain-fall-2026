@@ -1,0 +1,54 @@
+table Channel
+	lineageTag: 712f290f-a3d1-59a0-9580-2c2b5c7b9eb7
+
+	column SalesProfileKey
+		dataType: int64
+		isHidden
+		lineageTag: 28502b1b-f9f0-5964-aa88-2b1f90fcdb73
+		summarizeBy: none
+		sourceColumn: SalesProfileKey
+
+	column ChannelGroup
+		dataType: string
+		lineageTag: b7aef150-5612-5ade-a3c7-b7e766d2c493
+		summarizeBy: none
+		sourceColumn: ChannelGroup
+
+	column SalesChannel
+		dataType: string
+		lineageTag: 697c50e3-c956-56f3-8811-66818ce2be74
+		summarizeBy: none
+		sourceColumn: SalesChannel
+
+	column CustomerSegment
+		dataType: string
+		lineageTag: c885b912-67ab-5d74-9fcd-42eb6dbfdae1
+		summarizeBy: none
+		sourceColumn: CustomerSegment
+
+	column PayerType
+		dataType: string
+		lineageTag: a57586c3-ead7-5d08-8fb1-813eb89390e1
+		summarizeBy: none
+		sourceColumn: PayerType
+
+	column PaymentMethod
+		dataType: string
+		lineageTag: 205ab17c-ea9c-5694-8480-263d0d74a260
+		summarizeBy: none
+		sourceColumn: PaymentMethod
+
+	column ReturnFlag
+		dataType: boolean
+		lineageTag: f31536a7-24be-58f3-8b5b-9954b986f665
+		summarizeBy: none
+		sourceColumn: ReturnFlag
+
+	partition Channel = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.Channel"),
+				    Typed = Table.TransformColumnTypes(Source, {{"SalesProfileKey", Int64.Type}, {"ChannelGroup", type text}, {"SalesChannel", type text}, {"CustomerSegment", type text}, {"PayerType", type text}, {"PaymentMethod", type text}, {"ReturnFlag", type logical}})
+				in
+				    Typed

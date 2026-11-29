@@ -1,0 +1,48 @@
+table Pharmacy
+	lineageTag: 2afd3afd-0d67-5889-8e99-1c8d08b12c52
+
+	column PharmacyKey
+		dataType: int64
+		isHidden
+		lineageTag: dac27874-e352-52c0-aa58-6e4c9a376ad0
+		summarizeBy: none
+		sourceColumn: PharmacyKey
+
+	column PharmacyName
+		dataType: string
+		lineageTag: b82c45a8-a777-5a27-8fe1-3ce7ffd94107
+		summarizeBy: none
+		sourceColumn: PharmacyName
+
+	column PharmacyType
+		dataType: string
+		lineageTag: 289d89a6-9007-5496-90ba-8f0f6bfdb885
+		summarizeBy: none
+		sourceColumn: PharmacyType
+
+	column City
+		dataType: string
+		lineageTag: cecdc9f5-43b7-53b7-b7b5-fe8606eda7ee
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: e7dc6500-a052-5a39-9911-221cdab9be34
+		summarizeBy: none
+		sourceColumn: State
+
+	column Region
+		dataType: string
+		lineageTag: c226e8cf-a00b-56c0-94f9-e8858b66af52
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Pharmacy = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.Pharmacy"),
+				    Typed = Table.TransformColumnTypes(Source, {{"PharmacyKey", Int64.Type}, {"PharmacyName", type text}, {"PharmacyType", type text}, {"City", type text}, {"State", type text}, {"Region", type text}})
+				in
+				    Typed

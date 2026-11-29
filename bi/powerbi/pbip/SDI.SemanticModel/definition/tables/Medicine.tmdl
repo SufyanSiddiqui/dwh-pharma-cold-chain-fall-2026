@@ -1,0 +1,104 @@
+table Medicine
+	lineageTag: 79d8b039-50fe-57c6-9b0d-118f9a4cb7c9
+
+	column MedicineKey
+		dataType: int64
+		isHidden
+		lineageTag: 3dfcf39b-7d8f-5c89-a18a-cb3f2755d6f4
+		summarizeBy: none
+		sourceColumn: MedicineKey
+
+	column MedicineID
+		dataType: string
+		lineageTag: 16e88797-4b67-593c-8e45-b35b59d3ea77
+		summarizeBy: none
+		sourceColumn: MedicineID
+
+	column GenericName
+		dataType: string
+		lineageTag: 9d7a7267-26a9-5290-a6b5-9b8225430fba
+		summarizeBy: none
+		sourceColumn: GenericName
+
+	column FictionalBrandName
+		dataType: string
+		lineageTag: 0770d6be-ed67-5a79-b8de-c825581e723d
+		summarizeBy: none
+		sourceColumn: FictionalBrandName
+
+	column TherapeuticClass
+		dataType: string
+		lineageTag: f6ed6586-dcec-5b63-aa6b-a69d07184779
+		summarizeBy: none
+		sourceColumn: TherapeuticClass
+
+	column DiseaseCategory
+		dataType: string
+		lineageTag: fd37d7d1-8573-5b7e-8c99-f43dd7c3bc03
+		summarizeBy: none
+		sourceColumn: DiseaseCategory
+
+	column ColdChainFlag
+		dataType: boolean
+		lineageTag: 24afdd37-3863-51ce-a61e-a42322e6f1da
+		summarizeBy: none
+		sourceColumn: ColdChainFlag
+
+	column ProductStatus
+		dataType: string
+		lineageTag: d028575c-8f3c-595e-ade0-88f9ad3066fa
+		summarizeBy: none
+		sourceColumn: ProductStatus
+
+	column RetailPriceUSD
+		dataType: double
+		formatString: $#,0.00
+		lineageTag: 3bf40b8e-aea2-52e6-ad00-b36b686f9398
+		summarizeBy: none
+		sourceColumn: RetailPriceUSD
+
+	column WholesalePriceUSD
+		dataType: double
+		formatString: $#,0.00
+		lineageTag: 96ec9a24-ec5f-54b6-8c62-de7ba55fe228
+		summarizeBy: none
+		sourceColumn: WholesalePriceUSD
+
+	column EffectiveFromDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 8eb9f180-a8da-5178-815a-081220863cbd
+		summarizeBy: none
+		sourceColumn: EffectiveFromDate
+
+	column EffectiveToDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: cc33c803-f353-5e19-aa2f-5a4a84156a7d
+		summarizeBy: none
+		sourceColumn: EffectiveToDate
+
+	column IsCurrent
+		dataType: boolean
+		lineageTag: 251a288a-3900-5957-b396-02d59c91b32a
+		summarizeBy: none
+		sourceColumn: IsCurrent
+
+	column 'Medicine Label' = Medicine[GenericName] & IF ( Medicine[ColdChainFlag], " ❄", "" )
+		dataType: string
+		summarizeBy: none
+
+	hierarchy Product
+		level TherapeuticClass
+			column: TherapeuticClass
+		level GenericName
+			column: GenericName
+
+	partition Medicine = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.Medicine"),
+				    Typed = Table.TransformColumnTypes(Source, {{"MedicineKey", Int64.Type}, {"MedicineID", type text}, {"GenericName", type text}, {"FictionalBrandName", type text}, {"TherapeuticClass", type text}, {"DiseaseCategory", type text}, {"ColdChainFlag", type logical}, {"ProductStatus", type text}, {"RetailPriceUSD", type number}, {"WholesalePriceUSD", type number}, {"EffectiveFromDate", type datetime}, {"EffectiveToDate", type datetime}, {"IsCurrent", type logical}})
+				in
+				    Typed

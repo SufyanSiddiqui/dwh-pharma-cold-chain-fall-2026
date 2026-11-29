@@ -1,0 +1,87 @@
+table Sales
+	lineageTag: 2454d198-b1f0-57f3-91a1-fc577621c057
+
+	column SalesTransactionID
+		dataType: string
+		lineageTag: 9ed91258-5c36-575a-bd42-8c1d13abb19a
+		summarizeBy: none
+		sourceColumn: SalesTransactionID
+
+	column SalesDateKey
+		dataType: int64
+		isHidden
+		lineageTag: 507c1fc6-e4e8-5c52-b622-b71aa0a27571
+		summarizeBy: none
+		sourceColumn: SalesDateKey
+
+	column MedicineKey
+		dataType: int64
+		isHidden
+		lineageTag: 8415e343-e705-54d7-a5ce-da345d0787b8
+		summarizeBy: none
+		sourceColumn: MedicineKey
+
+	column PharmacyKey
+		dataType: int64
+		isHidden
+		lineageTag: 99ccf245-30ec-53f1-ae9a-731917b78575
+		summarizeBy: none
+		sourceColumn: PharmacyKey
+
+	column SalesProfileKey
+		dataType: int64
+		isHidden
+		lineageTag: de389758-3bf7-5250-9b5f-9e2633e52143
+		summarizeBy: none
+		sourceColumn: SalesProfileKey
+
+	column QuantitySoldPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: a34965a7-e471-5e0a-b135-eae552b1f457
+		summarizeBy: sum
+		sourceColumn: QuantitySoldPacks
+
+	column ReturnedQuantityPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: cf7e1e18-4f52-5bc5-af29-889c7f1dcfc5
+		summarizeBy: sum
+		sourceColumn: ReturnedQuantityPacks
+
+	column NetSalesAmountUSD
+		dataType: double
+		formatString: $#,0.00
+		lineageTag: 99f882aa-edae-5e01-a767-d0a795064745
+		summarizeBy: sum
+		sourceColumn: NetSalesAmountUSD
+
+	column GrossMarginUSD
+		dataType: double
+		formatString: $#,0.00
+		lineageTag: 74387c3b-5f5d-520b-af3b-fbaf14d8e696
+		summarizeBy: sum
+		sourceColumn: GrossMarginUSD
+
+	column DiscountAmountUSD
+		dataType: double
+		formatString: $#,0.00
+		lineageTag: ac2abb1c-659b-5167-9f06-cb19817bdc2f
+		summarizeBy: sum
+		sourceColumn: DiscountAmountUSD
+
+	column LoadedAtUTC
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:mm
+		lineageTag: df0ce205-247d-5523-9436-5b7adadaf4e4
+		summarizeBy: none
+		sourceColumn: LoadedAtUTC
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.Sales"),
+				    Typed = Table.TransformColumnTypes(Source, {{"SalesTransactionID", type text}, {"SalesDateKey", Int64.Type}, {"MedicineKey", Int64.Type}, {"PharmacyKey", Int64.Type}, {"SalesProfileKey", Int64.Type}, {"QuantitySoldPacks", Int64.Type}, {"ReturnedQuantityPacks", Int64.Type}, {"NetSalesAmountUSD", type number}, {"GrossMarginUSD", type number}, {"DiscountAmountUSD", type number}, {"LoadedAtUTC", type datetime}})
+				in
+				    Typed

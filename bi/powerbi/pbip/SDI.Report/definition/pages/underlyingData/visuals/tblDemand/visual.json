@@ -1,0 +1,187 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "tblDemand",
+  "position": {
+    "x": 16,
+    "y": 400,
+    "z": 4000,
+    "width": 1248,
+    "height": 300,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "HospitalDemandRecordID"
+                }
+              },
+              "queryRef": "Demand.HospitalDemandRecordID",
+              "nativeQueryRef": "HospitalDemandRecordID",
+              "displayName": "Record"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "YearMonth"
+                }
+              },
+              "queryRef": "Date.YearMonth",
+              "nativeQueryRef": "YearMonth",
+              "displayName": "Month"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hospital"
+                    }
+                  },
+                  "Property": "HospitalName"
+                }
+              },
+              "queryRef": "Hospital.HospitalName",
+              "nativeQueryRef": "HospitalName",
+              "displayName": "Hospital"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "GenericName"
+                }
+              },
+              "queryRef": "Medicine.GenericName",
+              "nativeQueryRef": "GenericName",
+              "displayName": "Medicine"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "ForecastDemandPacks"
+                }
+              },
+              "queryRef": "Demand.ForecastDemandPacks",
+              "nativeQueryRef": "ForecastDemandPacks",
+              "displayName": "Forecast"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "ConsumedQuantityPacks"
+                }
+              },
+              "queryRef": "Demand.ConsumedQuantityPacks",
+              "nativeQueryRef": "ConsumedQuantityPacks",
+              "displayName": "Consumed"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "RequestedQuantityPacks"
+                }
+              },
+              "queryRef": "Demand.RequestedQuantityPacks",
+              "nativeQueryRef": "RequestedQuantityPacks",
+              "displayName": "Requested"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "ReceivedQuantityPacks"
+                }
+              },
+              "queryRef": "Demand.ReceivedQuantityPacks",
+              "nativeQueryRef": "ReceivedQuantityPacks",
+              "displayName": "Received"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "UnfulfilledDemandPacks"
+                }
+              },
+              "queryRef": "Demand.UnfulfilledDemandPacks",
+              "nativeQueryRef": "UnfulfilledDemandPacks",
+              "displayName": "Unfulfilled"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Hospital demand rows'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

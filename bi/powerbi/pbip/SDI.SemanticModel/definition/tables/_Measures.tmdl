@@ -1,0 +1,361 @@
+table _Measures
+	lineageTag: 950f81b3-3199-5b5e-912d-7f450d292f72
+
+	measure 'Net Revenue' = SUM ( Sales[NetSalesAmountUSD] )
+		formatString: $#,0
+		lineageTag: aa7522db-d02e-5b77-bd52-53738d370f58
+
+	measure 'Gross Margin' = SUM ( Sales[GrossMarginUSD] )
+		formatString: $#,0
+		lineageTag: fa92bc66-265d-539c-a612-a0b5c32630a3
+
+	measure 'Gross Margin %' = DIVIDE ( [Gross Margin], [Net Revenue] )
+		formatString: 0.0%
+		lineageTag: 42078372-edc8-5724-8e52-a6aa918890b9
+
+	measure 'Packs Sold' = SUM ( Sales[QuantitySoldPacks] )
+		formatString: #,0
+		lineageTag: bf2a2e6e-9320-585e-a421-5e07dad732b8
+
+	measure 'Forecast Packs' = SUM ( Demand[ForecastDemandPacks] )
+		formatString: #,0
+		lineageTag: 9140f9cb-7ab4-548d-899a-a711f4479e0d
+
+	measure 'Consumed Packs' = SUM ( Demand[ConsumedQuantityPacks] )
+		formatString: #,0
+		lineageTag: b641a979-5788-5c71-8aa6-09c5fb666e81
+
+	measure 'Requested Packs' = SUM ( Demand[RequestedQuantityPacks] )
+		formatString: #,0
+		lineageTag: dffb06db-8f92-5a74-a6df-25156d258c6b
+
+	measure 'Received Packs' = SUM ( Demand[ReceivedQuantityPacks] )
+		formatString: #,0
+		lineageTag: 7aef0cd8-f77b-5601-aaf0-f1ae34c23ae7
+
+	measure 'Unfulfilled Packs' = SUM ( Demand[UnfulfilledDemandPacks] )
+		formatString: #,0
+		lineageTag: 20885825-9471-55c0-9679-0bac887dd59e
+
+	measure 'Fulfilment %' = DIVIDE ( [Received Packs], [Requested Packs] )
+		formatString: 0.0%
+		lineageTag: 0d8d1dc6-0634-5bc1-b123-1668be487bf4
+
+	measure 'Forecast Accuracy %' =
+			VAR c = [Consumed Packs]
+			RETURN IF ( c > 0,
+			    1 - DIVIDE ( SUMX ( Demand, ABS ( Demand[ForecastDemandPacks] - Demand[ConsumedQuantityPacks] ) ), c ) )
+		formatString: 0.0%
+		lineageTag: 8daad454-9028-5848-a65e-9fff6c1efe60
+
+	measure 'Latest Month' =
+			CALCULATE ( MAXX ( Sales, RELATED ( 'Date'[MonthStartDate] ) ),
+			    REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( Channel ), REMOVEFILTERS ( Pharmacy ) )
+		formatString: yyyy-mm
+		lineageTag: 8baedb90-84f8-5375-a17c-dcc56e7ae3dd
+
+	measure 'Latest Demand Month' =
+			CALCULATE ( MAXX ( Demand, RELATED ( 'Date'[MonthStartDate] ) ),
+			    REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( Hospital ) )
+		formatString: yyyy-mm
+		lineageTag: ef730c2e-2e4c-5f7a-937c-d7f53fcb84e1
+
+	measure 'Net Revenue LM' =
+			VAR m = [Latest Month]
+			RETURN CALCULATE ( [Net Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+		formatString: $#,0
+		lineageTag: 167943c2-f952-5f5f-b25c-b39b2a1f7842
+
+	measure 'Net Revenue PM' =
+			VAR m = EDATE ( [Latest Month], -1 )
+			RETURN CALCULATE ( [Net Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+		formatString: $#,0
+		lineageTag: 0b7a5b42-2e61-5e52-bd04-def0cdb06afd
+
+	measure 'Revenue Change %' = DIVIDE ( [Net Revenue LM] - [Net Revenue PM], [Net Revenue PM] )
+		formatString: 0.0%
+		lineageTag: db9d06b1-e905-5d95-8c64-c7ac880be8a6
+
+	measure 'Revenue Change USD' = [Net Revenue LM] - [Net Revenue PM]
+		formatString: $#,0
+		lineageTag: c5e1f7b9-7f99-51fe-b2f4-74e6f85a0c25
+
+	measure 'Gross Margin % LM' =
+			VAR m = [Latest Month]
+			RETURN CALCULATE ( [Gross Margin %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+		formatString: 0.0%
+		lineageTag: e01a39d3-9473-54cd-8feb-b44deae1345c
+
+	measure 'Gross Margin % PM' =
+			VAR m = EDATE ( [Latest Month], -1 )
+			RETURN CALCULATE ( [Gross Margin %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+		formatString: 0.0%
+		lineageTag: 0bfcb7b7-eabb-591e-997c-f83063c58c8b
+
+	measure 'Forecast Accuracy % LM' =
+			VAR m = [Latest Demand Month]
+			RETURN CALCULATE ( [Forecast Accuracy %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+		formatString: 0.0%
+		lineageTag: d7d36740-700e-51a8-bc56-22c7deb8206c
+
+	measure 'Forecast Accuracy % PM' =
+			VAR m = EDATE ( [Latest Demand Month], -1 )
+			RETURN CALCULATE ( [Forecast Accuracy %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+		formatString: 0.0%
+		lineageTag: ac998964-8f61-5648-bf2f-db97a1d81cc0
+
+	measure 'Fulfilment % LM' =
+			VAR m = [Latest Demand Month]
+			RETURN CALCULATE ( [Fulfilment %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+		formatString: 0.0%
+		lineageTag: 6e0060ae-d081-59d6-b8ce-a0ca06c5e5ef
+
+	measure 'Fulfilment % PM' =
+			VAR m = EDATE ( [Latest Demand Month], -1 )
+			RETURN CALCULATE ( [Fulfilment %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+		formatString: 0.0%
+		lineageTag: c5ad2ade-6b21-527b-ad1e-bef395debba6
+
+	measure 'Unfulfilled Packs LM' =
+			VAR m = [Latest Demand Month]
+			RETURN CALCULATE ( [Unfulfilled Packs], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m ) + 0
+		formatString: #,0
+		lineageTag: c1b09f2a-f745-5948-8d60-62a930a659c1
+
+	measure 'KPI Month Label' = FORMAT ( [Latest Month], "mmm yyyy" )
+		lineageTag: 9f57c702-0aa7-5cd1-aeef-7d4b343aa9bf
+
+	measure 'KPI Demand Month Label' = FORMAT ( [Latest Demand Month], "mmm yyyy" )
+		lineageTag: c9a49565-b7b3-55ed-a674-a40748c0d0f2
+
+	measure 'Revenue Change Text' =
+			VAR c = [Revenue Change %]
+			RETURN IF ( ISBLANK ( [Net Revenue PM] ), "No previous month",
+			    IF ( c < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( c ), "0.0%" ) & " vs "
+			        & FORMAT ( EDATE ( [Latest Month], -1 ), "mmm yyyy" ) )
+		lineageTag: 21b78809-c8d0-5ebf-9b90-cf6280abbca0
+
+	measure 'Margin Change Text' =
+			VAR c = ( [Gross Margin % LM] - [Gross Margin % PM] ) * 100
+			RETURN IF ( ISBLANK ( [Gross Margin % PM] ), "No previous month",
+			    IF ( c < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( c ), "0.0" ) & " pts vs previous month" )
+		lineageTag: 853c0862-f92b-5667-b696-e466d770c834
+
+	measure 'Accuracy Change Text' =
+			VAR c = ( [Forecast Accuracy % LM] - [Forecast Accuracy % PM] ) * 100
+			RETURN IF ( ISBLANK ( [Forecast Accuracy % LM] ) || ISBLANK ( [Forecast Accuracy % PM] ), "No previous month",
+			    IF ( c < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( c ), "0.0" ) & " pts · target 90%" )
+		lineageTag: 179708ba-330e-5f03-be7e-bd8e728c7fec
+
+	measure 'Fulfilment Change Text' =
+			VAR c = ( [Fulfilment % LM] - [Fulfilment % PM] ) * 100
+			RETURN IF ( ISBLANK ( [Fulfilment % LM] ) || ISBLANK ( [Fulfilment % PM] ), "No previous month",
+			    IF ( c < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( c ), "0.0" ) & " pts · target 95%" )
+		lineageTag: a7b224da-0c9b-58b8-a3e2-42c519408077
+
+	measure 'Revenue Color' =
+			SWITCH ( TRUE (),
+			    ISBLANK ( [Net Revenue PM] ), "#5B7083",
+			    [Revenue Change %] < -0.05, "#B42318",
+			    [Revenue Change %] > 0, "#067647",
+			    "#5B7083" )
+		lineageTag: e3f2afd7-2652-59da-9c99-6af37cd1e477
+
+	measure 'Margin Color' =
+			SWITCH ( TRUE (),
+			    ISBLANK ( [Gross Margin % PM] ), "#5B7083",
+			    [Gross Margin % LM] < [Gross Margin % PM], "#B42318",
+			    "#067647" )
+		lineageTag: 18f3bb6f-b2a1-54d3-a1a3-cb47643f1480
+
+	measure 'Accuracy Color' =
+			SWITCH ( TRUE (),
+			    ISBLANK ( [Forecast Accuracy % LM] ), "#5B7083",
+			    [Forecast Accuracy % LM] < 0.90, "#B42318",
+			    [Forecast Accuracy % LM] > [Forecast Accuracy % PM], "#067647",
+			    "#5B7083" )
+		lineageTag: 21263fef-8859-5a97-9007-2b9870fcf0a1
+
+	measure 'Fulfilment Color' =
+			SWITCH ( TRUE (),
+			    ISBLANK ( [Fulfilment % LM] ), "#5B7083",
+			    [Fulfilment % LM] < 0.95, "#B42318",
+			    [Fulfilment % LM] > [Fulfilment % PM], "#067647",
+			    "#5B7083" )
+		lineageTag: c9f3ac89-4fd3-56cc-bed0-5d8b8e4ed886
+
+	measure 'Freshness Text' =
+			"Data through " & FORMAT ( CALCULATE ( MAXX ( Sales, RELATED ( 'Date'[FullDate] ) ), REMOVEFILTERS () ), "d mmm yyyy" )
+			    & "  ·  Gold loaded " & FORMAT ( CALCULATE ( MAX ( Sales[LoadedAtUTC] ), REMOVEFILTERS () ), "d mmm yyyy hh:mm" ) & " UTC"
+		lineageTag: fb0bd31d-eb50-504f-a3c2-a45b87f1597f
+
+	measure 'Title Forecast' =
+			"Hospitals consumed " & FORMAT ( DIVIDE ( [Consumed Packs], [Forecast Packs] ), "0%" )
+			    & " of forecast; " & FORMAT ( [Unfulfilled Packs], "#,0" ) & " packs went unfulfilled"
+		lineageTag: 93e6aed3-e303-5f57-8b78-4a3cb958d051
+
+	measure 'Title Channel' =
+			VAR topRev = MAXX ( TOPN ( 1, VALUES ( Channel[ChannelGroup] ), [Net Revenue] ), Channel[ChannelGroup] )
+			VAR topMargin = MAXX ( TOPN ( 1, VALUES ( Channel[ChannelGroup] ), [Gross Margin %] ), Channel[ChannelGroup] )
+			RETURN topRev & " earns the most revenue; " & topMargin & " has the best margin"
+		lineageTag: 0676b597-7b3f-5263-a666-3cbfe36ea008
+
+	measure 'Packs Last 3M' =
+			VAR m = [Latest Month]
+			RETURN CALCULATE ( [Packs Sold], REMOVEFILTERS ( 'Date' ),
+			    'Date'[MonthStartDate] >= EDATE ( m, -2 ), 'Date'[MonthStartDate] <= m ) + 0
+		formatString: #,0
+		lineageTag: c9c00a2a-e1ff-5811-a3b7-e8af8f9b2adb
+
+	measure 'Packs per Day (3M)' =
+			VAR m = [Latest Month]
+			VAR days = DATEDIFF ( EDATE ( m, -2 ), EOMONTH ( m, 0 ), DAY ) + 1
+			RETURN DIVIDE ( [Packs Last 3M], days )
+		formatString: #,0.0
+		lineageTag: 86fddb91-2307-57f2-ad3e-2a476d998b38
+
+	measure 'Title Movers' =
+			VAR t = ADDCOLUMNS ( FILTER ( VALUES ( Medicine[GenericName] ),
+			        Medicine[GenericName] <> "Unknown" && [Packs Last 3M] > 0 ),
+			    "@v", [Packs per Day (3M)] )
+			VAR fast = MAXX ( TOPN ( 1, t, [@v], DESC ), Medicine[GenericName] )
+			VAR slow = MAXX ( TOPN ( 1, t, [@v], ASC ), Medicine[GenericName] )
+			RETURN IF ( ISBLANK ( fast ), "No sales in the last 3 months", "Fastest: " & fast & "  ·  Slowest: " & slow & "  (packs per day, last 3 months; ❄ = cold-chain)" )
+		lineageTag: ef44e3cf-d5d9-51e6-8233-542f06f6b03a
+
+	measure 'Mover Color' = IF ( SELECTEDVALUE ( Medicine[ColdChainFlag] ), "#2E6FB7", "#9AA8B6" )
+		lineageTag: fa68c9c3-278f-51d9-aeef-8f977c09a700
+
+	measure 'Fast Rank' =
+			VAR lbl = SELECTEDVALUE ( Medicine[Medicine Label] )
+			RETURN IF ( NOT ISBLANK ( lbl ) && lbl <> "Unknown" && [Packs Last 3M] > 0,
+			    RANKX ( FILTER ( ALLSELECTED ( Medicine[Medicine Label] ),
+			            Medicine[Medicine Label] <> "Unknown" && [Packs Last 3M] > 0 ),
+			        [Packs per Day (3M)], , DESC, Skip ) )
+		formatString: 0
+		lineageTag: 38b7e7b0-31ad-546b-99f8-b9056f3e82af
+
+	measure 'Slow Rank' =
+			VAR lbl = SELECTEDVALUE ( Medicine[Medicine Label] )
+			RETURN IF ( NOT ISBLANK ( lbl ) && lbl <> "Unknown" && [Packs Last 3M] > 0,
+			    RANKX ( FILTER ( ALLSELECTED ( Medicine[Medicine Label] ),
+			            Medicine[Medicine Label] <> "Unknown" && [Packs Last 3M] > 0 ),
+			        [Packs per Day (3M)], , ASC, Skip ) )
+		formatString: 0
+		lineageTag: 121ee228-35d0-5231-9811-18c4b42b7968
+
+	measure 'Fastest 10' = IF ( NOT ISBLANK ( [Fast Rank] ) && [Fast Rank] <= 10, [Packs per Day (3M)] )
+		formatString: #,0.0
+		lineageTag: e7f915c7-2967-5055-b6f8-f8ff7be8296e
+
+	measure 'Slowest 10' = IF ( NOT ISBLANK ( [Slow Rank] ) && [Slow Rank] <= 10, [Packs per Day (3M)] )
+		formatString: #,0.0
+		lineageTag: 4c06e28a-b307-583c-811f-6f1edd854c15
+
+	measure 'Is Revenue Issue' = IF ( NOT ISBLANK ( [Net Revenue PM] ) && [Revenue Change %] < -0.05, 1, 0 )
+		formatString: 0
+		lineageTag: 9c14a7df-fec4-50f8-9849-60f881b58aa1
+
+	measure 'Is Fulfilment Issue' = IF ( NOT ISBLANK ( [Fulfilment % LM] ) && [Fulfilment % LM] < 0.95, 1, 0 )
+		formatString: 0
+		lineageTag: 4e4e9d0f-4d86-5949-b77c-8617254216c2
+
+	measure 'Issue Count' =
+			SUMX ( VALUES ( Medicine[GenericName] ), [Is Revenue Issue] )
+			    + SUMX ( VALUES ( Hospital[HospitalName] ), [Is Fulfilment Issue] )
+		formatString: 0
+		lineageTag: b75adf35-8802-5ea5-9c09-4f1e6a7fb5e7
+
+	measure 'Issues Button Text' = "⚠ Show issues (" & [Issue Count] & ")"
+		lineageTag: 018ede17-ec01-5513-9488-2c4126005a6d
+
+	measure 'Empty State Text' =
+			IF ( [Issue Count] = 0,
+			    "No issues this month: every medicine is within 5% of last month and every hospital is at or above 95% fulfilment.", "" )
+		lineageTag: 892a9944-1113-5d3b-88ac-bbea71bca97c
+
+	measure 'Bar Color' = IF ( [Is Revenue Issue] = 1, "#B42318", "#5B7083" )
+		lineageTag: 8958193a-ba51-5af2-b725-5517247699e9
+
+	measure 'Issue Revenue PM' = IF ( [Is Revenue Issue] = 1, [Net Revenue PM] )
+		formatString: $#,0
+		lineageTag: d7a37081-c789-50d9-990e-65e8306bdd17
+
+	measure 'Issue Revenue LM' = IF ( [Is Revenue Issue] = 1, [Net Revenue LM] + 0 )
+		formatString: $#,0
+		lineageTag: f4a40915-d414-5bbf-a640-a655fa33fbec
+
+	measure 'Issue Revenue Change %' = IF ( [Is Revenue Issue] = 1, [Revenue Change %] )
+		formatString: 0.0%
+		lineageTag: ec8f3f32-7e52-5000-88ea-250e0f3001ff
+
+	measure 'Issue Fulfilment % LM' = IF ( [Is Fulfilment Issue] = 1, [Fulfilment % LM] )
+		formatString: 0.0%
+		lineageTag: 06dad406-e926-55c2-b54f-eda1ca219d17
+
+	measure 'Issue Unfulfilled Packs LM' = IF ( [Is Fulfilment Issue] = 1, [Unfulfilled Packs LM] )
+		formatString: #,0
+		lineageTag: 75184b2b-6bf9-5a86-849e-b51fac296a9a
+
+	measure 'Issue Forecast Accuracy % LM' = IF ( [Is Fulfilment Issue] = 1, [Forecast Accuracy % LM] )
+		formatString: 0.0%
+		lineageTag: ddae4447-2b11-5623-b019-9d7954bf2d93
+
+	measure 'Retail Packs' = CALCULATE ( [Packs Sold], Channel[ChannelGroup] = "Retail" )
+		formatString: #,0
+		lineageTag: b6a92531-b24f-5438-8f23-911c65a632a0
+
+	measure 'Hospital Pharmacy Packs' = CALCULATE ( [Packs Sold], Channel[ChannelGroup] = "Hospital" )
+		formatString: #,0
+		lineageTag: 1fde74f8-6e53-5e46-b188-a5024bbf1e0a
+
+	measure 'E-commerce Packs' = CALCULATE ( [Packs Sold], Channel[ChannelGroup] = "E-commerce" )
+		formatString: #,0
+		lineageTag: 1420c700-f791-50f6-ba34-a29866b15a5f
+
+	measure 'Hospital Consumption Packs' = [Consumed Packs]
+		formatString: #,0
+		lineageTag: 3e436b58-ed7d-5a08-beef-95e2fde7cc9f
+
+	measure 'Net Revenue 12M' =
+			VAR m = CALCULATE ( [Latest Month], ALLSELECTED ( 'Date' ) )
+			VAR d = MAX ( 'Date'[MonthStartDate] )
+			RETURN IF ( d > EDATE ( m, -12 ) && d <= m, [Net Revenue] )
+		formatString: $#,0
+		lineageTag: 047c7448-faad-53c1-b300-149ccfc11915
+
+	measure 'Gross Margin % 12M' =
+			VAR m = CALCULATE ( [Latest Month], ALLSELECTED ( 'Date' ) )
+			VAR d = MAX ( 'Date'[MonthStartDate] )
+			RETURN IF ( d > EDATE ( m, -12 ) && d <= m, [Gross Margin %] )
+		formatString: 0.0%
+		lineageTag: a43da2c1-c305-5cfc-b9f1-fc21a261a82c
+
+	measure 'Forecast Accuracy % 12M' =
+			VAR m = CALCULATE ( [Latest Demand Month], ALLSELECTED ( 'Date' ) )
+			VAR d = MAX ( 'Date'[MonthStartDate] )
+			RETURN IF ( d > EDATE ( m, -12 ) && d <= m, [Forecast Accuracy %] )
+		formatString: 0.0%
+		lineageTag: 3680ef8f-bac9-5bd7-9a8a-443a8a347c09
+
+	measure 'Fulfilment % 12M' =
+			VAR m = CALCULATE ( [Latest Demand Month], ALLSELECTED ( 'Date' ) )
+			VAR d = MAX ( 'Date'[MonthStartDate] )
+			RETURN IF ( d > EDATE ( m, -12 ) && d <= m, [Fulfilment %] )
+		formatString: 0.0%
+		lineageTag: d3a2540f-ccc4-5bee-a03c-fe15dfff04f9
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 08bfbd7c-0ead-51df-a346-979e0212e9b8
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source

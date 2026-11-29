@@ -1,0 +1,61 @@
+table Hospital
+	lineageTag: f90fabfd-021d-5a16-a7d3-4c4e06d497e8
+
+	column HospitalKey
+		dataType: int64
+		isHidden
+		lineageTag: 678b68b9-6e09-52d6-8327-6c465fb1c3e8
+		summarizeBy: none
+		sourceColumn: HospitalKey
+
+	column HospitalID
+		dataType: string
+		lineageTag: 04c54993-9a82-522f-8499-7eb4cd3062f2
+		summarizeBy: none
+		sourceColumn: HospitalID
+
+	column HospitalName
+		dataType: string
+		lineageTag: ae37f7c2-05f7-5a26-8cce-19d4d92a4fba
+		summarizeBy: none
+		sourceColumn: HospitalName
+
+	column HospitalType
+		dataType: string
+		lineageTag: c63a2b7a-da59-59df-badf-d7a9ddbb8305
+		summarizeBy: none
+		sourceColumn: HospitalType
+
+	column LicensedBeds
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5b41ac39-16e9-5ff0-9194-9b4acd588152
+		summarizeBy: none
+		sourceColumn: LicensedBeds
+
+	column IsCurrent
+		dataType: boolean
+		lineageTag: d816f999-5c36-5478-b7d5-140629d3c293
+		summarizeBy: none
+		sourceColumn: IsCurrent
+
+	column State
+		dataType: string
+		lineageTag: 09df5a84-782f-5304-9857-dbf351152a06
+		summarizeBy: none
+		sourceColumn: State
+
+	column Region
+		dataType: string
+		lineageTag: 42beaef0-023a-56d8-8b07-0854c14cf323
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Hospital = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.Hospital"),
+				    Typed = Table.TransformColumnTypes(Source, {{"HospitalKey", Int64.Type}, {"HospitalID", type text}, {"HospitalName", type text}, {"HospitalType", type text}, {"LicensedBeds", Int64.Type}, {"IsCurrent", type logical}, {"State", type text}, {"Region", type text}})
+				in
+				    Typed

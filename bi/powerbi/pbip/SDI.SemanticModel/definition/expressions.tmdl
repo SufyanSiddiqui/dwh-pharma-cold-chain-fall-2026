@@ -1,0 +1,2 @@
+expression GoldConnection = "Driver={DuckDB Driver};Database=D:\pharma-bi\gold.duckdb;access_mode=READ_ONLY;" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1247bf13-bd1d-5c26-a0fa-25129427389a

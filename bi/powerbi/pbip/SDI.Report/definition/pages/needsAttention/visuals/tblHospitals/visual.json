@@ -1,0 +1,145 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "tblHospitals",
+  "position": {
+    "x": 16,
+    "y": 372,
+    "z": 4000,
+    "width": 1248,
+    "height": 260,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hospital"
+                    }
+                  },
+                  "Property": "HospitalName"
+                }
+              },
+              "queryRef": "Hospital.HospitalName",
+              "nativeQueryRef": "HospitalName",
+              "displayName": "Hospital"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Hospital"
+                    }
+                  },
+                  "Property": "Region"
+                }
+              },
+              "queryRef": "Hospital.Region",
+              "nativeQueryRef": "Region",
+              "displayName": "Region"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Issue Fulfilment % LM"
+                }
+              },
+              "queryRef": "_Measures.Issue Fulfilment % LM",
+              "nativeQueryRef": "Issue Fulfilment % LM",
+              "displayName": "Fulfilment"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Issue Unfulfilled Packs LM"
+                }
+              },
+              "queryRef": "_Measures.Issue Unfulfilled Packs LM",
+              "nativeQueryRef": "Issue Unfulfilled Packs LM",
+              "displayName": "Unfulfilled packs"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Issue Forecast Accuracy % LM"
+                }
+              },
+              "queryRef": "_Measures.Issue Forecast Accuracy % LM",
+              "nativeQueryRef": "Issue Forecast Accuracy % LM",
+              "displayName": "Forecast accuracy"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Issue Fulfilment % LM"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Hospitals below 95% fulfilment'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

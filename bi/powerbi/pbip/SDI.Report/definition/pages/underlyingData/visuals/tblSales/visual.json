@@ -1,0 +1,187 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "tblSales",
+  "position": {
+    "x": 16,
+    "y": 70,
+    "z": 3000,
+    "width": 1248,
+    "height": 320,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "SalesTransactionID"
+                }
+              },
+              "queryRef": "Sales.SalesTransactionID",
+              "nativeQueryRef": "SalesTransactionID",
+              "displayName": "Transaction"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "FullDate"
+                }
+              },
+              "queryRef": "Date.FullDate",
+              "nativeQueryRef": "FullDate",
+              "displayName": "Date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pharmacy"
+                    }
+                  },
+                  "Property": "PharmacyName"
+                }
+              },
+              "queryRef": "Pharmacy.PharmacyName",
+              "nativeQueryRef": "PharmacyName",
+              "displayName": "Pharmacy"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "GenericName"
+                }
+              },
+              "queryRef": "Medicine.GenericName",
+              "nativeQueryRef": "GenericName",
+              "displayName": "Medicine"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Channel"
+                    }
+                  },
+                  "Property": "ChannelGroup"
+                }
+              },
+              "queryRef": "Channel.ChannelGroup",
+              "nativeQueryRef": "ChannelGroup",
+              "displayName": "Channel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "QuantitySoldPacks"
+                }
+              },
+              "queryRef": "Sales.QuantitySoldPacks",
+              "nativeQueryRef": "QuantitySoldPacks",
+              "displayName": "Packs"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "NetSalesAmountUSD"
+                }
+              },
+              "queryRef": "Sales.NetSalesAmountUSD",
+              "nativeQueryRef": "NetSalesAmountUSD",
+              "displayName": "Net sales"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "GrossMarginUSD"
+                }
+              },
+              "queryRef": "Sales.GrossMarginUSD",
+              "nativeQueryRef": "GrossMarginUSD",
+              "displayName": "Margin"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "ReturnedQuantityPacks"
+                }
+              },
+              "queryRef": "Sales.ReturnedQuantityPacks",
+              "nativeQueryRef": "ReturnedQuantityPacks",
+              "displayName": "Returned"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Sales transactions'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

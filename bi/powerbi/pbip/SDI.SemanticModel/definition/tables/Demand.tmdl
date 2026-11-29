@@ -1,0 +1,80 @@
+table Demand
+	lineageTag: 0c5e5df2-be39-5b89-bff2-3446808068c4
+
+	column HospitalDemandRecordID
+		dataType: string
+		lineageTag: be5b78ca-189a-5d1c-8fe5-f386e9605480
+		summarizeBy: none
+		sourceColumn: HospitalDemandRecordID
+
+	column DemandMonthKey
+		dataType: int64
+		isHidden
+		lineageTag: 50a81628-aff4-5a0b-9cdc-ebdf81a22a73
+		summarizeBy: none
+		sourceColumn: DemandMonthKey
+
+	column HospitalKey
+		dataType: int64
+		isHidden
+		lineageTag: f17f410c-41b2-5d20-b712-f21744ccce85
+		summarizeBy: none
+		sourceColumn: HospitalKey
+
+	column MedicineKey
+		dataType: int64
+		isHidden
+		lineageTag: 469c35d8-4a6b-520e-b3f0-d595ef9d8e9b
+		summarizeBy: none
+		sourceColumn: MedicineKey
+
+	column ForecastDemandPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: b85d0006-48a9-5d45-9b4d-5772f8f97f0f
+		summarizeBy: sum
+		sourceColumn: ForecastDemandPacks
+
+	column RequestedQuantityPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: ff2599a1-13f2-5c21-9ef3-73d219efc769
+		summarizeBy: sum
+		sourceColumn: RequestedQuantityPacks
+
+	column ReceivedQuantityPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: ecfc3141-d651-54a1-875e-9d1106b3f101
+		summarizeBy: sum
+		sourceColumn: ReceivedQuantityPacks
+
+	column ConsumedQuantityPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 05faef09-39c5-590e-90ae-faf20cc6f1ac
+		summarizeBy: sum
+		sourceColumn: ConsumedQuantityPacks
+
+	column UnfulfilledDemandPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5bb47a11-8fec-5a9a-9e69-343036a8d95a
+		summarizeBy: sum
+		sourceColumn: UnfulfilledDemandPacks
+
+	column StockoutDays
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9dc321cf-0852-5456-b099-c4e578e2db78
+		summarizeBy: sum
+		sourceColumn: StockoutDays
+
+	partition Demand = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.Demand"),
+				    Typed = Table.TransformColumnTypes(Source, {{"HospitalDemandRecordID", type text}, {"DemandMonthKey", Int64.Type}, {"HospitalKey", Int64.Type}, {"MedicineKey", Int64.Type}, {"ForecastDemandPacks", Int64.Type}, {"RequestedQuantityPacks", Int64.Type}, {"ReceivedQuantityPacks", Int64.Type}, {"ConsumedQuantityPacks", Int64.Type}, {"UnfulfilledDemandPacks", Int64.Type}, {"StockoutDays", Int64.Type}})
+				in
+				    Typed
