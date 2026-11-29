@@ -2,6 +2,27 @@
 
 One Power BI report on the Gold layer (`gold.duckdb`). It has one main page and four hidden detail pages. The design follows the course lecture "Designing Impactful BI Dashboards" (Lecture 11): a few KPIs at the top, a few main views, and detail one click away.
 
+> **Only have drive C:? Use `C:\pharma-bi` instead of `D:\pharma-bi`.**
+>
+> The report expects its data at `D:\pharma-bi\gold.duckdb`. If you don't have a D: drive, change these four things.
+>
+> 1. **Make the folder** `C:\pharma-bi\`.
+> 2. **Pipeline copy target.** In `.env`, set `POWERBI_DIR=/mnt/c/pharma-bi`, then run `docker compose up -d --force-recreate`. The Gold DAG will copy `gold.duckdb` there after every run. To copy by hand instead:
+>    ```bash
+>    cp ~/pharma-dwh/warehouse/gold.duckdb ~/pharma-dwh/bi/powerbi/sdi_theme.json /mnt/c/pharma-bi/
+>    ```
+> 3. **Connection string in Power BI.** The new string is:
+>    ```
+>    Driver={DuckDB Driver};Database=C:\pharma-bi\gold.duckdb;access_mode=READ_ONLY;
+>    ```
+>    Where you enter it depends on which file you open:
+>    - **`.pbix` file:** go to **Home → Transform data → Data source settings**, select the ODBC source, then **Change Source…**. Replace `D:\` with `C:\` in the connection string, then **OK → Close**. If Power BI shows **Apply changes**, click it, then **Refresh**.
+>    - **PBIP project (`bi/powerbi/pbip/SDI.pbip`):** go to **Home → Transform data → Edit parameters**, set **GoldConnection** to the string above, then **Refresh**.
+>    - **Building from scratch:** use the string above wherever this spec says `D:\pharma-bi`.
+> 4. **Theme file:** browse to `C:\pharma-bi\sdi_theme.json` instead.
+>
+> Nothing else changes: same queries, measures and pages.
+
 ## 1. Dashboard brief
 
 | | |
