@@ -61,6 +61,8 @@ x-airflow-common: &airflow-common
     - ./sql:/opt/airflow/sql
     - ./data:/opt/airflow/data
     - ./warehouse:/opt/airflow/warehouse
+    # Folder Power BI (Windows) reads gold.duckdb from; the Gold DAG copies the file here after every run.
+    - ${POWERBI_DIR:-./warehouse/powerbi}:/opt/airflow/powerbi
   depends_on: &airflow-depends
     postgres:
       condition: service_healthy

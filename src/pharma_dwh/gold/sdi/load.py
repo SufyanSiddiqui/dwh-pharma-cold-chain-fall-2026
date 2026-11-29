@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import os
+import shutil
 from pathlib import Path
 
 import duckdb
@@ -143,6 +144,30 @@ def main() -> int:
     validate()
     refresh_summary_tables()
     return 0
+
+
+def publish_for_powerbi() -> dict[str, str]:
+    """Copy gold.duckdb to the Power BI folder (mounted at /opt/airflow/powerbi).
+
+    Power BI reads its own copy, so it never locks the file the pipeline writes.
+    A failed copy (folder missing, file open in Power BI) only logs a warning:
+    the warehouse is already loaded, so the DAG run should not fail for it.
+    """
+    target_dir = Path(os.environ.get("PHARMA_POWERBI_DIR", "/opt/airflow/powerbi"))
+    gold = duckdb_path("gold")
+    try:
+        connection = duckdb.connect(str(gold))
+        connection.execute("CHECKPOINT")  # move everything from the WAL into the main file
+        connection.close()
+        temp = target_dir / "gold.duckdb.tmp"
+        shutil.copyfile(gold, temp)
+        (target_dir / "gold.duckdb.wal").unlink(missing_ok=True)
+        os.replace(temp, target_dir / "gold.duckdb")
+    except (OSError, duckdb.Error) as error:
+        LOGGER.warning("Power BI copy skipped (%s). Close Power BI or copy the file by hand.", error)
+        return {"status": "skipped", "reason": str(error)}
+    LOGGER.info("Copied %s to %s", gold, target_dir)
+    return {"status": "copied", "target": str(target_dir / "gold.duckdb")}
 
 
 if __name__ == "__main__":

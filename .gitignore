@@ -15,6 +15,8 @@ data/rejected/*
 warehouse/*.duckdb
 warehouse/*.duckdb.wal
 warehouse/*.tmp/
+warehouse/powerbi/*
+!warehouse/powerbi/.gitkeep
 
 # --- Airflow runtime ---
 # keep the folder itself (Docker would otherwise create it as root and Airflow could not write logs)

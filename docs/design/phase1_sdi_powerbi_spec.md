@@ -41,9 +41,17 @@ Power BI Desktop runs on Windows. It reads a **copy** of `gold.duckdb`, so it ca
 4. In Power BI, go to **File → Options and settings → Options → Current file → Data load** and untick **Autodetect new relationships after data is loaded**. You will create the relationships yourself in §4.
 5. If you can't find the newer Card visual (the one with **Reference labels**) in §6, turn it on under **Options → Preview features**.
 
-**Copy the Gold file (every refresh)**
+**Copy the Gold file (automatic)**
 
-Do this in Ubuntu after the `phase1_gold_sdi` DAG is green:
+The last task of `phase1_gold_sdi`, `publish_for_powerbi`, copies `gold.duckdb` into the Power BI folder after every run.
+
+One-time setup:
+1. In `.env`, set `POWERBI_DIR=/mnt/d/pharma-bi`.
+2. Recreate the containers so they pick up the new folder mount: `docker compose up -d --force-recreate`.
+
+If Power BI is holding the file during a refresh, the task logs **"Power BI copy skipped"** and stays green. In that case, close Power BI and clear and re-run that task, or copy by hand as below.
+
+**Manual copy (fallback).** Do this in Ubuntu after the `phase1_gold_sdi` DAG is green:
 ```bash
 cd ~/pharma-dwh
 ls warehouse/gold.duckdb.wal 2>/dev/null && echo "WAIT: Gold is still being written" \
@@ -461,8 +469,8 @@ Right-click each page tab → **Hide page**. On every page, add a **Back** butto
 ## 9. Refresh demo (do it twice)
 
 1. In Airflow, trigger `generate_batch` with the next `period` (for example `2026-06`).
-2. Wait for `phase1_ods_bronze_silver` and then `phase1_gold_sdi` to go green.
-3. Run the copy command from §3.
+2. Wait for `phase1_ods_bronze_silver` and then `phase1_gold_sdi` to go green. Its last task, `publish_for_powerbi`, copies the file to `D:\pharma-bi`; check its log says "Copied".
+3. Only if that task logged "skipped": run the manual copy from §3.
 4. In Power BI, click **Home → Refresh**.
 5. Show what changed:
    - the freshness line and the KPI month move forward;

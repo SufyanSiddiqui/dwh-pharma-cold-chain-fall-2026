@@ -54,7 +54,11 @@ def phase1_gold_sdi():
     def record_storage_metrics(_queries: dict) -> dict:
         return metrics.record_storage_snapshot()
 
-    record_storage_metrics(
+    @task
+    def publish_for_powerbi(_storage: dict) -> dict:
+        return load.publish_for_powerbi()
+
+    publish_for_powerbi(record_storage_metrics(
         run_analytical_queries(
             refresh_summary_tables(
                 validate_gold(
@@ -64,7 +68,7 @@ def phase1_gold_sdi():
                 )
             )
         )
-    )
+    ))
 
 
 phase1_gold_sdi()
