@@ -281,11 +281,31 @@ Fulfilment Change Text =
     RETURN IF ( ISBLANK ( [Fulfilment % LM] ) || ISBLANK ( [Fulfilment % PM] ), "No previous month",
         IF ( c < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( c ), "0.0" ) & " pts · target 95%" )
 
--- Red = worse than the threshold (not just any fall); the ▲/▼ text shows direction.
-Revenue Color = IF ( NOT ISBLANK ( [Net Revenue PM] ) && [Revenue Change %] < -0.05, "#B42318", "#5B7083" )
-Margin Color = IF ( NOT ISBLANK ( [Gross Margin % PM] ) && [Gross Margin % LM] < [Gross Margin % PM], "#B42318", "#5B7083" )
-Accuracy Color = IF ( NOT ISBLANK ( [Forecast Accuracy % LM] ) && [Forecast Accuracy % LM] < 0.90, "#B42318", "#5B7083" )
-Fulfilment Color = IF ( NOT ISBLANK ( [Fulfilment % LM] ) && [Fulfilment % LM] < 0.95, "#B42318", "#5B7083" )
+-- Red = worse than the threshold (wins over everything); green = improved on last month; grey = flat or small fall.
+-- The ▲/▼ text always shows direction, so colour is never the only signal.
+Revenue Color =
+    SWITCH ( TRUE (),
+        ISBLANK ( [Net Revenue PM] ), "#5B7083",
+        [Revenue Change %] < -0.05, "#B42318",
+        [Revenue Change %] > 0, "#067647",
+        "#5B7083" )
+Margin Color =
+    SWITCH ( TRUE (),
+        ISBLANK ( [Gross Margin % PM] ), "#5B7083",
+        [Gross Margin % LM] < [Gross Margin % PM], "#B42318",
+        "#067647" )
+Accuracy Color =
+    SWITCH ( TRUE (),
+        ISBLANK ( [Forecast Accuracy % LM] ), "#5B7083",
+        [Forecast Accuracy % LM] < 0.90, "#B42318",
+        [Forecast Accuracy % LM] > [Forecast Accuracy % PM], "#067647",
+        "#5B7083" )
+Fulfilment Color =
+    SWITCH ( TRUE (),
+        ISBLANK ( [Fulfilment % LM] ), "#5B7083",
+        [Fulfilment % LM] < 0.95, "#B42318",
+        [Fulfilment % LM] > [Fulfilment % PM], "#067647",
+        "#5B7083" )
 ```
 
 **Freshness** (header)
@@ -377,9 +397,9 @@ Canvas 16:9 (1280 × 720). Import the theme: **View → Themes → Browse for th
 
 | # | Visual | Fields | Settings |
 |---|---|---|---|
-| 1 | Text box (title + purpose line) | — | Title 20 pt bold; purpose 11 pt grey |
-| 2 | Card (header, right) | `Freshness Text` | No background, 10 pt grey |
-| 3–6 | **Card** (newer card with reference labels), one per KPI | **Data** well: `Net Revenue LM` / `Gross Margin % LM` / `Forecast Accuracy % LM` / `Fulfilment % LM`. **Reference labels** well: the matching `… Change Text`. | Title fx: cards 3–4 use "Net revenue · " / "Gross margin · " + `KPI Month Label`; cards 5–6 use `KPI Demand Month Label`. Format → Reference labels → Value → Font colour → fx → Field value → the matching `… Color` measure. Same size and alignment for all four. |
+| 1 | Text box (title, purpose line, freshness line) | `Freshness Text` added with **+ Value** as line 3 | Title 32 pt bold; purpose 14 pt grey; freshness 12 pt grey. Box height about 110. The text box wraps text; a card does not. |
+| 2 | (no separate card: freshness is line 3 of the text box) | — | — |
+| 3–6 | **Card** (newer card with reference labels), one per KPI | **Data** well: `Net Revenue LM` / `Gross Margin % LM` / `Forecast Accuracy % LM` / `Fulfilment % LM`. **Reference labels** well: the matching `… Change Text`. | **Labels:** double-click the field in the Data well and rename it for the visual: `Net revenue`, `Gross margin`, `Forecast accuracy`, `Fulfilment`. **Colour:** Format visual → Visual → Reference labels → Values → Color → **fx** → Format style **Field value** → the matching `… Color` measure. Do the same under Callout values → Values → Color, so the big number is coloured too. **Formats:** set `… % LM` measures to Percentage (1 decimal) and `Net Revenue LM` to Currency ($) under Measure tools → Format. **Alignment:** select all four → Format → Align top + Distribute horizontally. |
 | 7 | Line chart | X: **Calendar** hierarchy; Y: `Forecast Packs`, `Consumed Packs`; tooltip: `Unfulfilled Packs`, `Fulfilment %` | Title fx = `Title Forecast`. After adding the hierarchy, click **Expand all down one level** (double down-arrow) twice so the axis shows months. Forecast line dashed grey, consumed solid blue. X axis type Categorical, sorted by `YearMonth` ascending. |
 | 8 | **Line and clustered column** chart | X: `Channel[ChannelGroup]` › `Medicine[TherapeuticClass]` › `Medicine[GenericName]`; Column y-axis: `Net Revenue`; Line y-axis: `Gross Margin %`; tooltip: `Revenue Change %` | Title fx = `Title Channel`. Sort by Net Revenue **descending**. Data labels on for both. Line: markers on, line width 0 (dots only), secondary axis titled "Gross margin %" starting at 0. Column colour fx = `Bar Color`. Both axes start at 0. |
 | 9 | Bar chart "Fastest 10" | Y: `Medicine[Medicine Label]`; X: `Packs per Day (3M)`; tooltip: `TherapeuticClass`, `Packs Last 3M` | Filters: `Medicine Label` Top N = 10 by `Packs per Day (3M)`; `GenericName` is not `Unknown`. Sort descending. Colour fx = `Mover Color`. |
