@@ -12,22 +12,22 @@ SELECT SalesTransactionID, SalesDateKey, MedicineKey, PharmacyKey, SalesProfileK
        CAST(GrossMarginUSD AS DOUBLE)     AS GrossMarginUSD,
        CAST(DiscountAmountUSD AS DOUBLE)  AS DiscountAmountUSD,
        timezone('UTC', _loaded_at)        AS LoadedAtUTC
-FROM gold.fact_sales;
+FROM gold.main.fact_sales;
 
 CREATE OR REPLACE VIEW gold.powerbi.Demand AS
 SELECT HospitalDemandRecordID, DemandMonthKey, HospitalKey, MedicineKey,
        ForecastDemandPacks, RequestedQuantityPacks, ReceivedQuantityPacks,
        ConsumedQuantityPacks, UnfulfilledDemandPacks, StockoutDays
-FROM gold.fact_hospital_demand;
+FROM gold.main.fact_hospital_demand;
 
 CREATE OR REPLACE VIEW gold.powerbi."Date" AS
 SELECT DateKey, FullDate, MonthStartDate, YearMonth, MonthNum, MonthName,
        YearQuarter, Year
-FROM gold.dim_date
+FROM gold.main.dim_date
 WHERE DateKey > 0
-  AND FullDate <= (SELECT MAX(FullDate) FROM gold.dim_date
-                   WHERE DateKey IN (SELECT SalesDateKey FROM gold.fact_sales
-                                     UNION SELECT DemandMonthKey FROM gold.fact_hospital_demand));
+  AND FullDate <= (SELECT MAX(FullDate) FROM gold.main.dim_date
+                   WHERE DateKey IN (SELECT SalesDateKey FROM gold.main.fact_sales
+                                     UNION SELECT DemandMonthKey FROM gold.main.fact_hospital_demand));
 
 CREATE OR REPLACE VIEW gold.powerbi.Medicine AS
 SELECT MedicineKey, MedicineID, GenericName, FictionalBrandName, TherapeuticClass,
@@ -35,28 +35,28 @@ SELECT MedicineKey, MedicineID, GenericName, FictionalBrandName, TherapeuticClas
        CAST(RecommendedRetailPriceUSD AS DOUBLE) AS RetailPriceUSD,
        CAST(WholesalePriceUSD AS DOUBLE)         AS WholesalePriceUSD,
        EffectiveFromDate, EffectiveToDate, IsCurrent
-FROM gold.dim_medicine;
+FROM gold.main.dim_medicine;
 
 CREATE OR REPLACE VIEW gold.powerbi.Pharmacy AS
 SELECT p.PharmacyKey, p.PharmacyName, p.PharmacyType,
        COALESCE(l.City, 'Unknown') AS City, COALESCE(l.State, 'Unknown') AS State,
        COALESCE(l.Region, 'Unknown') AS Region
-FROM gold.dim_pharmacy AS p
-LEFT JOIN gold.dim_location AS l ON l.LocationKey = p.LocationKey;
+FROM gold.main.dim_pharmacy AS p
+LEFT JOIN gold.main.dim_location AS l ON l.LocationKey = p.LocationKey;
 
 CREATE OR REPLACE VIEW gold.powerbi.Hospital AS
 SELECT h.HospitalKey, h.HospitalID, h.HospitalName, h.HospitalType, h.LicensedBeds,
        h.IsCurrent, COALESCE(l.State, 'Unknown') AS State,
        COALESCE(l.Region, 'Unknown') AS Region
-FROM gold.dim_hospital AS h
-LEFT JOIN gold.dim_location AS l ON l.LocationKey = h.LocationKey;
+FROM gold.main.dim_hospital AS h
+LEFT JOIN gold.main.dim_location AS l ON l.LocationKey = h.LocationKey;
 
 CREATE OR REPLACE VIEW gold.powerbi.Channel AS
 SELECT SalesProfileKey, ChannelGroup, SalesChannel, CustomerSegment, PayerType,
        PaymentMethod, ReturnFlag
-FROM gold.junk_sales_profile;
+FROM gold.main.junk_sales_profile;
 
 CREATE OR REPLACE VIEW gold.powerbi.Region AS
-SELECT DISTINCT COALESCE(Region, 'Unknown') AS Region FROM gold.dim_location
+SELECT DISTINCT COALESCE(Region, 'Unknown') AS Region FROM gold.main.dim_location
 UNION
 SELECT 'Unknown';
