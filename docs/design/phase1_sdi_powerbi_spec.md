@@ -51,7 +51,27 @@ ls warehouse/gold.duckdb.wal 2>/dev/null && echo "WAIT: Gold is still being writ
 ```
 Close Power BI's refresh before copying (don't copy mid-refresh). Keep the file name `gold.duckdb`. DuckDB names the catalog after the file, so the queries below use `gold.<table>`.
 
-**Add each query in Power BI**
+**Fast path: load all 8 at once (recommended)**
+
+The 8 queries in §4 also exist as views in [sql/gold/powerbi/01_create_powerbi_views.sql](../../sql/gold/powerbi/01_create_powerbi_views.sql).
+
+1. Create them once in Ubuntu, while no DAG is running. They stay in `gold.duckdb` and read the live tables, so you never need to re-run this after a refresh.
+   ```bash
+   docker compose exec -T airflow-scheduler python - <<'EOF'
+   import duckdb
+   con = duckdb.connect('/opt/airflow/warehouse/gold.duckdb')
+   con.execute(open('/opt/airflow/sql/gold/powerbi/01_create_powerbi_views.sql').read())
+   print(con.sql("SELECT table_name FROM information_schema.tables WHERE table_schema = 'powerbi'").fetchall())
+   con.close()
+   EOF
+   ```
+   It should print the 8 view names.
+2. Re-run the copy command above.
+3. In Power BI, go to **Get data → ODBC**, set DSN to `(None)` and enter the connection string below. **Leave SQL statement empty.**
+4. The Navigator opens. Expand **gold → powerbi**, tick all 8 views (`Sales`, `Demand`, `Date`, `Medicine`, `Pharmacy`, `Hospital`, `Channel`, `Region`) and click **Load**.
+5. If Power BI names a query something like `powerbi.Sales`, rename it to just `Sales`.
+
+**Slow path: one query at a time**
 
 Go to **Get data → ODBC**. Set **Data source name (DSN)** to `(None)`, open **Advanced options** and enter:
 - **Connection string:** `Driver={DuckDB Driver};Database=D:\pharma-bi\gold.duckdb;access_mode=READ_ONLY;`
