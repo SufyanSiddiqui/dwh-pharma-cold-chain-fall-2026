@@ -26,8 +26,6 @@
 
 <img src="../diagrams/phase1_sdi_star_schema.png" alt="SDI star schema" width="62%">
 
-<div style="break-before: page"></div>
-
 ## 3. The dashboard
 
 <img src="../../bi/powerbi/BI_SS/BI2-SS1.png" alt="SDI Overview" width="100%">
@@ -48,8 +46,6 @@
 - **Revenue and margin by channel:** sorted high to low, with drill-down to class and medicine.
 - **Fastest and slowest 10 medicines:** packs per day over the last 3 months; ❄ marks cold-chain.
 - **Filters:** month range, region and channel. Buttons: *Show issues (n)*, *Why did it change?*, *Show data* and *Reset filters*.
-
-<div style="break-before: page"></div>
 
 **Detail pages (one click away).**
 
@@ -101,7 +97,6 @@ After refresh 2, the freshness line and KPI month moved to Oct 2026, revenue tur
 
 ## 7. Assumptions
 
-1. Targets (90% accuracy, 95% fulfilment, 5% revenue drop) are ours.
+1. Targets (90% accuracy, 95% fulfilment, 5% revenue drop) are ours. Revenue is net sales without tax.
 2. Only 3 of 63 medicines are cold-chain, so movers rank all medicines and mark cold-chain with ❄.
 3. Hospital consumption and hospital-pharmacy sales overlap, so they are shown side by side and never added.
-4. Revenue is net sales without tax. Channels (Retail, Hospital, E-commerce) are derived from sales channel and pharmacy type.
