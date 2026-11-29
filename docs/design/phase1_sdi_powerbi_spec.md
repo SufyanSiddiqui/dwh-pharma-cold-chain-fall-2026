@@ -37,7 +37,7 @@ Power BI Desktop runs on Windows. It reads a **copy** of `gold.duckdb`, so it ca
      ```bash
      docker compose exec -T airflow-scheduler python -c "import duckdb; print(duckdb.__version__)"
      ```
-3. Make the folder `C:\pharma-bi\`. Copy `bi/powerbi/sdi_theme.json` there too. Windows can reach the repo at `\\wsl$\Ubuntu\home\<you>\pharma-dwh\`.
+3. Make the folder `D:\pharma-bi\`. Copy `bi/powerbi/sdi_theme.json` there too. Windows can reach the repo at `\\wsl$\Ubuntu\home\<you>\pharma-dwh\`.
 4. In Power BI, go to **File → Options and settings → Options → Current file → Data load** and untick **Autodetect new relationships after data is loaded**. You will create the relationships yourself in §4.
 5. If you can't find the newer Card visual (the one with **Reference labels**) in §6, turn it on under **Options → Preview features**.
 
@@ -47,20 +47,20 @@ Do this in Ubuntu after the `phase1_gold_sdi` DAG is green:
 ```bash
 cd ~/pharma-dwh
 ls warehouse/gold.duckdb.wal 2>/dev/null && echo "WAIT: Gold is still being written" \
-  || { rm -f /mnt/c/pharma-bi/gold.duckdb.wal; cp warehouse/gold.duckdb /mnt/c/pharma-bi/gold.duckdb; }
+  || { rm -f /mnt/d/pharma-bi/gold.duckdb.wal; cp warehouse/gold.duckdb /mnt/d/pharma-bi/gold.duckdb; }
 ```
 Close Power BI's refresh before copying (don't copy mid-refresh). Keep the file name `gold.duckdb`. DuckDB names the catalog after the file, so the queries below use `gold.<table>`.
 
 **Add each query in Power BI**
 
 Go to **Get data → ODBC**. Set **Data source name (DSN)** to `(None)`, open **Advanced options** and enter:
-- **Connection string:** `Driver={DuckDB Driver};Database=C:\pharma-bi\gold.duckdb;access_mode=READ_ONLY;`
+- **Connection string:** `Driver={DuckDB Driver};Database=D:\pharma-bi\gold.duckdb;access_mode=READ_ONLY;`
 - **SQL statement:** the SQL from §4
 
 Choose **Load**, then rename the query to the name in §4. If Power BI asks for credentials, pick **Default or Custom** with nothing filled in.
 
 **If it fails**
-- If the driver rejects `access_mode`, remove it and right-click `C:\pharma-bi\gold.duckdb` → Properties → tick **Read-only**.
+- If the driver rejects `access_mode`, remove it and right-click `D:\pharma-bi\gold.duckdb` → Properties → tick **Read-only**.
 - If a load fails with a lock or "already open" error, go to **Options → Current file → Data load** and untick **Enable parallel loading of tables**, then refresh again.
 
 **Check after the first load:** in Power Query, `ColdChainFlag` and `IsCurrent` should show as True/False. Dates and money columns should be date and decimal types.
@@ -332,7 +332,7 @@ Hospital Consumption Packs = [Consumed Packs]
 
 ## 6. Main page: "SDI Overview"
 
-Canvas 16:9 (1280 × 720). Import the theme: **View → Themes → Browse for themes →** `C:\pharma-bi\sdi_theme.json`.
+Canvas 16:9 (1280 × 720). Import the theme: **View → Themes → Browse for themes →** `D:\pharma-bi\sdi_theme.json`.
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────┐
@@ -432,7 +432,7 @@ Right-click each page tab → **Hide page**. On every page, add a **Back** butto
 
 Take a screenshot before and after each refresh for `bi/screenshots/`.
 
-Save the report as `C:\pharma-bi\sdi_dashboard.pbix`. To commit it, copy it into the repo from Ubuntu with `cp /mnt/c/pharma-bi/sdi_dashboard.pbix bi/powerbi/`, then commit it with the screenshots.
+Save the report as `D:\pharma-bi\sdi_dashboard.pbix`. To commit it, copy it into the repo from Ubuntu with `cp /mnt/d/pharma-bi/sdi_dashboard.pbix bi/powerbi/`, then commit it with the screenshots.
 
 ## 10. Check against the lecture rubric (slide 67)
 
