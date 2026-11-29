@@ -12,21 +12,21 @@
             "type": "file",
             "path": "/home/sufyan/pharma-dwh/warehouse/bronze.duckdb",
             "readOnly": true,
-            "attached": true
+            "attached": false
         },
         {
             "alias": "silver",
             "type": "file",
             "path": "/home/sufyan/pharma-dwh/warehouse/silver.duckdb",
             "readOnly": true,
-            "attached": true
+            "attached": false
         },
         {
             "alias": "gold",
             "type": "file",
             "path": "/home/sufyan/pharma-dwh/warehouse/gold.duckdb",
             "readOnly": true,
-            "attached": true
+            "attached": false
         }
     ],
     "duckdb.defaultDatabase": "gold"
