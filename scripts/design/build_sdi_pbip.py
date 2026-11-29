@@ -582,8 +582,10 @@ def build_blank_report(rp):
 
 
 def main():
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    if OUT.exists():  # rebuild from scratch, but keep the hand-written README
+        for item in OUT.iterdir():
+            if item.name != "README.md":
+                shutil.rmtree(item) if item.is_dir() else item.unlink()
     build_model(OUT / "SDI.SemanticModel")
     build_report(OUT / "SDI.Report", REPO / "bi" / "powerbi" / "sdi_theme.json")
     build_blank_report(OUT / "SDI-ModelOnly.Report")
