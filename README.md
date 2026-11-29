@@ -20,6 +20,8 @@ Codebase and end-to-end data-flow map: [docs/PROJECT_MAP.md](docs/PROJECT_MAP.md
 
 **Phase 1 submission:** report [Phase.1.Report.pdf](docs/reports/Phase.1.Report.pdf) (source: [Phase.1.Report.md](docs/reports/Phase.1.Report.md)) · SDI design workbook [SDI.Excel.xlsx](SDI.Excel.xlsx) · [Phase 1A demo video](https://drive.google.com/file/d/1cIvHm5eInF3dg93vvCPZ4bV8Q53eEAYK/view?usp=drive_link)
 
+**Phase 1 BI submission:** report [Phase.1.BI.Report.pdf](docs/reports/Phase.1.BI.Report.pdf) (source: [Phase.1.BI.Report.md](docs/reports/Phase.1.BI.Report.md)) · BI workbook [SDI.Excel.BI.xlsx](SDI.Excel.BI.xlsx) · Power BI dashboard [SDI_Final.pbix](bi/powerbi/pbip/SDI_Final.pbix) · Phase 1 BI demo video: TODO add link
+
 ![Architecture](docs/diagrams/architecture.svg)
 
 *Editable source: [docs/diagrams/architecture.svg](docs/diagrams/architecture.svg) · high-resolution PNG for reports and slides: [docs/diagrams/architecture.png](docs/diagrams/architecture.png)*
