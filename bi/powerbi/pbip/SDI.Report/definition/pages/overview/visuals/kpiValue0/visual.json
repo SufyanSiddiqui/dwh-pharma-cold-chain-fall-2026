@@ -5,8 +5,8 @@
     "x": 16,
     "y": 108,
     "z": 3000,
-    "width": 170,
-    "height": 70,
+    "width": 300,
+    "height": 104,
     "tabOrder": 3000
   },
   "visual": {
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "26D"
                 }
               }
             },
@@ -92,7 +92,18 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D0D5DD'"
+                    }
+                  }
                 }
               }
             }

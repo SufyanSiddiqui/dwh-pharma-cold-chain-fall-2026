@@ -4,10 +4,10 @@
   "position": {
     "x": 332,
     "y": 108,
-    "z": 6000,
-    "width": 170,
-    "height": 70,
-    "tabOrder": 6000
+    "z": 5000,
+    "width": 300,
+    "height": 104,
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "card",
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "26D"
                 }
               }
             },
@@ -92,7 +92,18 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D0D5DD'"
+                    }
+                  }
                 }
               }
             }

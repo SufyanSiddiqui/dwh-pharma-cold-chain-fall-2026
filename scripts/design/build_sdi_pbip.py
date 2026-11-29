@@ -156,14 +156,6 @@ MEASURES = [
     ("E-commerce Packs", 'CALCULATE ( [Packs Sold], Channel[ChannelGroup] = "E-commerce" )', NUM),
     ("Hospital Consumption Packs", "[Consumed Packs]", NUM),
 ]
-# 12-month window measures for the KPI mini charts
-for base in ["Net Revenue", "Gross Margin %", "Forecast Accuracy %", "Fulfilment %"]:
-    latest = "[Latest Demand Month]" if base in ("Forecast Accuracy %", "Fulfilment %") else "[Latest Month]"
-    MEASURES.append((f"{base} 12M",
-                     f"VAR m = CALCULATE ( {latest}, ALLSELECTED ( 'Date' ) )\nVAR d = MAX ( 'Date'[MonthStartDate] )\n"
-                     f"RETURN IF ( d > EDATE ( m, -12 ) && d <= m, [{base}] )",
-                     PCT if "%" in base else USD))
-
 RELATIONSHIPS = [
     ("Sales", "SalesDateKey", "Date", "DateKey"), ("Demand", "DemandMonthKey", "Date", "DateKey"),
     ("Sales", "MedicineKey", "Medicine", "MedicineKey"), ("Demand", "MedicineKey", "Medicine", "MedicineKey"),
@@ -394,14 +386,6 @@ def slicer(field, mode):
             "objects": {"data": props(mode=lit(mode))}}
 
 
-def mini_line(measure):
-    return {"visualType": "lineChart",
-            "query": query({"Category": [proj(col("Date", "MonthStartDate"))], "Y": [proj(meas(measure))]}),
-            "objects": {"categoryAxis": props(show=lit(False)), "valueAxis": props(show=lit(False)),
-                        "legend": props(show=lit(False)), "lineStyles": props(strokeWidth=lit(2)),
-                        "dataPoint": props(fill=color("#5B7083"))}}
-
-
 def table_visual(fields, sort=None):
     return {"visualType": "tableEx", "query": query({"Values": [proj(f, d) for f, d in fields]}, sort=sort)}
 
@@ -429,16 +413,15 @@ def build_report(rp, theme_src):
         run("Sales & Demand Intelligence: is demand being met?", 28, bold=True),
         run("For the demand planning lead: monthly view of all sales and hospital demand", 13, colour="#5B7083")]))
     p.add("freshness", 16, 72, 700, 30, card("Freshness Text", size=11, show_label=False), plain_container())
-    kpis = [("Net Revenue LM", "Net revenue", "Revenue Change Text", "Revenue Color", "Net Revenue 12M"),
-            ("Gross Margin % LM", "Gross margin", "Margin Change Text", "Margin Color", "Gross Margin % 12M"),
-            ("Forecast Accuracy % LM", "Forecast accuracy", "Accuracy Change Text", "Accuracy Color", "Forecast Accuracy % 12M"),
-            ("Fulfilment % LM", "Fulfilment", "Fulfilment Change Text", "Fulfilment Color", "Fulfilment % 12M")]
-    for i, (m, label, txt, clr, trend) in enumerate(kpis):
+    kpis = [("Net Revenue LM", "Net revenue", "Revenue Change Text", "Revenue Color"),
+            ("Gross Margin % LM", "Gross margin", "Margin Change Text", "Margin Color"),
+            ("Forecast Accuracy % LM", "Forecast accuracy", "Accuracy Change Text", "Accuracy Color"),
+            ("Fulfilment % LM", "Fulfilment", "Fulfilment Change Text", "Fulfilment Color")]
+    for i, (m, label, txt, clr) in enumerate(kpis):
         x = 16 + i * 316
-        p.add(f"kpiValue{i}", x, 108, 170, 70, card(m, label, size=24, colour_fx=clr),
-              {"border": props(show=lit(False))})
-        p.add(f"kpiChange{i}", x, 178, 170, 32, card(txt, size=10, colour_fx=clr, show_label=False), plain_container())
-        p.add(f"kpiTrend{i}", x + 176, 116, 124, 90, mini_line(trend), plain_container())
+        p.add(f"kpiValue{i}", x, 108, 300, 104, card(m, label, size=26, colour_fx=clr),
+              {"border": props(show=lit(True), color=color("#D0D5DD"))})
+        p.add(f"kpiChange{i}", x + 8, 176, 284, 30, card(txt, size=10, colour_fx=clr, show_label=False), plain_container())
     p.add("lineForecast", 16, 222, 616, 196, {
         "visualType": "lineChart",
         "query": query({"Category": [proj(col("Date", "YearMonth"))],

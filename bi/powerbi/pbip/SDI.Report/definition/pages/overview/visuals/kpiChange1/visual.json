@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "kpiChange1",
   "position": {
-    "x": 332,
-    "y": 178,
-    "z": 7000,
-    "width": 170,
-    "height": 32,
-    "tabOrder": 7000
+    "x": 340,
+    "y": 176,
+    "z": 6000,
+    "width": 284,
+    "height": 30,
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "card",

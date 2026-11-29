@@ -317,34 +317,6 @@ table _Measures
 		formatString: #,0
 		lineageTag: 3e436b58-ed7d-5a08-beef-95e2fde7cc9f
 
-	measure 'Net Revenue 12M' =
-			VAR m = CALCULATE ( [Latest Month], ALLSELECTED ( 'Date' ) )
-			VAR d = MAX ( 'Date'[MonthStartDate] )
-			RETURN IF ( d > EDATE ( m, -12 ) && d <= m, [Net Revenue] )
-		formatString: $#,0
-		lineageTag: 047c7448-faad-53c1-b300-149ccfc11915
-
-	measure 'Gross Margin % 12M' =
-			VAR m = CALCULATE ( [Latest Month], ALLSELECTED ( 'Date' ) )
-			VAR d = MAX ( 'Date'[MonthStartDate] )
-			RETURN IF ( d > EDATE ( m, -12 ) && d <= m, [Gross Margin %] )
-		formatString: 0.0%
-		lineageTag: a43da2c1-c305-5cfc-b9f1-fc21a261a82c
-
-	measure 'Forecast Accuracy % 12M' =
-			VAR m = CALCULATE ( [Latest Demand Month], ALLSELECTED ( 'Date' ) )
-			VAR d = MAX ( 'Date'[MonthStartDate] )
-			RETURN IF ( d > EDATE ( m, -12 ) && d <= m, [Forecast Accuracy %] )
-		formatString: 0.0%
-		lineageTag: 3680ef8f-bac9-5bd7-9a8a-443a8a347c09
-
-	measure 'Fulfilment % 12M' =
-			VAR m = CALCULATE ( [Latest Demand Month], ALLSELECTED ( 'Date' ) )
-			VAR d = MAX ( 'Date'[MonthStartDate] )
-			RETURN IF ( d > EDATE ( m, -12 ) && d <= m, [Fulfilment %] )
-		formatString: 0.0%
-		lineageTag: d3a2540f-ccc4-5bee-a03c-fe15dfff04f9
-
 	column Placeholder
 		dataType: string
 		isHidden
