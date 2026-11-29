@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "lineForecast",
   "position": {
-    "x": 16,
-    "y": 222,
-    "z": 11000,
-    "width": 616,
-    "height": 196,
-    "tabOrder": 11000
+    "x": 248,
+    "y": 172,
+    "z": 21000,
+    "width": 500,
+    "height": 250,
+    "tabOrder": 21000
   },
   "visual": {
     "visualType": "lineChart",
@@ -23,11 +23,11 @@
                       "Entity": "Date"
                     }
                   },
-                  "Property": "YearMonth"
+                  "Property": "MonthStartDate"
                 }
               },
-              "queryRef": "Date.YearMonth",
-              "nativeQueryRef": "YearMonth"
+              "queryRef": "Date.MonthStartDate",
+              "nativeQueryRef": "MonthStartDate"
             }
           ]
         },
@@ -45,7 +45,8 @@
                 }
               },
               "queryRef": "_Measures.Forecast Packs",
-              "nativeQueryRef": "Forecast Packs"
+              "nativeQueryRef": "Forecast Packs",
+              "displayName": "Forecast"
             },
             {
               "field": {
@@ -59,7 +60,8 @@
                 }
               },
               "queryRef": "_Measures.Consumed Packs",
-              "nativeQueryRef": "Consumed Packs"
+              "nativeQueryRef": "Consumed Packs",
+              "displayName": "Consumed"
             }
           ]
         },
@@ -106,7 +108,7 @@
                     "Entity": "Date"
                   }
                 },
-                "Property": "YearMonth"
+                "Property": "MonthStartDate"
               }
             },
             "direction": "Ascending"
@@ -116,6 +118,26 @@
       }
     },
     "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "valueAxis": [
         {
           "properties": {
@@ -123,6 +145,40 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
                 }
               }
             }

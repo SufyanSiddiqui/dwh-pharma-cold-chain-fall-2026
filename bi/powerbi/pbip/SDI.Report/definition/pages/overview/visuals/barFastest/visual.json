@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "barFastest",
   "position": {
-    "x": 16,
-    "y": 454,
-    "z": 14000,
-    "width": 616,
-    "height": 196,
-    "tabOrder": 14000
+    "x": 248,
+    "y": 460,
+    "z": 24000,
+    "width": 500,
+    "height": 250,
+    "tabOrder": 24000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -49,38 +49,6 @@
               "displayName": "Packs per day"
             }
           ]
-        },
-        "Tooltips": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Medicine"
-                    }
-                  },
-                  "Property": "TherapeuticClass"
-                }
-              },
-              "queryRef": "Medicine.TherapeuticClass",
-              "nativeQueryRef": "TherapeuticClass"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Packs Last 3M"
-                }
-              },
-              "queryRef": "_Measures.Packs Last 3M",
-              "nativeQueryRef": "Packs Last 3M"
-            }
-          ]
         }
       },
       "sortDefinition": {
@@ -112,6 +80,26 @@
                   "Value": "true"
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
             }
           }
         }
@@ -123,6 +111,13 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
                 }
               }
             }

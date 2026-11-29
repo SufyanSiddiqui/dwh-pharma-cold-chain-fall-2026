@@ -3,11 +3,11 @@
   "name": "slicerMonth",
   "position": {
     "x": 16,
-    "y": 652,
-    "z": 16000,
-    "width": 300,
-    "height": 66,
-    "tabOrder": 16000
+    "y": 44,
+    "z": 3000,
+    "width": 200,
+    "height": 96,
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "slicer",

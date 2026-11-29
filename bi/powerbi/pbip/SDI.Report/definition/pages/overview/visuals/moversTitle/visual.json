@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "moversTitle",
   "position": {
-    "x": 16,
-    "y": 424,
-    "z": 13000,
-    "width": 1248,
-    "height": 28,
-    "tabOrder": 13000
+    "x": 248,
+    "y": 432,
+    "z": 23000,
+    "width": 1016,
+    "height": 26,
+    "tabOrder": 23000
   },
   "visual": {
     "visualType": "card",
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "11D"
                 }
               }
             }

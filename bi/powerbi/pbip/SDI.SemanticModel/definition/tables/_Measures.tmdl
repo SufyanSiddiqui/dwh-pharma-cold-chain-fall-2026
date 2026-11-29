@@ -266,7 +266,7 @@ table _Measures
 		formatString: 0
 		lineageTag: b75adf35-8802-5ea5-9c09-4f1e6a7fb5e7
 
-	measure 'Issues Button Text' = "⚠ Show issues (" & [Issue Count] & ")"
+	measure 'Issues Button Text' = "Show issues (" & [Issue Count] & ")"
 		lineageTag: 018ede17-ec01-5513-9488-2c4126005a6d
 
 	measure 'Empty State Text' =

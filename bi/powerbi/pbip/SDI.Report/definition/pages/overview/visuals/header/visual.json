@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "header",
   "position": {
-    "x": 16,
-    "y": 4,
-    "z": 1000,
-    "width": 900,
-    "height": 66,
-    "tabOrder": 1000
+    "x": 248,
+    "y": 6,
+    "z": 11000,
+    "width": 640,
+    "height": 50,
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "textbox",
@@ -21,7 +21,7 @@
                   {
                     "value": "Sales & Demand Intelligence: is demand being met?",
                     "textStyle": {
-                      "fontSize": "28pt",
+                      "fontSize": "20pt",
                       "color": "#1D2939",
                       "fontWeight": "bold"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "For the demand planning lead: monthly view of all sales and hospital demand",
                     "textStyle": {
-                      "fontSize": "13pt",
+                      "fontSize": "11pt",
                       "color": "#5B7083"
                     }
                   }

@@ -142,7 +142,7 @@ MEASURES = [
     ("Is Revenue Issue", "IF ( NOT ISBLANK ( [Net Revenue PM] ) && [Revenue Change %] < -0.05, 1, 0 )", "0"),
     ("Is Fulfilment Issue", "IF ( NOT ISBLANK ( [Fulfilment % LM] ) && [Fulfilment % LM] < 0.95, 1, 0 )", "0"),
     ("Issue Count", "SUMX ( VALUES ( Medicine[GenericName] ), [Is Revenue Issue] )\n    + SUMX ( VALUES ( Hospital[HospitalName] ), [Is Fulfilment Issue] )", "0"),
-    ("Issues Button Text", '"⚠ Show issues (" & [Issue Count] & ")"', TXT),
+    ("Issues Button Text", '"Show issues (" & [Issue Count] & ")"', TXT),
     ("Empty State Text", 'IF ( [Issue Count] = 0,\n    "No issues this month: every medicine is within 5% of last month and every hospital is at or above 95% fulfilment.", "" )', TXT),
     ("Bar Color", 'IF ( [Is Revenue Issue] = 1, "#B42318", "#5B7083" )', TXT),
     ("Issue Revenue PM", "IF ( [Is Revenue Issue] = 1, [Net Revenue PM] )", USD),
@@ -369,14 +369,24 @@ def query(roles, sort=None):
 
 
 def button(text=None, text_fx=None, link=None):
-    t = {"show": lit(True), "fontSize": lit(12)}
-    t["text"] = {"expr": meas(text_fx)} if text_fx else lit(text)
+    # Buttons need two entries per object: one without selector holding only "show",
+    # one with selector id "default" holding the values. One combined entry is silently ignored.
+    default = {"id": "default"}
+    label = {"expr": meas(text_fx)} if text_fx else lit(text)
     visual = {"visualType": "actionButton",
-              "objects": {"icon": [{"properties": {"shapeType": lit("blank")}, "selector": {"id": "default"}}],
-                          "text": [{"properties": t, "selector": {"id": "default"}}],
-                          "fill": [{"properties": {"show": lit(True), "fillColor": color("#EEF2F6")},
-                                    "selector": {"id": "default"}}]}}
-    container = {"visualLink": props(show=lit(True), **link)}
+              "objects": {
+                  "text": [{"properties": {"show": lit(True)}},
+                           {"properties": {"text": label, "fontSize": lit(11), "fontColor": color("#1D2939"),
+                                           "horizontalAlignment": lit("left")}, "selector": default}],
+                  "icon": [{"properties": {"show": lit(False)}},
+                           {"properties": {"shapeType": lit("blank"), "placement": lit("left")}, "selector": default}],
+                  "fill": [{"properties": {"show": lit(True)}},
+                           {"properties": {"fillColor": color("#FFFFFF")}, "selector": default}],
+                  "outline": [{"properties": {"show": lit(True)}},
+                              {"properties": {"lineColor": color("#D0D5DD")}, "selector": default}]},
+              "drillFilterOtherVisuals": True}
+    container = {"visualLink": props(show=lit(True), **link),
+                 "background": props(show=lit(False)), "border": props(show=lit(False))}
     return visual, container
 
 
@@ -407,67 +417,81 @@ def build_report(rp, theme_src):
         "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True}})
 
     pages = []
-    # ---------------- main page
+    # ---------------- main page: filter pane on the left, content on the right
     p = Page("overview", "SDI Overview"); pages.append(p)
-    p.add("header", 16, 4, 900, 66, textbox([
-        run("Sales & Demand Intelligence: is demand being met?", 28, bold=True),
-        run("For the demand planning lead: monthly view of all sales and hospital demand", 13, colour="#5B7083")]))
-    p.add("freshness", 16, 72, 700, 30, card("Freshness Text", size=11, show_label=False), plain_container())
+    L, W = 248, 1016  # content area: x from 248, 1016 wide
+    p.add("pane", 0, 0, 232, 720, textbox([run(" ", 10)]),
+          {"background": props(show=lit(True), color=color("#F2F4F7"), transparency=lit(0))})
+    p.add("paneFilters", 16, 12, 200, 28, textbox([run("Filters", 13, bold=True)]))
+    p.add("slicerMonth", 16, 44, 200, 96, slicer(col("Date", "MonthStartDate"), "Between"), title("Month range", size=10))
+    p.add("slicerRegion", 16, 148, 200, 64, slicer(col("Region", "Region"), "Dropdown"), title("Region", size=10))
+    p.add("slicerChannel", 16, 220, 200, 64, slicer(col("Channel", "ChannelGroup"), "Dropdown"),
+          title("Channel (sales only)", size=10))
+    p.add("paneActions", 16, 304, 200, 28, textbox([run("Actions", 13, bold=True)]))
+    for k, (vname, kwargs) in enumerate([
+            ("btnIssues", dict(text_fx="Issues Button Text", link=dict(type=lit("PageNavigation"), navigationSection=lit("needsAttention")))),
+            ("btnWhy", dict(text="Why did it change?", link=dict(type=lit("PageNavigation"), navigationSection=lit("whyChange")))),
+            ("btnData", dict(text="Show data", link=dict(type=lit("PageNavigation"), navigationSection=lit("underlyingData")))),
+            ("btnReset", dict(text="Reset filters", link=dict(type=lit("ClearAllSlicers"))))]):
+        v, c = button(**kwargs)
+        p.add(vname, 16, 336 + k * 48, 200, 40, v, c)
+
+    p.add("header", L, 6, 640, 50, textbox([
+        run("Sales & Demand Intelligence: is demand being met?", 20, bold=True),
+        run("For the demand planning lead: monthly view of all sales and hospital demand", 11, colour="#5B7083")]))
+    p.add("freshness", L + 656, 16, W - 656, 28, card("Freshness Text", size=10, show_label=False), plain_container())
     kpis = [("Net Revenue LM", "Net revenue", "Revenue Change Text", "Revenue Color"),
             ("Gross Margin % LM", "Gross margin", "Margin Change Text", "Margin Color"),
             ("Forecast Accuracy % LM", "Forecast accuracy", "Accuracy Change Text", "Accuracy Color"),
             ("Fulfilment % LM", "Fulfilment", "Fulfilment Change Text", "Fulfilment Color")]
+    kw = (W - 3 * 16) // 4
     for i, (m, label, txt, clr) in enumerate(kpis):
-        x = 16 + i * 316
-        p.add(f"kpiValue{i}", x, 108, 300, 104, card(m, label, size=26, colour_fx=clr),
+        x = L + i * (kw + 16)
+        p.add(f"kpiValue{i}", x, 64, kw, 96, card(m, label, size=24, colour_fx=clr),
               {"border": props(show=lit(True), color=color("#D0D5DD"))})
-        p.add(f"kpiChange{i}", x + 8, 176, 284, 30, card(txt, size=10, colour_fx=clr, show_label=False), plain_container())
-    p.add("lineForecast", 16, 222, 616, 196, {
+        p.add(f"kpiChange{i}", x + 8, 126, kw - 16, 28, card(txt, size=10, colour_fx=clr, show_label=False), plain_container())
+    cw = (W - 16) // 2
+    axis = {"categoryAxis": props(fontSize=lit(10)), "valueAxis": props(start=lit(0), fontSize=lit(10)),
+            "legend": props(show=lit(True), position=lit("Top"), fontSize=lit(10))}
+    p.add("lineForecast", L, 172, cw, 250, {
         "visualType": "lineChart",
-        "query": query({"Category": [proj(col("Date", "YearMonth"))],
-                        "Y": [proj(meas("Forecast Packs")), proj(meas("Consumed Packs"))],
+        "query": query({"Category": [proj(col("Date", "MonthStartDate"))],
+                        "Y": [proj(meas("Forecast Packs"), "Forecast"), proj(meas("Consumed Packs"), "Consumed")],
                         "Tooltips": [proj(meas("Unfulfilled Packs")), proj(meas("Fulfilment %"))]},
-                       sort=(col("Date", "YearMonth"), "Ascending")),
-        "objects": {"valueAxis": props(start=lit(0))}}, title(fx="Title Forecast"))
-    p.add("comboChannel", 648, 222, 616, 196, {
+                       sort=(col("Date", "MonthStartDate"), "Ascending")),
+        "objects": dict(axis, categoryAxis=props(axisType=lit("Scalar"), fontSize=lit(10)))},
+          title(fx="Title Forecast"))
+    p.add("comboChannel", L + cw + 16, 172, cw, 250, {
         "visualType": "lineClusteredColumnComboChart",
         "query": query({"Category": [dict(proj(col("Channel", "ChannelGroup")), active=True), proj(col("Medicine", "TherapeuticClass")),
                                      proj(col("Medicine", "GenericName"))],
-                        "Y": [proj(meas("Net Revenue"))], "Y2": [proj(meas("Gross Margin %"))],
+                        "Y": [proj(meas("Net Revenue"), "Net revenue")], "Y2": [proj(meas("Gross Margin %"), "Gross margin %")],
                         "Tooltips": [proj(meas("Revenue Change %"))]},
                        sort=(meas("Net Revenue"), "Descending")),
-        "objects": {"labels": props(show=lit(True)), "lineStyles": props(strokeWidth=lit(0), showMarker=lit(True)),
-                    "valueAxis": props(start=lit(0), secStart=lit(0), secShowAxisTitle=lit(True), secTitleText=lit("Gross margin %")),
-                    "dataPoint": [{"properties": {"fill": color_fx("Bar Color")},
-                                   "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}]}},
+        "objects": dict(axis, labels=props(show=lit(True), fontSize=lit(10)),
+                        lineStyles=props(strokeWidth=lit(0), showMarker=lit(True)),
+                        valueAxis=props(start=lit(0), fontSize=lit(10), secStart=lit(0), secShowAxisTitle=lit(True),
+                                        secTitleText=lit("Gross margin %")),
+                        dataPoint=[{"properties": {"fill": color_fx("Bar Color")},
+                                    "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}])},
           title(fx="Title Channel"))
     p.interactions += [("lineForecast", "comboChannel"), ("comboChannel", "lineForecast")]
-    p.add("moversTitle", 16, 424, 1248, 28, card("Title Movers", size=12, show_label=False), plain_container())
-    for vname, x, m, direction, label in [("barFastest", 16, "Fastest 10", "Descending", "Fastest 10 medicines"),
-                                          ("barSlowest", 648, "Slowest 10", "Ascending", "Slowest 10 medicines")]:
-        p.add(vname, x, 454, 616, 196, {
+    p.add("moversTitle", L, 432, W, 26, card("Title Movers", size=11, show_label=False), plain_container())
+    for k, (vname, m, direction, label) in enumerate([("barFastest", "Fastest 10", "Descending", "Fastest 10 medicines"),
+                                                     ("barSlowest", "Slowest 10", "Ascending", "Slowest 10 medicines")]):
+        p.add(vname, L + k * (cw + 16), 460, cw, 250, {
             "visualType": "clusteredBarChart",
-            "query": query({"Category": [proj(col("Medicine", "Medicine Label"))], "Y": [proj(meas(m), "Packs per day")],
-                            "Tooltips": [proj(col("Medicine", "TherapeuticClass")), proj(meas("Packs Last 3M"))]},
+            # no tooltips: a never-blank tooltip measure would bring back every medicine as an empty row
+            "query": query({"Category": [proj(col("Medicine", "Medicine Label"))], "Y": [proj(meas(m), "Packs per day")]},
                            sort=(meas(m), direction)),
-            "objects": {"labels": props(show=lit(True)), "valueAxis": props(start=lit(0)),
+            "objects": {"labels": props(show=lit(True), fontSize=lit(10)),
+                        "categoryAxis": props(fontSize=lit(10)), "valueAxis": props(start=lit(0), fontSize=lit(10)),
                         "dataPoint": [{"properties": {"fill": color_fx("Mover Color")},
                                        "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}]}},
               title(label))
-    p.add("slicerMonth", 16, 652, 300, 66, slicer(col("Date", "MonthStartDate"), "Between"), title("Month range", size=10))
-    p.add("slicerRegion", 332, 652, 180, 66, slicer(col("Region", "Region"), "Dropdown"), title("Region", size=10))
-    p.add("slicerChannel", 528, 652, 180, 66, slicer(col("Channel", "ChannelGroup"), "Dropdown"),
-          title("Channel (sales visuals only)", size=10))
-    for vname, x, kwargs in [
-            ("btnIssues", 724, dict(text_fx="Issues Button Text", link=dict(type=lit("PageNavigation"), navigationSection=lit("needsAttention")))),
-            ("btnWhy", 860, dict(text="🔍 Why?", link=dict(type=lit("PageNavigation"), navigationSection=lit("whyChange")))),
-            ("btnData", 996, dict(text="📄 Show data", link=dict(type=lit("PageNavigation"), navigationSection=lit("underlyingData")))),
-            ("btnReset", 1132, dict(text="↺ Reset", link=dict(type=lit("ClearAllSlicers"))))]:
-        v, c = button(**kwargs)
-        p.add(vname, x, 662, 128, 44, v, c)
 
     def back(page):
-        v, c = button(text="← Back", link=dict(type=lit("Back")))
+        v, c = button(text="Back", link=dict(type=lit("Back")))
         page.add("btnBack", 1132, 16, 128, 40, v, c)
 
     # ---------------- needs attention
