@@ -22,6 +22,7 @@ from pathlib import Path
 import duckdb
 
 from pharma_dwh.common.config import get_settings
+from pharma_dwh.gold.inventory import load as ier
 from pharma_dwh.gold.sdi.load import SQL_DIR, duckdb_path, publish_for_powerbi
 from pharma_dwh.ingestion.ods import SOURCE_PREFIXES, connect_ods
 from pharma_dwh.silver.transform import rebuild_derived
@@ -158,10 +159,11 @@ def refresh_gold_summaries() -> None:
     connection = connect(gold, "gold")
     try:
         connection.execute((SQL_DIR / "gold" / "optimization" / "01_summary_tables.sql").read_text())
-        if "fact_warehouse_inventory" in existing_tables(connection, "gold"):
-            connection.execute((SQL_DIR / "gold" / "optimization" / "02_ier_summary_tables.sql").read_text())
+        phase2 = "fact_warehouse_inventory" in existing_tables(connection, "gold")
     finally:
         connection.close()
+    if phase2:
+        ier.refresh_summary_tables()  # Phase 2 summaries + Power BI tables, with their checks
 
 
 def batch_ids(pg, names: dict[str, str]) -> list[str]:

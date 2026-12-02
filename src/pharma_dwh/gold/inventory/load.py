@@ -94,16 +94,72 @@ def validate() -> dict[str, int]:
     return results
 
 
+POWERBI_TABLES = ("ier_filter_warehouse", "ier_filter_cold_chain", "ier_freshness", "ier_kpi_cards",
+                  "ier_stock_status_by_warehouse", "ier_expiry_value_by_bucket", "ier_fefo_wastage_trend",
+                  "ier_top_near_expiry_medicines", "ier_attention_positions", "ier_attention_lots")
+SCOPES = "(SELECT COUNT(*) FROM gold.powerbi.ier_filter_warehouse) * (SELECT COUNT(*) FROM gold.powerbi.ier_filter_cold_chain)"
+# The report has no DAX, so these tables must be exactly right: one row per scope, totals that add up.
+POWERBI_CHECKS = {
+    "ier_kpi_cards: not exactly one row per warehouse x cold-chain scope":
+        f"SELECT ABS((SELECT COUNT(DISTINCT (WarehouseScope, ColdChainScope)) FROM gold.powerbi.ier_kpi_cards) - {SCOPES})"
+        " + (SELECT COUNT(*) - COUNT(DISTINCT (WarehouseScope, ColdChainScope)) FROM gold.powerbi.ier_kpi_cards)",
+    "ier_expiry_value_by_bucket: not 3 buckets per scope":
+        f"SELECT ABS((SELECT COUNT(*) FROM gold.powerbi.ier_expiry_value_by_bucket) - 3 * {SCOPES})",
+    "ier_fefo_wastage_trend: not 12 months per scope":
+        f"SELECT ABS((SELECT COUNT(*) FROM gold.powerbi.ier_fefo_wastage_trend) - 12 * {SCOPES})",
+    "ier_expiry_value_by_bucket: 'All warehouses' differs from the sum of the warehouses":
+        """SELECT COUNT(*) FROM (
+               SELECT ColdChainScope, ExpiryBucket,
+                      SUM(AtRiskValueUSD) FILTER (WHERE WarehouseScope = 'All warehouses') AS all_value,
+                      SUM(AtRiskValueUSD) FILTER (WHERE WarehouseScope <> 'All warehouses') AS sum_value
+               FROM gold.powerbi.ier_expiry_value_by_bucket GROUP BY ALL)
+           WHERE ABS(all_value - sum_value) > 0.05""",
+    "ier_stock_status_by_warehouse: shares of a warehouse do not add up to 100%":
+        """SELECT COUNT(*) FROM (
+               SELECT ColdChainScope, Warehouse, SUM(SharePct) AS total, SUM(Positions) AS positions
+               FROM gold.powerbi.ier_stock_status_by_warehouse GROUP BY ALL)
+           WHERE positions > 0 AND ABS(total - 100) > 0.3""",
+    "ier_top_near_expiry_medicines: more than 10 rows in a scope":
+        """SELECT COUNT(*) FROM (SELECT WarehouseScope, ColdChainScope FROM gold.powerbi.ier_top_near_expiry_medicines
+                                 GROUP BY ALL HAVING COUNT(*) > 10)""",
+    "Power BI column types other than text, whole number, double, date or timestamp (ODBC turns them into text)":
+        """SELECT COUNT(*) FROM duckdb_columns()
+           WHERE database_name = 'gold' AND schema_name = 'powerbi' AND starts_with(table_name, 'ier_')
+             AND data_type NOT IN ('VARCHAR', 'BIGINT', 'INTEGER', 'DOUBLE', 'DATE', 'TIMESTAMP')""",
+    # cross-checks against the summary tables, which are built by separate SQL
+    "ier_kpi_cards: total stockout risk differs from agg_warehouse_daily_summary":
+        """SELECT COUNT(*) FROM gold.powerbi.ier_kpi_cards
+           WHERE WarehouseScope = 'All warehouses' AND ColdChainScope = 'All medicines'
+             AND StockoutRiskPct IS DISTINCT FROM (
+                 SELECT ROUND(100.0 * SUM(StockoutRiskPositions) / SUM(Positions), 1)
+                 FROM gold.agg_warehouse_daily_summary
+                 WHERE SnapshotDateKey = (SELECT MAX(SnapshotDateKey) FROM gold.agg_warehouse_daily_summary))""",
+    "ier_kpi_cards: total near-expiry value differs from agg_expiry_risk_matrix":
+        """SELECT COUNT(*) FROM gold.powerbi.ier_kpi_cards
+           WHERE WarehouseScope = 'All warehouses' AND ColdChainScope = 'All medicines'
+             AND ABS(NearExpiryValueUSD - (
+                 SELECT COALESCE(SUM(AtRiskMfgCostUSD), 0) FROM gold.agg_expiry_risk_matrix
+                 WHERE ExpiryRiskBucket IN ('<=30 Days Critical', '31-60 Days Warning', '61-90 Days Watch')
+                   AND SnapshotDateKey = (SELECT MAX(SnapshotDateKey) FROM gold.agg_expiry_risk_matrix))) > 0.05""",
+}
+
+
 def refresh_summary_tables() -> dict[str, int]:
+    """Rebuild the summary tables and the Power BI tables (one per visual), then check the Power BI tables."""
     connection = connect(attach_silver=False)
     try:
         _run_sql_file(connection, "gold/optimization/02_ier_summary_tables.sql")
+        _run_sql_file(connection, "gold/powerbi/02_ier_powerbi_tables.sql")
         tables = ("agg_warehouse_daily_summary", "agg_expiry_risk_matrix", "agg_fefo_replenishment_month")
         counts = {t: _count(connection, f"gold.{t}") for t in tables}
-        LOGGER.info("Phase 2 summary tables: %s", counts)
-        return counts
+        counts |= {t: _count(connection, f"gold.powerbi.{t}") for t in POWERBI_TABLES}
+        failed = {name: n for name, sql in POWERBI_CHECKS.items() if (n := connection.execute(sql).fetchone()[0])}
     finally:
         connection.close()
+    LOGGER.info("Phase 2 summary and Power BI tables: %s", counts)
+    if failed:
+        raise ValueError(f"Power BI table checks failed: {failed}")
+    return counts
 
 
 def main() -> int:

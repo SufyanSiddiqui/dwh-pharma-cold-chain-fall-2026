@@ -128,3 +128,20 @@ def test_queries_return_rows(warehouse):
     con.execute(f"ATTACH '{warehouse / 'gold.duckdb'}' AS gold (READ_ONLY)")
     for path in sorted((REPO / "sql/gold/inventory/queries").glob("*.sql")):
         assert con.execute(path.read_text()).fetchall(), path.name
+
+
+def test_powerbi_tables_have_one_row_per_scope(warehouse):
+    _run_all()  # refresh_summary_tables also runs the Power BI checks and fails on any problem
+    with _gold(warehouse) as con:
+        # 1 warehouse -> 2 warehouse scopes ('All warehouses' + WH001) x 3 cold-chain scopes
+        assert con.execute("SELECT COUNT(*) FROM powerbi.ier_kpi_cards").fetchone()[0] == 6
+        card = con.execute("""SELECT StockoutRiskText, StockoutRiskColor, FEFOComplianceText, ReplenishmentOTIFText,
+                                     NearExpiryValueText
+                              FROM powerbi.ier_kpi_cards
+                              WHERE WarehouseScope = 'All warehouses' AND ColdChainScope = 'All medicines'""").fetchone()
+        # 90 packs closing vs 40 safety stock -> not at risk; the one shipped lot was FEFO; the one delivery was OTIF
+        assert card == ("0.0%", "#15803D", "100.0%", "100.0%", "$0")
+        empty = con.execute("""SELECT StockoutRiskText, StockoutRiskDetail FROM powerbi.ier_kpi_cards
+                               WHERE ColdChainScope = 'Ambient'""").fetchall()
+        assert empty == [("No data", "No stock positions")] * 2   # the only medicine is cold chain
+        assert con.execute("SELECT COUNT(*) FROM powerbi.ier_fefo_wastage_trend").fetchone()[0] == 12 * 6
