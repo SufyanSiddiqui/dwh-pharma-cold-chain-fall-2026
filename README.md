@@ -441,7 +441,7 @@ git push
 > | Phase | DAGs | Status |
 > |---|---|---|
 > | Phase 1: Sales & Demand mart | Generator and ingestion, Bronze/Silver, Gold star schema, query layer, Grafana observability, and the published Superset dashboard | Implemented; confirm the required two-refresh demo evidence before submission |
-> | Phase 2: Inventory mart | `phase1_ods_bronze_silver` also loads 02/03/04 into Silver; `phase2_gold_ier` builds the Gold star schema | ODS → Bronze → Silver → Gold implemented; generator and dashboard pending |
+> | Phase 2: Inventory mart | `phase1_ods_bronze_silver` also loads 02/03/04 into Silver; `phase2_gold_ier` builds the Gold star schema | ODS → Bronze → Silver → Gold, generator and Power BI tables implemented; dashboard pending |
 > | Phase 3: Traceability / IoT mart | — | not started |
 > | Phase 4: Fact constellation | — | not started |
 
@@ -549,7 +549,7 @@ The `generate_batch` DAG writes three `.xlsx` files for one month into `data/lan
 
 1. Trigger `phase1_ods_bronze_silver` once first. Both tasks must go green (Silver: 63 medicines, 500,000 sales, 27,216 hospital rows).
 2. Trigger `generate_batch` with `period` = `2026-01`.
-3. Within about a minute the three files (`01_master_data_2026-01.xlsx`, `05_pharmacy_sales_data_2026-01.xlsx`, `06_hospital_demand_data_2026-01.xlsx`) move from `data/landing/batch/` to `data/archive/`. If one lands in `data/rejected/`, run `docker compose logs ingestion-watcher ingestion-api --tail 50`.
+3. Within about a minute the six files (`01_master_data_2026-01.xlsx`, `05_pharmacy_sales_data_2026-01.xlsx`, `06_hospital_demand_data_2026-01.xlsx`, and for Phase 2 `02_manufacturing_data_`, `03_manufacturer_delivery_data_`, `04_warehouse_data_2026-01.xlsx`: January 2025 replayed one year later, with the year added to every ID) move from `data/landing/batch/` to `data/archive/`. If one lands in `data/rejected/`, run `docker compose logs ingestion-watcher ingestion-api --tail 50`.
 4. Check the ODS: `ods.master_data` 68 rows, `ods.pharmacy_sales` 512,000, `ods.hospital_demand` 27,972, and three new `succeeded` rows in `observability.batch_load_log`.
 5. Trigger `phase1_ods_bronze_silver` again. Silver should now have 68 medicine rows (5 price changes) and 512,000 sales.
 6. For the second refresh, repeat steps 2 to 5 with `period` = `2026-02`.

@@ -1,4 +1,4 @@
-"""Column layouts of the three Phase 1 source tables.
+"""Column layouts of the generated source tables (Phase 1: 01/05/06, Phase 2: 02/03/04).
 
 These must match the headers of the historical CSVs exactly: the ingestion layer
 validates incoming files against them. tests/generator checks this against the CSVs.
@@ -8,6 +8,9 @@ from __future__ import annotations
 SHEET_MASTER = "01_master_data"
 SHEET_SALES = "05_pharmacy_sales_data"
 SHEET_HOSPITAL = "06_hospital_demand_data"
+SHEET_MANUFACTURING = "02_manufacturing_data"
+SHEET_DELIVERY = "03_manufacturer_delivery_data"
+SHEET_WAREHOUSE = "04_warehouse_data"
 
 MASTER_COLUMNS = [
     "MedicineID", "InternalSKU", "GTIN14", "GenericName", "FictionalBrandName", "DiseaseCategory",
@@ -61,9 +64,47 @@ HOSPITAL_NUMERIC = {
     "UnfulfilledDemandPacks", "StockoutDays", "ServiceLevelPct", "AverageLeadTimeDays", "DemandTrendIndex",
 }
 
+# Phase 2 rows are copied from the source CSVs, so every value is written as text exactly as in the CSV
+MANUFACTURING_COLUMNS = [
+    "ManufacturingOrderID", "ProductionBatchID", "MedicineID", "GTIN14", "PlantID", "OrderDate",
+    "DemandSignalSource", "PlanningRunType", "ManufacturingPriority", "PlannedStartDate",
+    "PlannedCompletionDate", "ActualStartDate", "ActualCompletionDate", "PlannedQuantityPacks",
+    "ActualQuantityPacks", "RejectedQuantityPacks", "ReleasedQuantityPacks", "YieldPct", "BatchStatus",
+    "QualityTestStatus", "QualitySampleDate", "BatchReleaseDate", "ExpiryDate", "StandardBatchSizePacks",
+    "ManufacturingLeadTimeDays", "SetupHours", "RunHours", "DowntimeHours", "DelayDays", "DelayReason",
+    "LaborCostUSD", "MaterialCostUSD", "OverheadCostUSD", "TotalManufacturingCostUSD",
+    "CostPerReleasedPackUSD", "DeviationFlag", "DeviationCategory", "SourceSystem",
+    "RecordCreatedTimestampUTC",
+]
+DELIVERY_COLUMNS = [
+    "ShipmentID", "ShipmentLineNumber", "SSCC18", "ManufacturingOrderID", "ProductionBatchID", "MedicineID",
+    "GTIN14", "OriginPlantID", "OriginPlantGLN", "OriginPlantName", "DestinationWarehouseID",
+    "DestinationWarehouseGLN", "DestinationWarehouseName", "DestinationCity", "DestinationState",
+    "DestinationCountryCode", "CarrierID", "CarrierName", "TransportMode", "ColdChainRequiredFlag",
+    "DispatchDate", "PromisedDeliveryDate", "ActualDeliveryDate", "ShipmentStatus", "ShippedQuantityPacks",
+    "ReceivedQuantityPacks", "DamagedQuantityPacks", "ShortQuantityPacks", "DistanceMiles", "TransitHours",
+    "OnTimeDeliveryFlag", "InFullDeliveryFlag", "OTIFFlag", "FreightCostUSD", "FreightCostPerPackUSD",
+    "SealNumber", "TemperatureMonitoringRequiredFlag", "TemperatureExcursionFlag", "ProofOfDeliveryFlag",
+    "DeliveryExceptionReason", "EPCISEventType", "SourceSystem",
+]
+WAREHOUSE_COLUMNS = [
+    "InventorySnapshotID", "SnapshotDate", "WarehouseLotID", "InboundShipmentID", "InboundShipmentLineNumber",
+    "ProductionBatchID", "MedicineID", "GTIN14", "WarehouseID", "WarehouseGLN", "WarehouseName",
+    "StorageZoneID", "StorageCondition", "BatchExpiryDate", "DaysToExpiry", "InventoryStatus",
+    "OpeningQuantityPacks", "ReceivedQuantityPacks", "PutawayQuantityPacks", "QuarantineQuantityPacks",
+    "AvailableQuantityPacks", "ReservedQuantityPacks", "PickedQuantityPacks", "ShippedQuantityPacks",
+    "TransferInQuantityPacks", "TransferOutQuantityPacks", "DamagedQuantityPacks", "ExpiredQuantityPacks",
+    "AdjustmentQuantityPacks", "ClosingQuantityPacks", "StockoutFlag", "NearExpiryFlag", "FEFOComplianceFlag",
+    "CycleCountPerformedFlag", "CycleCountVariancePacks", "DockToStockHours", "OrderPickingAccuracyPct",
+    "AllocatedBinCapacityPacks", "WarehouseTotalCapacityPacks", "WarehouseActivityStatus", "SourceSystem",
+]
+
 # (sheet name, columns, numeric columns) per domain; the domain is also the landing file prefix.
 DOMAINS = {
     "master_data": (SHEET_MASTER, MASTER_COLUMNS, MASTER_NUMERIC),
     "pharmacy_sales": (SHEET_SALES, SALES_COLUMNS, SALES_NUMERIC),
     "hospital_demand": (SHEET_HOSPITAL, HOSPITAL_COLUMNS, HOSPITAL_NUMERIC),
+    "manufacturing_batch": (SHEET_MANUFACTURING, MANUFACTURING_COLUMNS, set()),
+    "shipment_line": (SHEET_DELIVERY, DELIVERY_COLUMNS, set()),
+    "warehouse_inventory": (SHEET_WAREHOUSE, WAREHOUSE_COLUMNS, set()),
 }

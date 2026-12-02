@@ -62,3 +62,25 @@ def test_same_seed_same_data():
     a = g.make_master("2026-01", np.random.default_rng([1, 0]))[0]
     b = g.make_master("2026-01", np.random.default_rng([1, 0]))[0]
     assert a.equals(b)
+
+
+def test_phase2_columns_match_source_csvs():
+    from pharma_dwh.generator.schemas import DELIVERY_COLUMNS, MANUFACTURING_COLUMNS, WAREHOUSE_COLUMNS
+    for file, columns in [("02_manufacturing_data.csv", MANUFACTURING_COLUMNS),
+                          ("03_manufacturer_delivery_data.csv", DELIVERY_COLUMNS),
+                          ("04_warehouse_data.csv", WAREHOUSE_COLUMNS)]:
+        assert list(pd.read_csv(SOURCE / file, nrows=0).columns) == columns
+
+
+def test_phase2_replay_is_dated_in_the_period_and_links_up():
+    batches, shipments, snapshots = g.make_phase2("2026-01")
+    assert snapshots.SnapshotDate.between("2026-01-01", "2026-01-31").all()
+    assert shipments.ActualDeliveryDate.between("2026-01-01", "2026-01-31").all()
+    assert batches.ActualCompletionDate.between("2026-01-01", "2026-01-31").all()
+    assert snapshots.InventorySnapshotID.is_unique and snapshots.WarehouseLotID.str.endswith("-2026").all()
+    # DaysToExpiry matches the moved dates
+    days = (pd.to_datetime(snapshots.BatchExpiryDate) - pd.to_datetime(snapshots.SnapshotDate)).dt.days
+    assert (days == snapshots.DaysToExpiry.astype(int)).all()
+    # every tagged batch / shipment a lot points at is replayed in this file or an earlier 2026 month
+    tagged = snapshots.InboundShipmentID[snapshots.InboundShipmentID.str.endswith("-2026")]
+    assert set(tagged) <= set(shipments.ShipmentID)

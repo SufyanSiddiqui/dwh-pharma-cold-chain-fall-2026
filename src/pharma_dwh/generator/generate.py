@@ -1,11 +1,12 @@
-"""Generate one period (one month) of new source data for Phase 1.
+"""Generate one period (one month) of new source data.
 
     python -m pharma_dwh.generator.generate 2026-01
 
-Writes three .xlsx files into data/landing/batch/:
+Writes six .xlsx files into data/landing/batch/:
   01_master_data_<period>.xlsx      a few price changes (so Dim_Medicine can show SCD2)
   05_pharmacy_sales_data_<period>.xlsx   new sales on existing deliveries (option A: no new lots)
   06_hospital_demand_data_<period>.xlsx  the same month of 2025, scaled up a little
+  02/03/04 (Phase 2)                the same month of 2025 replayed one year later (see make_phase2)
 
 The same period and seed always give the same data.
 """
@@ -17,7 +18,8 @@ import pandas as pd
 from openpyxl import Workbook
 
 from pharma_dwh.common.config import get_settings
-from pharma_dwh.generator.schemas import DOMAINS, HOSPITAL_COLUMNS, MASTER_COLUMNS, SALES_COLUMNS
+from pharma_dwh.generator.schemas import (DELIVERY_COLUMNS, DOMAINS, HOSPITAL_COLUMNS, MANUFACTURING_COLUMNS,
+                                          MASTER_COLUMNS, SALES_COLUMNS, WAREHOUSE_COLUMNS)
 
 DELIVERY_COLS = [
     "PharmacyID", "PharmacyGLN", "PharmacyName", "PharmacyType", "HospitalID", "PharmacyCity",
@@ -158,6 +160,59 @@ def make_hospital_demand(period, index, rng):
     return df[HOSPITAL_COLUMNS]
 
 
+def make_phase2(period):
+    """Replay the same calendar month of 2025, moved forward to the period's year.
+
+    Batches completed, shipments delivered and warehouse snapshots taken in that month are copied
+    with every date moved forward and the year added to their IDs (e.g. WHLOT-0000411-2026), so the
+    stock, expiry and delivery patterns stay realistic and the files still link to each other.
+    A reference to a batch or shipment from before 2025 keeps its original ID (it is already loaded).
+    """
+    year = int(period[:4])
+    years = pd.DateOffset(years=year - 2025)
+    tag = f"-{year}"
+    source_month = "2025-" + period[5:7]
+    batches = read_csv("02_manufacturing_data.csv")
+    shipments = read_csv("03_manufacturer_delivery_data.csv")
+    snapshots = read_csv("04_warehouse_data.csv")
+
+    # batches and shipments from 2025 on are replayed in their own month, so references to them get the tag
+    new_batch = set(batches.ProductionBatchID[batches.ActualCompletionDate >= "2025-01-01"])
+    new_order = set(batches.ManufacturingOrderID[batches.ActualCompletionDate >= "2025-01-01"])
+    new_shipment = set(shipments.ShipmentID[shipments.ActualDeliveryDate >= "2025-01-01"])
+
+    def retag(df, column, new_ids):
+        df[column] = [value + tag if value in new_ids else value for value in df[column]]
+
+    def shift_dates(df, columns):
+        for column in columns:
+            dates = pd.to_datetime(df[column].replace("", None))
+            text_format = "%Y-%m-%dT%H:%M:%SZ" if column.endswith("UTC") else "%Y-%m-%d"
+            df[column] = (dates + years).dt.strftime(text_format).fillna("")
+
+    b = batches[batches.ActualCompletionDate.str.startswith(source_month)].copy()
+    retag(b, "ManufacturingOrderID", new_order)
+    retag(b, "ProductionBatchID", new_batch)
+    shift_dates(b, [c for c in MANUFACTURING_COLUMNS if c.endswith("Date") or c.endswith("UTC")])
+
+    sh = shipments[shipments.ActualDeliveryDate.str.startswith(source_month)].copy()
+    retag(sh, "ShipmentID", new_shipment)
+    retag(sh, "ManufacturingOrderID", new_order)
+    retag(sh, "ProductionBatchID", new_batch)
+    shift_dates(sh, [c for c in DELIVERY_COLUMNS if c.endswith("Date")])
+
+    w = snapshots[snapshots.SnapshotDate.str.startswith(source_month)].copy()
+    w["InventorySnapshotID"] += tag
+    w["WarehouseLotID"] += tag   # every replayed lot is a new lot
+    retag(w, "InboundShipmentID", new_shipment)
+    retag(w, "ProductionBatchID", new_batch)
+    shift_dates(w, ["SnapshotDate", "BatchExpiryDate"])
+    # recalculated, because a moved expiry can cross a leap day (29 Feb 2028)
+    days = (pd.to_datetime(w.BatchExpiryDate) - pd.to_datetime(w.SnapshotDate)).dt.days
+    w["DaysToExpiry"] = days.astype(str)
+    return b[MANUFACTURING_COLUMNS], sh[DELIVERY_COLUMNS], w[WAREHOUSE_COLUMNS]
+
+
 def write_xlsx(df, domain, folder, period):
     sheet, columns, numeric = DOMAINS[domain]
     final = folder / f"{sheet}_{period}.xlsx"  # e.g. 05_pharmacy_sales_data_2026-01.xlsx, the name the watcher expects
@@ -168,7 +223,8 @@ def write_xlsx(df, domain, folder, period):
     df = df[columns].copy()
     for col in numeric:
         df[col] = pd.to_numeric(df[col])
-    for row in df.astype(object).values.tolist():
+    df = df.astype(object).where(df != "", None)  # empty text -> empty cell
+    for row in df.values.tolist():
         ws.append(row)
     wb.save(temp)
     os.replace(temp, final)  # rename only when complete
@@ -190,9 +246,13 @@ def generate(period, force=False):
     master_rows, prices = make_master(period, rng)
     sales = make_sales(period, index, prices, rng, s.sales_rows_per_period)
     demand = make_hospital_demand(period, index, rng)
+    batches, shipments, snapshots = make_phase2(period)
 
     s.landing_batch_dir.mkdir(parents=True, exist_ok=True)
-    for domain, df in [("master_data", master_rows), ("pharmacy_sales", sales), ("hospital_demand", demand)]:
+    # parents first, so the watcher loads them before the rows that point at them
+    for domain, df in [("master_data", master_rows), ("pharmacy_sales", sales), ("hospital_demand", demand),
+                       ("manufacturing_batch", batches), ("shipment_line", shipments),
+                       ("warehouse_inventory", snapshots)]:
         path = write_xlsx(df, domain, s.landing_batch_dir, period)
         print(f"{path.name}: {len(df)} rows")
 
