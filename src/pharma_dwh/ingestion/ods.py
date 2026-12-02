@@ -13,6 +13,14 @@ PHASE1_SOURCE_PREFIXES = {
     "pharmacy_sales": "05_pharmacy_sales_data_",
     "hospital_demand": "06_hospital_demand_data_",
 }
+PHASE2_SOURCE_PREFIXES = {
+    "manufacturing_batch": "02_manufacturing_data_",
+    "shipment_line": "03_manufacturer_delivery_data_",
+    "warehouse_inventory": "04_warehouse_data_",
+}
+# every ODS table, in load order (parents first: medicine -> batches -> shipments -> warehouse lots)
+SOURCE_PREFIXES = {**PHASE1_SOURCE_PREFIXES, **PHASE2_SOURCE_PREFIXES}
+ODS_DDL_FILES = ("01_create_phase1_ods.sql", "03_create_phase2_ods.sql")
 METADATA_COLUMNS = {
     "_ods_row_id",
     "_batch_id",
@@ -36,11 +44,12 @@ def connect_ods(application_name: str) -> psycopg2.extensions.connection:
 
 
 def apply_schema(connection, sql_dir: Path) -> None:
-    ddl_path = sql_dir / "ods" / "ddl" / "01_create_phase1_ods.sql"
-    if not ddl_path.is_file():
-        raise FileNotFoundError(f"ODS DDL file not found: {ddl_path}")
-    with connection.cursor() as cursor:
-        cursor.execute(ddl_path.read_text(encoding="utf-8"))
+    for name in ODS_DDL_FILES:
+        ddl_path = sql_dir / "ods" / "ddl" / name
+        if not ddl_path.is_file():
+            raise FileNotFoundError(f"ODS DDL file not found: {ddl_path}")
+        with connection.cursor() as cursor:
+            cursor.execute(ddl_path.read_text(encoding="utf-8"))
     connection.commit()
 
 

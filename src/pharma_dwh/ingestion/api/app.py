@@ -20,7 +20,7 @@ from psycopg2 import sql
 from psycopg2.extras import execute_values
 
 from pharma_dwh.ingestion.ods import (
-    PHASE1_SOURCE_PREFIXES,
+    SOURCE_PREFIXES,
     apply_schema,
     connect_ods,
     repository_root,
@@ -76,7 +76,7 @@ def _safe_filename(filename: str | None) -> str:
 
 
 def _source_table(source: str, filename: str) -> str:
-    prefix = PHASE1_SOURCE_PREFIXES.get(source)
+    prefix = SOURCE_PREFIXES.get(source)
     if prefix is None:
         raise WorkbookValidationError(f"Unsupported source: {source}")
     if not filename.startswith(prefix):

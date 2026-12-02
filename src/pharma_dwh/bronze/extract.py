@@ -12,16 +12,20 @@ from pathlib import Path
 
 import duckdb
 
-from pharma_dwh.ingestion.ods import PHASE1_SOURCE_PREFIXES, connect_ods, repository_root
+from pharma_dwh.ingestion.ods import SOURCE_PREFIXES, connect_ods, repository_root
 
 LOGGER = logging.getLogger(__name__)
-SOURCE_TABLES = tuple(PHASE1_SOURCE_PREFIXES)
+SOURCE_TABLES = tuple(SOURCE_PREFIXES)
 BRONZE_SQL_DIR = repository_root() / "sql" / "bronze"
 SQL_FILENAMES = {
     "master_data": "01_extract_master_data.sql",
     "pharmacy_sales": "02_extract_pharmacy_sales.sql",
     "hospital_demand": "03_extract_hospital_demand.sql",
+    "manufacturing_batch": "04_extract_manufacturing_batch.sql",
+    "shipment_line": "05_extract_shipment_line.sql",
+    "warehouse_inventory": "06_extract_warehouse_inventory.sql",
 }
+DDL_FILES = ("01_create_phase1_bronze.sql", "02_create_phase2_bronze.sql")
 
 
 def _duckdb_path() -> Path:
@@ -63,10 +67,11 @@ def _connect_duckdb(path: Path) -> duckdb.DuckDBPyConnection:
 
 
 def _apply_ddl(connection: duckdb.DuckDBPyConnection) -> None:
-    ddl_path = BRONZE_SQL_DIR / "ddl" / "01_create_phase1_bronze.sql"
-    if not ddl_path.is_file():
-        raise FileNotFoundError(f"Bronze DDL not found: {ddl_path}")
-    connection.execute(ddl_path.read_text(encoding="utf-8"))
+    for name in DDL_FILES:
+        ddl_path = BRONZE_SQL_DIR / "ddl" / name
+        if not ddl_path.is_file():
+            raise FileNotFoundError(f"Bronze DDL not found: {ddl_path}")
+        connection.execute(ddl_path.read_text(encoding="utf-8"))
 
 
 def _successful_batches(

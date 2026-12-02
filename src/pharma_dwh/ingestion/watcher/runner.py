@@ -13,7 +13,7 @@ import requests
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
-from pharma_dwh.ingestion.ods import PHASE1_SOURCE_PREFIXES, repository_root
+from pharma_dwh.ingestion.ods import SOURCE_PREFIXES, repository_root
 
 LOGGER = logging.getLogger(__name__)
 RETRY_DELAYS_SECONDS = (1, 2, 4, 8, 16)
@@ -183,12 +183,12 @@ class BatchWatcher(FileSystemEventHandler):
     def _source_for_file(path: Path) -> str:
         if path.suffix.lower() != ".xlsx":
             raise ValueError("only .xlsx workbooks are accepted")
-        for source, prefix in PHASE1_SOURCE_PREFIXES.items():
+        for source, prefix in SOURCE_PREFIXES.items():
             if path.name.startswith(prefix):
                 return source
         raise ValueError(
             "filename must start with one of: "
-            + ", ".join(PHASE1_SOURCE_PREFIXES.values())
+            + ", ".join(SOURCE_PREFIXES.values())
         )
 
     @staticmethod

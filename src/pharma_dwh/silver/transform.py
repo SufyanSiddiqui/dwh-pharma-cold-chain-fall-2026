@@ -10,15 +10,19 @@ from pathlib import Path
 
 import duckdb
 
-from pharma_dwh.ingestion.ods import PHASE1_SOURCE_PREFIXES, repository_root
+from pharma_dwh.ingestion.ods import SOURCE_PREFIXES, repository_root
 
 LOGGER = logging.getLogger(__name__)
-SOURCE_TABLES = tuple(PHASE1_SOURCE_PREFIXES)
+SOURCE_TABLES = tuple(SOURCE_PREFIXES)
 SQL_FILENAMES = {
     "master_data": "01_transform_master_data.sql",
     "pharmacy_sales": "02_transform_pharmacy_sales.sql",
     "hospital_demand": "03_transform_hospital_demand.sql",
+    "manufacturing_batch": "04_transform_manufacturing_batch.sql",
+    "shipment_line": "05_transform_shipment_line.sql",
+    "warehouse_inventory": "06_transform_warehouse_inventory.sql",
 }
+DDL_FILES = ("01_create_phase1_silver.sql", "02_create_phase2_silver.sql")
 SILVER_SQL_DIR = repository_root() / "sql" / "silver"
 
 
@@ -56,10 +60,11 @@ def _connect_silver() -> duckdb.DuckDBPyConnection:
 
 
 def _apply_ddl(connection: duckdb.DuckDBPyConnection) -> None:
-    ddl_path = SILVER_SQL_DIR / "ddl" / "01_create_phase1_silver.sql"
-    if not ddl_path.is_file():
-        raise FileNotFoundError(f"Silver DDL not found: {ddl_path}")
-    connection.execute(ddl_path.read_text(encoding="utf-8"))
+    for name in DDL_FILES:
+        ddl_path = SILVER_SQL_DIR / "ddl" / name
+        if not ddl_path.is_file():
+            raise FileNotFoundError(f"Silver DDL not found: {ddl_path}")
+        connection.execute(ddl_path.read_text(encoding="utf-8"))
 
 
 def transform_all() -> dict[str, int]:

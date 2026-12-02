@@ -441,7 +441,7 @@ git push
 > | Phase | DAGs | Status |
 > |---|---|---|
 > | Phase 1: Sales & Demand mart | Generator and ingestion, Bronze/Silver, Gold star schema, query layer, Grafana observability, and the published Superset dashboard | Implemented; confirm the required two-refresh demo evidence before submission |
-> | Phase 2: Inventory mart | — | not started |
+> | Phase 2: Inventory mart | `phase1_ods_bronze_silver` also loads 02/03/04 into Silver | ODS → Bronze → Silver implemented; Gold, generator and dashboard pending |
 > | Phase 3: Traceability / IoT mart | — | not started |
 > | Phase 4: Fact constellation | — | not started |
 
@@ -472,14 +472,25 @@ After adding the CSVs in Part B2, run this once from the repository root:
 docker compose exec -T airflow-scheduler python -m pharma_dwh.ingestion.seed
 ```
 
-This creates the Phase 1 ODS tables and loads `01_master_data.csv`,
-`05_pharmacy_sales_data.csv`, and `06_hospital_demand_data.csv`. Source values
+This creates the ODS tables and loads `01_master_data.csv`,
+`05_pharmacy_sales_data.csv`, and `06_hospital_demand_data.csv` (Phase 1) plus
+`02_manufacturing_data.csv`, `03_manufacturer_delivery_data.csv` and
+`04_warehouse_data.csv` (Phase 2). If Phase 1 is already loaded, run it again
+to add only the three Phase 2 files. Source values
 are retained as text for later Silver-layer typing. Each load records row counts,
 duration, status, filename, and file hash in `observability.batch_load_log`.
 Running it again skips files whose content was already loaded successfully;
 changed files are appended as new batches.
 
 **Phase 1: ODS → Bronze → Silver**
+
+The same DAG also processes the Phase 2 tables (manufacturing batches, shipment
+lines, warehouse snapshots). After the seed and one DAG run, Silver should have
+561 `manufacturing_batch`, 999 `shipment_line`, 112,184 `warehouse_inventory`
+and 97,551 `inventory_position` rows, with nothing quarantined and 19
+`BATCH_QUANTITY_VARIANCE` warnings. `inventory_position` holds the derived
+safety stock, reorder point, max stock, days of supply and stock status per
+warehouse x medicine x day.
 
 The DAG runs SQL from `sql/bronze/` and `sql/silver/`; its Python tasks only
 coordinate the databases and execute those scripts. Bronze copies successful
@@ -542,6 +553,22 @@ The `generate_batch` DAG writes three `.xlsx` files for one month into `data/lan
 4. Check the ODS: `ods.master_data` 68 rows, `ods.pharmacy_sales` 512,000, `ods.hospital_demand` 27,972, and three new `succeeded` rows in `observability.batch_load_log`.
 5. Trigger `phase1_ods_bronze_silver` again. Silver should now have 68 medicine rows (5 price changes) and 512,000 sales.
 6. For the second refresh, repeat steps 2 to 5 with `period` = `2026-02`.
+
+**Delete a generated month (undo a refresh)**
+
+Pause `phase1_ods_bronze_silver` and `phase1_gold_sdi` first (DuckDB allows one writer), then:
+
+```bash
+# newest month only: Gold, Silver and Bronze
+docker compose exec airflow-scheduler python -m pharma_dwh.maintenance.purge_month 2026-12
+# 2026-03 and every later month, also from the ODS, and delete their .xlsx files
+docker compose exec airflow-scheduler python -m pharma_dwh.maintenance.purge_month 2026-03 --and-later --ods
+```
+
+- Without `--ods` the month is still in the ODS, so the next `phase1_ods_bronze_silver` run loads it again (useful to rebuild a month).
+- With `--ods` it is gone for good, and `generate_batch` can create the month again.
+- Only the newest month can be deleted on its own; for an older one add `--and-later`. Later months use the medicine price versions an older month created.
+- The script refreshes the summary tables and copies `gold.duckdb` to the Power BI folder at the end. It is safe to run again if it stops half way.
 
 **Phase 1: Gold star schema, query layer and DE metrics**
 

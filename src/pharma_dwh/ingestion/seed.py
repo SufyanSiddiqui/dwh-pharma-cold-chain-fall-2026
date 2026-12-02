@@ -1,4 +1,7 @@
-"""Load the Phase 1 historical CSV seed files into the Postgres ODS."""
+"""Load the historical CSV seed files (Phase 1: 01/05/06, Phase 2: 02/03/04) into the Postgres ODS.
+
+Files that were already loaded (same SHA-256) are skipped, so running it again only adds new files.
+"""
 
 from __future__ import annotations
 
@@ -25,6 +28,9 @@ SOURCE_FILES = (
     ("01_master_data.csv", "master_data"),
     ("05_pharmacy_sales_data.csv", "pharmacy_sales"),
     ("06_hospital_demand_data.csv", "hospital_demand"),
+    ("02_manufacturing_data.csv", "manufacturing_batch"),
+    ("03_manufacturer_delivery_data.csv", "shipment_line"),
+    ("04_warehouse_data.csv", "warehouse_inventory"),
 )
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -203,7 +209,7 @@ def _load_file(connection, path: Path, table_name: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Create the Phase 1 ODS tables and load the historical seed CSVs."
+        description="Create the ODS tables and load the historical seed CSVs."
     )
     parser.add_argument(
         "--data-dir",
@@ -222,7 +228,7 @@ def main() -> int:
     source_dir = args.data_dir / "source"
     missing = [name for name, _ in SOURCE_FILES if not (source_dir / name).is_file()]
     if missing:
-        parser.error(f"Missing Phase 1 CSV files in {source_dir}: {', '.join(missing)}")
+        parser.error(f"Missing seed CSV files in {source_dir}: {', '.join(missing)}")
 
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"

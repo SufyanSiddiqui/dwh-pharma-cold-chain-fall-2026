@@ -1,4 +1,4 @@
-"""Incremental Phase 1 ODS -> Bronze -> Silver pipeline."""
+"""Incremental ODS -> Bronze -> Silver pipeline (Phase 1 sales/demand and Phase 2 inventory tables)."""
 
 from datetime import datetime, timedelta, timezone
 
@@ -12,7 +12,7 @@ SILVER_SDI = Asset("phase1_silver_sdi")  # triggers the phase1_gold_sdi DAG
 
 @dag(
     dag_id="phase1_ods_bronze_silver",
-    description="Extract successful Phase 1 ODS batches into Bronze and normalize to Silver.",
+    description="Extract successful ODS batches (Phase 1 and 2) into Bronze and normalize to Silver.",
     schedule="*/5 * * * *",
     start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
     catchup=False,
@@ -22,7 +22,7 @@ SILVER_SDI = Asset("phase1_silver_sdi")  # triggers the phase1_gold_sdi DAG
         "retry_delay": timedelta(minutes=1),
         "execution_timeout": timedelta(minutes=30),
     },
-    tags=["phase1", "bronze", "silver"],
+    tags=["phase1", "phase2", "bronze", "silver"],
 )
 def phase1_ods_bronze_silver():
     @task(pool="duckdb_writer")
