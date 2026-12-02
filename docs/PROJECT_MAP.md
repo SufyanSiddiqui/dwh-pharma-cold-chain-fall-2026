@@ -1,7 +1,9 @@
 # Pharma DWH Project Map
 
 This guide explains where the project code lives, where data travels, and which
-SQL files implement the Phase 1 analytical queries.
+SQL files implement the analytical queries. Phase 2 (Inventory, Expiry &
+Replenishment) is covered in [Phase 2 at a glance](#phase-2-at-a-glance) and
+[Phase 2 one-time setup](#phase-2-one-time-setup).
 
 ## Suggested teammate walkthrough
 
@@ -151,8 +153,10 @@ pharma-dwh/
 │   │   ├── bronze/phase1_ods_bronze_silver.py
 │   │   │                                   Scheduled ODS → Bronze → Silver DAG
 │   │   ├── gold/sdi/phase1_gold_sdi.py  Asset-triggered SDI Gold + query/metrics DAG
+│   │   ├── gold/inventory/phase2_gold_ier.py
+│   │   │                                   Asset-triggered IER Gold + Power BI tables DAG
 │   │   └── common/, ingestion/, silver/,
-│   │       gold/{inventory,traceability,conformed,constellation}/
+│   │       gold/{traceability,conformed,constellation}/
 │   │                                   Reserved DAG areas; currently scaffolding
 │   ├── logs/                           Runtime Airflow task and scheduler logs
 │   └── plugins/                        Airflow plugin mount
@@ -221,7 +225,10 @@ pharma-dwh/
 │   │   └── queries/q1-q3_*.sql         Three analytical KPIs, base and summary
 │   ├── gold/optimization/
 │   │   └── 01_summary_tables.sql       Monthly aggregate tables
-│   ├── gold/{inventory,traceability,conformed,constellation}/
+│   ├── gold/inventory/                 Phase 2 IER: ddl/, load/, queries/
+│   ├── gold/powerbi/                   Power BI views (Phase 1) and tables (Phase 2)
+│   ├── silver/derive/                  Derived Silver tables (stock positions)
+│   ├── gold/{traceability,conformed,constellation}/
 │   │                                   Future mart SQL areas; currently scaffolding
 │   └── observability/01_create_de_metrics.sql
 │                                       PostgreSQL engineering-metrics DDL
@@ -239,6 +246,8 @@ pharma-dwh/
 │   ├── bronze/extract.py               Python orchestration for Bronze SQL
 │   ├── silver/transform.py             Python orchestration for Silver SQL
 │   ├── gold/sdi/load.py                Python orchestration and Gold validation
+│   ├── gold/inventory/load.py          Phase 2 Gold, summary + Power BI tables, checks
+│   ├── maintenance/purge_month.py      Delete generated month(s) from every layer
 │   └── observability/metrics.py        Runs Gold queries and writes metrics to Postgres
 ├── tests/
 │   ├── generator/test_generate.py
@@ -260,7 +269,58 @@ pharma-dwh/
 
 Folders marked as scaffolding are reserved for later phases; their presence does
 not mean those marts or streaming pipelines are implemented yet. The working
-Gold scope is currently SDI.
+Gold scope is SDI (Phase 1) and IER (Phase 2).
+
+## Phase 2 at a glance
+
+Phase 2 reuses the whole Phase 1 path. There are no new services, containers or
+connections; only more tables flow through the same DAG, plus one new Gold DAG.
+
+| Step | What is new | Where |
+|---|---|---|
+| Source | `02_manufacturing_data`, `03_manufacturer_delivery_data`, `04_warehouse_data` | `data/source/*.csv` |
+| Generator | Each period replays the same month of 2025 one year later, with the year added to every ID | `make_phase2` in `src/pharma_dwh/generator/generate.py` |
+| ODS | `ods.manufacturing_batch`, `ods.shipment_line`, `ods.warehouse_inventory` (all text) | `sql/ods/ddl/03_create_phase2_ods.sql` |
+| Bronze | Same three tables, same incremental pattern | `sql/bronze/ddl/02_*`, `sql/bronze/load/04-06_*` |
+| Silver | Typed tables, quarantine and warnings; `plant`, `warehouse`, two junk tables | `sql/silver/ddl/02_*`, `sql/silver/transform/04-06_*` |
+| Silver (derived) | `inventory_position`: safety stock, reorder point, max stock, days of supply and stock status per warehouse x medicine x day, rebuilt at the end of every Silver run | `sql/silver/derive/01_inventory_position.sql` |
+| Gold | `fact_warehouse_inventory` (daily snapshot), `fact_manufacturer_delivery`, `fact_manufacturing_batch`; `dim_warehouse`, `dim_plant`, 3 junk tables; 12 new columns on the shared `dim_medicine` | `sql/gold/inventory/ddl`, `sql/gold/inventory/load`, `src/pharma_dwh/gold/inventory/load.py` |
+| Gold DAG | `phase2_gold_ier`, started by the `phase1_gold_sdi` Asset after Phase 1 Gold validates | `airflow/dags/gold/inventory/phase2_gold_ier.py` |
+| Queries | 3 questions, base + summary versions | `sql/gold/inventory/queries/`, `sql/gold/optimization/02_ier_summary_tables.sql` |
+| Power BI | 4 ready-made tables in schema `powerbi`, one per visual, no DAX | `sql/gold/powerbi/02_ier_powerbi_tables.sql`, build guide `design/phase2_ier_powerbi_guide.md` |
+| Maintenance | `purge_month` deletes a month from every layer and phase | `src/pharma_dwh/maintenance/purge_month.py` |
+| Design | Workbook (original + corrected) and review notes | `IER.Excel.BI_P2*.xlsx`, `design/phase2_ier_review.md` |
+
+```text
+02 batches ──> 03 shipment lines ──> 04 lots in a warehouse (daily)
+                                         │
+             Silver inventory_position <─┘ (thresholds per warehouse x medicine x day)
+                                         │
+ Gold: fact_manufacturing_batch, fact_manufacturer_delivery, fact_warehouse_inventory
+                                         │
+ powerbi.ier_kpi_cards / ier_stock_status_by_warehouse / ier_expiry_value_by_warehouse / ier_action_list
+```
+
+## Phase 2 one-time setup
+
+Only needed once on a stack that already runs Phase 1. No image rebuild and no
+new containers: `src/`, `sql/` and `airflow/dags/` are mounted.
+
+1. **Pause** `phase1_ods_bronze_silver` and `phase1_gold_sdi` in Airflow.
+2. **Delete the old generated months** (they have no 02/03/04 files):
+   `docker compose exec airflow-scheduler python -m pharma_dwh.maintenance.purge_month 2026-01 --and-later --ods`
+3. **Get the code:** `git pull` on branch `phase2-ier-design` (or `main` once merged).
+4. **Check the source CSVs:** `data/source/` must contain `02_manufacturing_data.csv`,
+   `03_manufacturer_delivery_data.csv` and `04_warehouse_data.csv`.
+5. **Seed the three new files** (Phase 1 files are skipped as already loaded): the
+   seed command in the README, Part D. It also creates the new ODS tables.
+6. **Unpause** `phase1_ods_bronze_silver`, `phase1_gold_sdi` and the new
+   `phase2_gold_ier`. Trigger `phase1_ods_bronze_silver`; both Gold DAGs follow on their own.
+7. **Check:** Silver has 561 `manufacturing_batch`, 999 `shipment_line`, 112,184
+   `warehouse_inventory` rows and nothing quarantined; all `phase2_gold_ier` tasks are green.
+8. **Refreshes:** trigger `generate_batch` with `2026-01`, wait for the six files to
+   reach `data/archive/`, trigger `phase1_ods_bronze_silver`; repeat with `2026-02`.
+9. **Power BI:** follow `design/phase2_ier_powerbi_guide.md` (load 4 tables from schema `powerbi`).
 
 ## Where a change usually belongs
 
@@ -269,7 +329,8 @@ Gold scope is currently SDI.
 | Source-to-ODS workbook loading | `src/pharma_dwh/ingestion/` and `sql/ods/` |
 | Bronze extraction behavior | `src/pharma_dwh/bronze/extract.py` and `sql/bronze/` |
 | Silver rules, typing, normalization, or quarantine | `sql/silver/transform/` |
-| Gold model or loads | `sql/gold/sdi/ddl/`, `sql/gold/sdi/load/`, and `src/pharma_dwh/gold/sdi/load.py` |
+| Gold model or loads | `sql/gold/sdi/` or `sql/gold/inventory/`, and the matching `src/pharma_dwh/gold/*/load.py` |
+| Phase 2 Power BI tables | `sql/gold/powerbi/02_ier_powerbi_tables.sql` (checks in `gold/inventory/load.py`) |
 | Analytical KPI/query logic | `sql/gold/sdi/queries/` |
 | Query and storage metric collection | `src/pharma_dwh/observability/metrics.py` and `sql/observability/` |
 | Airflow scheduling/dependencies | `airflow/dags/` |
