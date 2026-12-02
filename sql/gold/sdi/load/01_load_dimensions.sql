@@ -100,7 +100,11 @@ FROM (
 )
 WHERE prev_hash IS NULL OR prev_hash <> scd2_hash;
 
-INSERT INTO gold.dim_medicine
+-- Column list is needed: Phase 2 adds more (SCD1) columns to dim_medicine
+INSERT INTO gold.dim_medicine (MedicineKey, MedicineID, GTIN14, GenericName, FictionalBrandName, TherapeuticClass,
+    DiseaseCategory, ICD10Category, ATCCode, DosageForm, Strength, RouteOfAdministration, PackSize,
+    PrescriptionClass, ControlledMedicineFlag, ColdChainFlag, UnitManufacturingCostUSD, WholesalePriceUSD,
+    RecommendedRetailPriceUSD, ProductStatus, EffectiveFromDate, EffectiveToDate, IsCurrent)
 SELECT
     (SELECT COALESCE(MAX(MedicineKey), 0) FROM gold.dim_medicine WHERE MedicineKey > 0)
         + ROW_NUMBER() OVER (ORDER BY v.MedicineID, v.EffectiveFromDate),

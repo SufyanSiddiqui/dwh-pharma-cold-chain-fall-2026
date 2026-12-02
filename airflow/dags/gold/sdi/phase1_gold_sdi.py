@@ -12,6 +12,7 @@ from pharma_dwh.gold.sdi import load
 from pharma_dwh.observability import metrics
 
 SILVER_SDI = Asset("phase1_silver_sdi")  # produced by phase1_ods_bronze_silver
+GOLD_SDI = Asset("phase1_gold_sdi")      # triggers phase2_gold_ier once Phase 1 Gold is valid
 
 
 @dag(
@@ -38,7 +39,7 @@ def phase1_gold_sdi():
     def load_facts(_dimensions: dict) -> dict:
         return load.load_facts()
 
-    @task
+    @task(outlets=[GOLD_SDI])
     def validate_gold(_facts: dict) -> dict:
         return load.validate()
 

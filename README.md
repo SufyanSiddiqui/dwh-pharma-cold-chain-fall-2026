@@ -441,7 +441,7 @@ git push
 > | Phase | DAGs | Status |
 > |---|---|---|
 > | Phase 1: Sales & Demand mart | Generator and ingestion, Bronze/Silver, Gold star schema, query layer, Grafana observability, and the published Superset dashboard | Implemented; confirm the required two-refresh demo evidence before submission |
-> | Phase 2: Inventory mart | `phase1_ods_bronze_silver` also loads 02/03/04 into Silver | ODS → Bronze → Silver implemented; Gold, generator and dashboard pending |
+> | Phase 2: Inventory mart | `phase1_ods_bronze_silver` also loads 02/03/04 into Silver; `phase2_gold_ier` builds the Gold star schema | ODS → Bronze → Silver → Gold implemented; generator and dashboard pending |
 > | Phase 3: Traceability / IoT mart | — | not started |
 > | Phase 4: Fact constellation | — | not started |
 
@@ -556,7 +556,7 @@ The `generate_batch` DAG writes three `.xlsx` files for one month into `data/lan
 
 **Delete a generated month (undo a refresh)**
 
-Pause `phase1_ods_bronze_silver` and `phase1_gold_sdi` first (DuckDB allows one writer), then:
+Pause `phase1_ods_bronze_silver`, `phase1_gold_sdi` and `phase2_gold_ier` first (DuckDB allows one writer), then:
 
 ```bash
 # newest month only: Gold, Silver and Bronze
@@ -568,6 +568,7 @@ docker compose exec airflow-scheduler python -m pharma_dwh.maintenance.purge_mon
 - Without `--ods` the month is still in the ODS, so the next `phase1_ods_bronze_silver` run loads it again (useful to rebuild a month).
 - With `--ods` it is gone for good, and `generate_batch` can create the month again.
 - Only the newest month can be deleted on its own; for an older one add `--and-later`. Later months use the medicine price versions an older month created.
+- It covers every phase: Bronze and Silver rows are found by their source file name, the Phase 2 Gold facts through those Silver rows, and the Silver stock positions are recalculated.
 - The script refreshes the summary tables and copies `gold.duckdb` to the Power BI folder at the end. It is safe to run again if it stops half way.
 
 **Phase 1: Gold star schema, query layer and DE metrics**
@@ -590,6 +591,23 @@ Check it worked (tables live in `warehouse/gold.duckdb`):
 ```bash
 docker compose exec -T postgres psql -U pharma -d pharma_dwh -c "SELECT query_name, query_variant, round(avg(duration_ms),2) AS avg_ms, count(*) FROM observability.query_log GROUP BY 1,2 ORDER BY 1,2;"
 ```
+
+**Phase 2: Gold IER star schema**
+
+The `phase2_gold_ier` DAG starts by itself after every successful `phase1_gold_sdi`
+validation (Airflow Asset `phase1_gold_sdi`), because it reuses `dim_date`,
+`dim_location` and `dim_medicine`. **Unpause** it once. Same task list as Phase 1:
+
+| Task | What it does | SQL / code |
+|---|---|---|
+| `build_dimensions` | Adds the 12 Phase 2 columns to `dim_medicine` (SCD1); `dim_warehouse`, `dim_plant` (SCD1); junk `junk_inventory_status`, `junk_batch_quality`, `junk_shipment_profile` | `sql/gold/inventory/ddl/`, `sql/gold/inventory/load/01_load_dimensions.sql` |
+| `load_facts` | Appends `fact_warehouse_inventory` (daily snapshot) and `fact_manufacturer_delivery`; upserts `fact_manufacturing_batch` (accumulating snapshot) | `sql/gold/inventory/load/02_load_facts.sql` |
+| `validate_gold` | 10 checks (row counts vs Silver, no unknown keys, thresholds present, unique batch ID, ...) | `src/pharma_dwh/gold/inventory/load.py` |
+| `refresh_summary_tables` | Rebuilds `agg_warehouse_daily_summary`, `agg_expiry_risk_matrix`, `agg_fefo_replenishment_month` | `sql/gold/optimization/02_ier_summary_tables.sql` |
+| `run_analytical_queries` | Runs and times the 6 Phase 2 queries | `sql/gold/inventory/queries/` |
+
+On the seed data: 112,184 inventory rows, 561 batches, 999 delivery lines, FEFO
+compliance 96.4%, replenishment OTIF 89.0%, batch yield 97.3%.
 
 Then open Grafana → **Dashboards → Pharma DWH**: **DE 1 - Batch Ingestion**,
 **DE 2 - Storage & Staging**, **DE 3 - Analytical Query Layer**. They refresh

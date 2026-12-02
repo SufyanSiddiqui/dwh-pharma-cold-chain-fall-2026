@@ -24,6 +24,8 @@ SQL_FILENAMES = {
 }
 DDL_FILES = ("01_create_phase1_silver.sql", "02_create_phase2_silver.sql")
 SILVER_SQL_DIR = repository_root() / "sql" / "silver"
+# Derived tables rebuilt from all of Silver at the end of every run
+DERIVE_FILES = ("01_inventory_position.sql",)
 
 
 def _duckdb_path(layer: str) -> Path:
@@ -65,6 +67,18 @@ def _apply_ddl(connection: duckdb.DuckDBPyConnection) -> None:
         if not ddl_path.is_file():
             raise FileNotFoundError(f"Silver DDL not found: {ddl_path}")
         connection.execute(ddl_path.read_text(encoding="utf-8"))
+
+
+def rebuild_derived(connection: duckdb.DuckDBPyConnection) -> None:
+    """Rebuild the derived Silver tables (stock positions) in one transaction."""
+    connection.execute("BEGIN TRANSACTION")
+    try:
+        for name in DERIVE_FILES:
+            connection.execute((SILVER_SQL_DIR / "derive" / name).read_text(encoding="utf-8"))
+        connection.execute("COMMIT")
+    except Exception:
+        connection.execute("ROLLBACK")
+        raise
 
 
 def transform_all() -> dict[str, int]:
@@ -140,6 +154,7 @@ def transform_all() -> dict[str, int]:
                     result[1],
                 )
 
+        rebuild_derived(connection)
         LOGGER.info(
             "Bronze to Silver completed: %s batches, %s valid rows, "
             "%s quarantined rows",

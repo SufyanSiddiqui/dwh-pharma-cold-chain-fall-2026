@@ -1,6 +1,6 @@
 """Delete generated month(s) from the pipeline: Gold -> Silver -> Bronze (and optionally the ODS).
 
-Pause the phase1_* DAGs first (DuckDB allows one writer), then run inside the stack:
+Pause the phase1_* and phase2_* DAGs first (DuckDB allows one writer), then run inside the stack:
 
     docker compose exec airflow-scheduler python -m pharma_dwh.maintenance.purge_month 2026-12
     docker compose exec airflow-scheduler python -m pharma_dwh.maintenance.purge_month 2026-03 --and-later --ods
@@ -23,14 +23,23 @@ import duckdb
 
 from pharma_dwh.common.config import get_settings
 from pharma_dwh.gold.sdi.load import SQL_DIR, duckdb_path, publish_for_powerbi
-from pharma_dwh.ingestion.ods import PHASE1_SOURCE_PREFIXES, connect_ods
+from pharma_dwh.ingestion.ods import SOURCE_PREFIXES, connect_ods
+from pharma_dwh.silver.transform import rebuild_derived
 
-# Silver tables that keep the source file name (_source_file) of every row
-SILVER_TABLES = {
-    "master_data": ["medicine"],
-    "pharmacy_sales": ["sales_transaction"],
-    "hospital_demand": ["hospital_demand", "hospital_observation"],
+# Gold facts that are deleted through the Silver rows of the month's files (their natural key)
+FACTS_BY_SILVER_ROWS = {
+    "fact_warehouse_inventory": ("warehouse_inventory", ["InventorySnapshotID"]),
+    "fact_manufacturer_delivery": ("shipment_line", ["ShipmentID", "ShipmentLineNumber"]),
+    "fact_manufacturing_batch": ("manufacturing_batch", ["ManufacturingOrderID"]),
 }
+# Facts that point at each SCD2 dimension (a version can only go when no fact uses it)
+SCD2_FACTS = {
+    "dim_medicine": ("fact_sales", "fact_hospital_demand", *FACTS_BY_SILVER_ROWS),
+    "dim_hospital": ("fact_sales", "fact_hospital_demand"),
+}
+# SCD1 rows that keep the lineage of the LATEST file that mentioned them: deleting by file
+# would also remove members that existed before that month, so they are left alone
+KEEP_LATEST_ONLY = {"pharmacy"}
 PERIOD_IN_NAME = re.compile(r"_(\d{4}-\d{2})\.xlsx")
 
 # Recalculate EffectiveToDate / IsCurrent after versions were removed (same rule as the Gold load)
@@ -52,13 +61,27 @@ WHERE g.{key} = n.{key}
 
 def file_names(period: str) -> dict[str, str]:
     """ODS table -> the workbook name generate_batch writes for that month."""
-    return {table: f"{prefix}{period}.xlsx" for table, prefix in PHASE1_SOURCE_PREFIXES.items()}
+    return {table: f"{prefix}{period}.xlsx" for table, prefix in SOURCE_PREFIXES.items()}
 
 
 def connect(path: Path, alias: str) -> duckdb.DuckDBPyConnection:
     connection = duckdb.connect(":memory:")
     connection.execute(f"ATTACH '{path}' AS {alias}")
     return connection
+
+
+def lineage_tables(connection, database: str, schema: str) -> list[str]:
+    """Tables that keep the source file name of every row (_source_file), so any phase is covered."""
+    return [row[0] for row in connection.execute(
+        """SELECT table_name FROM duckdb_columns()
+           WHERE database_name = ? AND schema_name = ? AND column_name = '_source_file'
+           ORDER BY table_name""", [database, schema]).fetchall() if row[0] not in KEEP_LATEST_ONLY]
+
+
+def existing_tables(connection, database: str, schema: str = "main") -> set[str]:
+    return {row[0] for row in connection.execute(
+        "SELECT table_name FROM duckdb_tables() WHERE database_name = ? AND schema_name = ?",
+        [database, schema]).fetchall()}
 
 
 def delete(connection, table: str, where: str, params=None) -> int:
@@ -78,25 +101,37 @@ def months_present(pg, settings) -> set[str]:
     return {match.group(1) for name in names if (match := PERIOD_IN_NAME.search(name))}
 
 
-def purge_gold(period: str) -> dict[str, int]:
+def purge_gold(period: str, names: dict[str, str]) -> dict[str, int]:
     gold = duckdb_path("gold")
     if not gold.is_file():
         return {}
     first_day = f"{period}-01"
     connection = connect(gold, "gold")
+    silver = duckdb_path("silver")
+    if silver.is_file():
+        connection.execute(f"ATTACH '{silver}' AS silver_db (READ_ONLY)")
     counts = {}
     try:
+        gold_tables = existing_tables(connection, "gold")
+        silver_tables = existing_tables(connection, "silver_db", "silver") if silver.is_file() else set()
         connection.execute("BEGIN TRANSACTION")
         # generated sales and demand are always dated inside their own month
         month = (f"BETWEEN CAST(strftime(DATE '{first_day}', '%Y%m%d') AS INTEGER) "
                  f"AND CAST(strftime(last_day(DATE '{first_day}'), '%Y%m%d') AS INTEGER)")
         counts["fact_sales"] = delete(connection, "gold.fact_sales", f"SalesDateKey {month}")
         counts["fact_hospital_demand"] = delete(connection, "gold.fact_hospital_demand", f"DemandMonthKey {month}")
+        # Phase 2 facts: the rows that came from this month's files, found through Silver
+        # (a manufacturing order that a later file updated belongs to that later file)
+        for fact, (silver_table, keys) in FACTS_BY_SILVER_ROWS.items():
+            if fact in gold_tables and silver_table in silver_tables:
+                match = " AND ".join(f"s.{key} = {fact}.{key}" for key in keys)
+                counts[fact] = delete(connection, f"gold.{fact}", f"""EXISTS (
+                    SELECT 1 FROM silver_db.silver.{silver_table} AS s
+                    WHERE {match} AND list_contains(?::VARCHAR[], s._source_file))""", [list(names.values())])
         # versions that started this month (price changes in the master file, bed changes in demand)
-        for dim, key, natural_key, facts in (
-            ("dim_medicine", "MedicineKey", "MedicineID", ("fact_sales", "fact_hospital_demand")),
-            ("dim_hospital", "HospitalKey", "HospitalID", ("fact_sales", "fact_hospital_demand")),
-        ):
+        for dim, key, natural_key in (("dim_medicine", "MedicineKey", "MedicineID"),
+                                      ("dim_hospital", "HospitalKey", "HospitalID")):
+            facts = [fact for fact in SCD2_FACTS[dim] if fact in gold_tables]
             still_used = sum(connection.execute(f"""
                 SELECT COUNT(*) FROM gold.{fact}
                 WHERE {key} IN (SELECT {key} FROM gold.{dim} WHERE EffectiveFromDate = DATE '{first_day}')"""
@@ -123,6 +158,8 @@ def refresh_gold_summaries() -> None:
     connection = connect(gold, "gold")
     try:
         connection.execute((SQL_DIR / "gold" / "optimization" / "01_summary_tables.sql").read_text())
+        if "fact_warehouse_inventory" in existing_tables(connection, "gold"):
+            connection.execute((SQL_DIR / "gold" / "optimization" / "02_ier_summary_tables.sql").read_text())
     finally:
         connection.close()
 
@@ -139,12 +176,10 @@ def batch_ids(pg, names: dict[str, str]) -> list[str]:
     if bronze.is_file():
         connection = connect(bronze, "bronze_db")
         try:
-            for table, name in names.items():
+            for table in lineage_tables(connection, "bronze_db", "bronze"):
                 ids |= {row[0] for row in connection.execute(
-                    f'SELECT DISTINCT "_source_batch_id" FROM bronze_db.bronze.{table} WHERE "_source_file" = ?',
-                    [name]).fetchall()}
-        except duckdb.CatalogException:
-            pass  # Bronze tables not created yet
+                    f'SELECT DISTINCT "_source_batch_id" FROM bronze_db.bronze.{table} '
+                    'WHERE list_contains(?::VARCHAR[], "_source_file")', [list(names.values())]).fetchall()}
         finally:
             connection.close()
     return sorted(ids)
@@ -158,10 +193,9 @@ def purge_silver(names: dict[str, str], ids: list[str]) -> dict[str, int]:
     counts = {}
     try:
         connection.execute("BEGIN TRANSACTION")
-        for table, name in names.items():
-            for silver_table in SILVER_TABLES[table]:
-                counts[silver_table] = delete(
-                    connection, f"silver_db.silver.{silver_table}", '"_source_file" = ?', [name])
+        for table in lineage_tables(connection, "silver_db", "silver"):
+            counts[table] = delete(connection, f"silver_db.silver.{table}",
+                                   'list_contains(?::VARCHAR[], "_source_file")', [list(names.values())])
         counts["quarantine_rows"] = delete(
             connection, "silver_db.silver.quarantine_rows", "list_contains(?, source_file)", [list(names.values())])
         for table in ("dq_warnings", "processed_bronze_batches"):
@@ -170,7 +204,11 @@ def purge_silver(names: dict[str, str], ids: list[str]) -> dict[str, int]:
         connection.execute("COMMIT")
     except Exception:
         connection.execute("ROLLBACK")
+        connection.close()
         raise
+    try:
+        if "inventory_position" in existing_tables(connection, "silver_db", "silver"):
+            rebuild_derived(connection)  # stock positions are calculated from all remaining rows
     finally:
         connection.close()
     return counts
@@ -184,8 +222,9 @@ def purge_bronze(names: dict[str, str], ids: list[str]) -> dict[str, int]:
     counts = {}
     try:
         connection.execute("BEGIN TRANSACTION")
-        for table, name in names.items():
-            counts[table] = delete(connection, f"bronze_db.bronze.{table}", '"_source_file" = ?', [name])
+        for table in lineage_tables(connection, "bronze_db", "bronze"):
+            counts[table] = delete(connection, f"bronze_db.bronze.{table}",
+                                   'list_contains(?::VARCHAR[], "_source_file")', [list(names.values())])
         counts["extracted_batches"] = delete(
             connection, "bronze_db.metadata.extracted_batches", "list_contains(?::VARCHAR[], source_batch_id)", [ids])
         connection.execute("COMMIT")
@@ -252,7 +291,7 @@ def main() -> int:
             names = file_names(period)
             ids = batch_ids(pg, names)
             print(f"== {period}")
-            print("  gold:  ", purge_gold(period))
+            print("  gold:  ", purge_gold(period, names))
             print("  silver:", purge_silver(names, ids))
             print("  bronze:", purge_bronze(names, ids))
             if args.ods:

@@ -13,6 +13,7 @@ import logging
 import time
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 
 import duckdb
 
@@ -30,14 +31,14 @@ def _apply_metrics_ddl(pg) -> None:
 
 
 # ---------------------------------------------------------------- query layer
-def run_analytical_queries(triggered_by: str = "airflow") -> dict[str, int]:
-    """Run every SQL file in sql/gold/sdi/queries, time it, and log it to Postgres."""
+def run_analytical_queries(triggered_by: str = "airflow", query_dir: Path = QUERY_DIR) -> dict[str, int]:
+    """Run every SQL file in query_dir (default sql/gold/sdi/queries), time it, and log it to Postgres."""
     run_id = str(uuid.uuid4())
     rows = []
     connection = duckdb.connect(":memory:")
     try:
         connection.execute(f"ATTACH '{duckdb_path('gold')}' AS gold (READ_ONLY)")
-        for path in sorted(QUERY_DIR.glob("*.sql")):
+        for path in sorted(query_dir.glob("*.sql")):
             name = path.stem.removesuffix("_summary")
             variant = "summary" if path.stem.endswith("_summary") else "base"
             executed_at = datetime.now(timezone.utc)
@@ -81,11 +82,25 @@ DATE_COLUMNS = {
     ("silver", "hospital_demand"): '"DemandMonth"',
     ("gold", "fact_sales"): "CAST(strptime(CAST(NULLIF(SalesDateKey, -1) AS VARCHAR), '%Y%m%d') AS DATE)",
     ("gold", "fact_hospital_demand"): "CAST(strptime(CAST(NULLIF(DemandMonthKey, -1) AS VARCHAR), '%Y%m%d') AS DATE)",
+    ("silver", "warehouse_inventory"): '"SnapshotDate"',
+    ("silver", "shipment_line"): '"ActualDeliveryDate"',
+    ("silver", "manufacturing_batch"): '"ActualCompletionDate"',
+    ("gold", "fact_warehouse_inventory"): "CAST(strptime(CAST(NULLIF(SnapshotDateKey, -1) AS VARCHAR), '%Y%m%d') AS DATE)",
+    ("gold", "fact_manufacturer_delivery"):
+        "CAST(strptime(CAST(NULLIF(ActualDeliveryDateKey, -1) AS VARCHAR), '%Y%m%d') AS DATE)",
+    ("gold", "fact_manufacturing_batch"):
+        "CAST(strptime(CAST(NULLIF(ActualCompletionDateKey, -1) AS VARCHAR), '%Y%m%d') AS DATE)",
 }
 
 
 def source_domain(table_name: str) -> str:
     name = table_name.lower()
+    if "manufactur" in name or "plant" in name or "batch_quality" in name:
+        return "02 Manufacturing"
+    if "shipment" in name or "delivery" in name:
+        return "03 Manufacturer delivery"
+    if "warehouse" in name or "inventory" in name or "expiry" in name or "fefo" in name:
+        return "04 Warehouse inventory"
     if "master" in name or "medicine" in name:
         return "01 Master data"
     if "sales" in name or "pharmacy" in name:
