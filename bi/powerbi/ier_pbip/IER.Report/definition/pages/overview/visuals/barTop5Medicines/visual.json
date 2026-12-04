@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "barTop5Medicines",
   "position": {
-    "x": 858.9299275112184,
+    "x": 858.92992751121835,
     "y": 496.27062478425955,
     "z": 18000,
     "height": 216.32309285467724,
-    "width": 405.6057991025198,
+    "width": 405.60579910251982,
     "tabOrder": 18000
   },
   "visual": {
