@@ -207,39 +207,46 @@ def _load_file(connection, path: Path, table_name: str) -> str:
     return "succeeded"
 
 
+def run_seed(data_dir: Path | None = None, sql_dir: Path | None = None) -> dict[str, str]:
+    """Create the ODS tables and load every seed CSV not loaded yet.
+
+    Returns {file name: "succeeded" | "skipped"}. Fails before loading anything if a file is missing,
+    so a forgotten Phase 2 file is noticed instead of silently left out.
+    """
+    data_dir = data_dir or Path(os.environ.get("PHARMA_DATA_DIR", repository_root() / "data"))
+    sql_dir = sql_dir or Path(os.environ.get("PHARMA_SQL_DIR", repository_root() / "sql"))
+    source_dir = data_dir / "source"
+    missing = [name for name, _ in SOURCE_FILES if not (source_dir / name).is_file()]
+    if missing:
+        raise FileNotFoundError(f"Missing seed CSV files in {source_dir}: {', '.join(missing)}")
+
+    connection = connect_ods("phase1_ods_seed")
+    try:
+        apply_schema(connection, sql_dir)
+        result = {filename: _load_file(connection, source_dir / filename, table_name)
+                  for filename, table_name in SOURCE_FILES}
+    finally:
+        connection.close()
+    loaded = [name for name, status in result.items() if status == "succeeded"]
+    LOGGER.info("ODS seed: loaded %s, skipped %s (already loaded)",
+                ", ".join(loaded) or "nothing new", len(result) - len(loaded))
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Create the ODS tables and load the historical seed CSVs."
     )
-    parser.add_argument(
-        "--data-dir",
-        type=Path,
-        default=Path(os.environ.get("PHARMA_DATA_DIR", repository_root() / "data")),
-        help="Root data directory containing source/ (default: PHARMA_DATA_DIR)",
-    )
-    parser.add_argument(
-        "--sql-dir",
-        type=Path,
-        default=Path(os.environ.get("PHARMA_SQL_DIR", repository_root() / "sql")),
-        help="Root SQL directory (default: PHARMA_SQL_DIR)",
-    )
+    parser.add_argument("--data-dir", type=Path, default=None,
+                        help="Root data directory containing source/ (default: PHARMA_DATA_DIR)")
+    parser.add_argument("--sql-dir", type=Path, default=None,
+                        help="Root SQL directory (default: PHARMA_SQL_DIR)")
     args = parser.parse_args()
-
-    source_dir = args.data_dir / "source"
-    missing = [name for name, _ in SOURCE_FILES if not (source_dir / name).is_file()]
-    if missing:
-        parser.error(f"Missing seed CSV files in {source_dir}: {', '.join(missing)}")
-
-    logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
-    )
-    connection = connect_ods("phase1_ods_seed")
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
-        apply_schema(connection, args.sql_dir)
-        for filename, table_name in SOURCE_FILES:
-            _load_file(connection, source_dir / filename, table_name)
-    finally:
-        connection.close()
+        run_seed(args.data_dir, args.sql_dir)
+    except FileNotFoundError as error:
+        parser.error(str(error))
     return 0
 
 

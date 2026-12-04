@@ -148,6 +148,7 @@ pharma-dwh/
 ├── airflow/
 │   ├── config/                         Airflow configuration mounts
 │   ├── dags/
+│   │   ├── ingestion/seed_ods_dag.py    Manual: load any seed CSV the ODS does not have yet
 │   │   ├── generation/generate_batch_dag.py
 │   │   │                                   Creates one monthly workbook batch
 │   │   ├── bronze/phase1_ods_bronze_silver.py
@@ -313,8 +314,8 @@ new containers: `src/`, `sql/` and `airflow/dags/` are mounted.
 3. **Get the code:** `git pull` on branch `phase2-ier-design` (or `main` once merged).
 4. **Check the source CSVs:** `data/source/` must contain `02_manufacturing_data.csv`,
    `03_manufacturer_delivery_data.csv` and `04_warehouse_data.csv`.
-5. **Seed the three new files** (Phase 1 files are skipped as already loaded): the
-   seed command in the README, Part D. It also creates the new ODS tables.
+5. **Seed the three new files:** trigger the `seed_ods` DAG. It creates the new ODS tables,
+   loads 02/03/04 and skips the files already loaded; its log lists what it loaded.
 6. **Unpause** `phase1_ods_bronze_silver`, `phase1_gold_sdi` and the new
    `phase2_gold_ier`. Trigger `phase1_ods_bronze_silver`; both Gold DAGs follow on their own.
 7. **Check:** Silver has 561 `manufacturing_batch`, 999 `shipment_line`, 112,184

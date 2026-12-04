@@ -466,11 +466,15 @@ with the command above.
 
 **Phase 1: load the historical seed into the ODS**
 
-After adding the CSVs in Part B2, run this once from the repository root:
+After adding the CSVs in Part B2, trigger the **`seed_ods`** DAG in Airflow (or run the same
+load from the repository root):
 
 ```bash
 docker compose exec -T airflow-scheduler python -m pharma_dwh.ingestion.seed
 ```
+
+The DAG's log says which files it loaded and which were already there.
+`phase1_ods_bronze_silver` picks up the new batches within 5 minutes.
 
 This creates the ODS tables and loads `01_master_data.csv`,
 `05_pharmacy_sales_data.csv`, and `06_hospital_demand_data.csv` (Phase 1) plus
