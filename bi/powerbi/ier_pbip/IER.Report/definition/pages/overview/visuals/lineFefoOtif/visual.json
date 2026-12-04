@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "lineFefoOtif",
   "position": {
-    "x": 644.1974456334138,
-    "y": 259.2695892302382,
+    "x": 644.19744563341385,
+    "y": 259.26958923023818,
     "z": 15000,
     "height": 236,
     "width": 618,
