@@ -291,7 +291,7 @@ connections; only more tables flow through the same DAG, plus one new Gold DAG.
 | Queries | 3 questions, base + summary versions | `sql/gold/inventory/queries/`, `sql/gold/optimization/02_ier_summary_tables.sql` |
 | Power BI | 7 star-schema views in schema `powerbi` (2 facts, 5 dimensions), exported as Parquet ([route](design/powerbi_parquet_route.md)); one-page PBIP with 8 relationships, 5 slicers and 5 measures | `sql/gold/powerbi/02_ier_powerbi_views.sql`, `bi/powerbi/ier_pbip/` (edited in Power BI Desktop), guide `design/phase2_ier_powerbi_guide.md` |
 | Maintenance | `purge_month` deletes a month from every layer and phase | `src/pharma_dwh/maintenance/purge_month.py` |
-| Design | Workbook (original + corrected) and review notes | `IER.Excel.BI_P2*.xlsx`, `design/phase2_ier_review.md` |
+| Design | Warehouse design workbook (ReadMe + 6 design sheets, like `SDI.Excel.xlsx`); BI workbook (+ BI.Dynamics, like `SDI.Excel.BI.xlsx`), original and corrected; review notes | `IER.Excel.xlsx`, `IER.Excel.BI_P2.xlsx`, `IER.Excel.BI_P2.Original.xlsx`, `design/phase2_ier_review.md` |
 
 ```text
 02 batches ──> 03 shipment lines ──> 04 lots in a warehouse (daily)
