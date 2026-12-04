@@ -17,6 +17,8 @@ warehouse/*.duckdb.wal
 warehouse/*.tmp/
 warehouse/powerbi/*
 !warehouse/powerbi/.gitkeep
+# Parquet exports for Power BI (warehouse/parquet/<phase>/) are kept; only half-written files are ignored
+*.parquet.tmp
 
 # --- Airflow runtime ---
 # keep the folder itself (Docker would otherwise create it as root and Airflow could not write logs)

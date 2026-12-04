@@ -24,6 +24,7 @@ import duckdb
 from pharma_dwh.common.config import get_settings
 from pharma_dwh.gold.inventory import load as ier
 from pharma_dwh.gold.sdi.load import SQL_DIR, duckdb_path, publish_for_powerbi
+from pharma_dwh.gold.sdi.load import export_for_powerbi as sdi_export_for_powerbi
 from pharma_dwh.ingestion.ods import SOURCE_PREFIXES, connect_ods
 from pharma_dwh.silver.transform import rebuild_derived
 
@@ -304,6 +305,8 @@ def main() -> int:
 
     refresh_gold_summaries()
     publish_for_powerbi()
+    sdi_export_for_powerbi()
+    ier.export_for_powerbi()
     if not args.ods:
         print("Note: the ODS still has these months, so the next phase1_ods_bronze_silver run loads them again.")
     return 0

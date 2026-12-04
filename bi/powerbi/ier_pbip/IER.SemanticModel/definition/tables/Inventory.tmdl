@@ -81,7 +81,7 @@ table Inventory
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_inventory"),
+				    Source = Parquet.Document(File.Contents(IERFolder & "ier_inventory.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"SnapshotDateKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"MedicineKey", Int64.Type}, {"InventoryStatusKey", Int64.Type}, {"WarehouseLotID", type text}, {"SnapshotDate", type datetime}, {"ClosingPacks", Int64.Type}, {"ShippedPacks", Int64.Type}, {"WastagePacks", Int64.Type}, {"StockValueUSD", type number}, {"WastageValueUSD", type number}})
 				in
 				    Typed

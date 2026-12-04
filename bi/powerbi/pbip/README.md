@@ -1,5 +1,7 @@
 # SDI dashboard: Power BI project (PBIP)
 
+> **Data route changed:** the report now reads Parquet files from `D:\pharma-bi\sdi\` instead of `gold.duckdb` over ODBC, so the DAG can refresh the data while Power BI is open. To switch `SDI_Final.pbix`, follow [the Parquet route](../../../docs/design/powerbi_parquet_route.md). The generated PBIP below still uses ODBC.
+
 The whole SDI dashboard as a Power BI project. It contains:
 - the model: 8 tables, 9 relationships, 65 measures and the hierarchies;
 - all 5 pages from [the build spec](../../../docs/design/phase1_sdi_powerbi_spec.md).

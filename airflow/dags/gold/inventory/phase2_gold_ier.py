@@ -58,7 +58,8 @@ def phase2_gold_ier():
 
     @task
     def publish_for_powerbi(_storage: dict) -> dict:
-        return publish()
+        # Parquet files the IER report reads (replaceable while Power BI is open) + the gold.duckdb copy
+        return {"ier_parquet": load.export_for_powerbi(), "gold_copy": publish()}
 
     publish_for_powerbi(record_storage_metrics(
         run_analytical_queries(

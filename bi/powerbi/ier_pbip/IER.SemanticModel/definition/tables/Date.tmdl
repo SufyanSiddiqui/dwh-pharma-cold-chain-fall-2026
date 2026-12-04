@@ -53,7 +53,7 @@ table Date
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_date"),
+				    Source = Parquet.Document(File.Contents(IERFolder & "ier_date.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"FullDate", type datetime}, {"MonthStartDate", type datetime}, {"YearMonth", type text}, {"MonthNum", Int64.Type}, {"MonthName", type text}, {"Year", Int64.Type}})
 				in
 				    Typed

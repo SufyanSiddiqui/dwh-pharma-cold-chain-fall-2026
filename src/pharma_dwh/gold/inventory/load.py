@@ -10,7 +10,8 @@ import logging
 
 import duckdb
 
-from pharma_dwh.gold.sdi.load import SQL_DIR, _count, _run_sql_file, connect_gold
+from pharma_dwh.gold.sdi.load import (SQL_DIR, _count, _run_sql_file, connect_gold,
+                                       export_parquet_for_powerbi)
 
 LOGGER = logging.getLogger(__name__)
 FACTS = ("fact_warehouse_inventory", "fact_manufacturing_batch", "fact_manufacturer_delivery")
@@ -171,12 +172,18 @@ def refresh_summary_tables() -> dict[str, int]:
     return counts
 
 
+def export_for_powerbi() -> dict:
+    """Phase 2 (IER) report files: warehouse/parquet/ier, copied to D:\\pharma-bi\\ier (see sdi.load.export_parquet_for_powerbi)."""
+    return export_parquet_for_powerbi("ier", POWERBI_VIEWS)
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     build_dimensions()
     load_facts()
     validate()
     refresh_summary_tables()
+    export_for_powerbi()
     return 0
 
 

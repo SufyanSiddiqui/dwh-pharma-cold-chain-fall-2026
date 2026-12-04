@@ -6,7 +6,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["_Measures","Inventory","Deliveries","Date","Warehouse","Medicine","Stock Status","Shipment Profile","GoldConnection"]
+annotation PBI_QueryOrder = ["_Measures","Inventory","Deliveries","Date","Warehouse","Medicine","Stock Status","Shipment Profile","IERFolder"]
 
 annotation PBI_ProTooling = ["DevMode"]
 

@@ -36,7 +36,7 @@ table 'Shipment Profile'
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_shipment_profile"),
+				    Source = Parquet.Document(File.Contents(IERFolder & "ier_shipment_profile.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"ShipmentProfileKey", Int64.Type}, {"TransportMode", type text}, {"OnTime", type text}, {"InFull", type text}, {"OTIF", type text}})
 				in
 				    Typed

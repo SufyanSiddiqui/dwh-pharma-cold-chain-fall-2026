@@ -57,7 +57,8 @@ def phase1_gold_sdi():
 
     @task
     def publish_for_powerbi(_storage: dict) -> dict:
-        return load.publish_for_powerbi()
+        # Parquet files the SDI report reads (replaceable while Power BI is open) + the gold.duckdb copy
+        return {"sdi_parquet": load.export_for_powerbi(), "gold_copy": load.publish_for_powerbi()}
 
     publish_for_powerbi(record_storage_metrics(
         run_analytical_queries(

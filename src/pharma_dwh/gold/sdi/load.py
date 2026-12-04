@@ -130,6 +130,7 @@ def refresh_summary_tables() -> dict[str, int]:
     connection = connect_gold(attach_silver=False)
     try:
         _run_sql_file(connection, "gold/optimization/01_summary_tables.sql")
+        _run_sql_file(connection, "gold/powerbi/01_create_powerbi_views.sql")  # the views the SDI report reads
         counts = {t: _count(connection, f"gold.{t}") for t in ("agg_sales_month", "agg_demand_month")}
         LOGGER.info("Summary tables: %s", counts)
         return counts
@@ -143,6 +144,7 @@ def main() -> int:
     load_facts()
     validate()
     refresh_summary_tables()
+    export_for_powerbi()
     return 0
 
 
@@ -168,6 +170,59 @@ def publish_for_powerbi() -> dict[str, str]:
         return {"status": "skipped", "reason": str(error)}
     LOGGER.info("Copied %s to %s", gold, target_dir)
     return {"status": "copied", "target": str(target_dir / "gold.duckdb")}
+
+
+POWERBI_VIEWS = ("Sales", "Demand", "Date", "Medicine", "Pharmacy", "Hospital", "Channel", "Region")
+
+
+def export_parquet_for_powerbi(folder: str, views: tuple[str, ...]) -> dict:
+    """Write gold.powerbi views as Parquet files: the standard Power BI route for every phase.
+
+    1. Main copy in the repo: warehouse/parquet/<folder>/<view>.parquet.
+    2. Copy for Power BI: <PHARMA_POWERBI_DIR>/<folder>/ (D:\\pharma-bi\\<folder> on Windows), a local
+       Windows folder that Power BI reads fast.
+    Power BI reads a Parquet file and lets go of it, unlike the ODBC driver, which keeps gold.duckdb
+    open. So the files can be replaced while the report is open: run the DAG, then click Refresh.
+    Every file is written under a temporary name and then swapped in, so nobody reads half a file.
+    A failure only logs a warning: the warehouse itself is already loaded.
+    """
+    repo_dir = Path(os.environ.get("PHARMA_DUCKDB_DIR", repository_root() / "warehouse")) / "parquet" / folder
+    powerbi_dir = Path(os.environ.get("PHARMA_POWERBI_DIR", "/opt/airflow/powerbi")) / folder
+    try:
+        repo_dir.mkdir(parents=True, exist_ok=True)
+        connection = duckdb.connect(":memory:")
+        try:
+            connection.execute(f"ATTACH '{duckdb_path('gold')}' AS gold (READ_ONLY)")
+            rows = {}
+            for view in views:
+                temp = repo_dir / f"{view}.parquet.tmp"
+                connection.execute(f'COPY (SELECT * FROM gold.powerbi."{view}") TO \'{temp}\' (FORMAT parquet)')
+                os.replace(temp, repo_dir / f"{view}.parquet")
+                rows[view] = _count(connection, f'gold.powerbi."{view}"')
+        finally:
+            connection.close()
+    except (OSError, duckdb.Error) as error:
+        LOGGER.warning("Parquet export to %s skipped (%s). Run the DAG again.", repo_dir, error)
+        return {"status": "skipped", "reason": str(error)}
+    LOGGER.info("Wrote Parquet files to %s: %s", repo_dir, rows)
+
+    try:
+        powerbi_dir.mkdir(parents=True, exist_ok=True)
+        for view in views:
+            temp = powerbi_dir / f"{view}.parquet.tmp"
+            shutil.copyfile(repo_dir / f"{view}.parquet", temp)
+            os.replace(temp, powerbi_dir / f"{view}.parquet")
+        powerbi_copy = "copied"
+        LOGGER.info("Copied the Parquet files to %s", powerbi_dir)
+    except OSError as error:
+        powerbi_copy = f"skipped ({error})"
+        LOGGER.warning("Parquet copy to the Power BI folder %s skipped (%s). Run the DAG again.", powerbi_dir, error)
+    return {"rows": rows, "repo_folder": str(repo_dir), "powerbi_copy": powerbi_copy}
+
+
+def export_for_powerbi() -> dict:
+    """Phase 1 (SDI) report files: warehouse/parquet/sdi, copied to D:\\pharma-bi\\sdi."""
+    return export_parquet_for_powerbi("sdi", POWERBI_VIEWS)
 
 
 if __name__ == "__main__":

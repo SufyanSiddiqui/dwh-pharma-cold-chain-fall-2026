@@ -1,5 +1,5 @@
-expression GoldConnection = "Driver={DuckDB Driver};Database=D:\pharma-bi\gold.duckdb;access_mode=READ_ONLY;" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-	lineageTag: 138cb371-1f7f-5384-83fe-4efce0f1d20b
+expression IERFolder = "D:\pharma-bi\ier\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: babe30bf-523c-500b-b10d-5eaed303e255
 
 	annotation PBI_ResultType = Text
 

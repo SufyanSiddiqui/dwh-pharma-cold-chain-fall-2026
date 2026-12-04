@@ -36,7 +36,7 @@ table Medicine
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_medicine"),
+				    Source = Parquet.Document(File.Contents(IERFolder & "ier_medicine.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"MedicineKey", Int64.Type}, {"Medicine", type text}, {"TherapeuticClass", type text}, {"DiseaseCategory", type text}, {"StorageType", type text}})
 				in
 				    Typed

@@ -36,7 +36,7 @@ table Warehouse
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_warehouse"),
+				    Source = Parquet.Document(File.Contents(IERFolder & "ier_warehouse.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"WarehouseKey", Int64.Type}, {"Warehouse", type text}, {"City", type text}, {"State", type text}, {"Region", type text}})
 				in
 				    Typed

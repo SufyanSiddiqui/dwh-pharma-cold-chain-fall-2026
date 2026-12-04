@@ -1,7 +1,9 @@
 """Generate the IER Power BI project (bi/powerbi/ier_pbip): TMDL star-schema model + one-page PBIR report.
 
 Run: python3 scripts/design/build_ier_pbip.py  (rewrites bi/powerbi/ier_pbip, keeps its README.md).
-The model reads the gold.powerbi.ier_* views (sql/gold/powerbi/02_ier_powerbi_views.sql).
+The model reads the gold.powerbi.ier_* views (sql/gold/powerbi/02_ier_powerbi_views.sql) as Parquet files,
+which phase2_gold_ier writes to D:\\pharma-bi\\ier (load.export_for_powerbi). Power BI does not keep
+them open, so the DAG can replace them while the report is open.
 """
 import json, re, shutil, uuid
 from pathlib import Path
@@ -120,7 +122,7 @@ def table_tmdl(name, view, cols):
     types = ", ".join(f'{{"{c}", {MT[dt]}}}' for c, dt, *_ in cols)
     out += [f"{T}partition {q(name)} = m", f"{T}{T}mode: import", f"{T}{T}source =",
             f"{T * 4}let",
-            f"{T * 4}    Source = Odbc.Query(GoldConnection, \"SELECT * FROM gold.powerbi.{view}\"),",
+            f"{T * 4}    Source = Parquet.Document(File.Contents(IERFolder & \"{view}.parquet\")),",
             f"{T * 4}    Typed = Table.TransformColumnTypes(Source, {{{types}}})",
             f"{T * 4}in",
             f"{T * 4}    Typed", ""]
@@ -165,11 +167,11 @@ def build_model(sm):
         "model Model", f"{T}culture: en-US", f"{T}defaultPowerBIDataSourceVersion: powerBI_V3",
         f"{T}sourceQueryCulture: en-US", f"{T}dataAccessOptions", f"{T}{T}legacyRedirects",
         f"{T}{T}returnErrorValuesAsNull", ""]
-        + [f"ref table {q(t)}" for t in ["_Measures", *TABLES]] + ["ref expression GoldConnection"]) + "\n")
+        + [f"ref table {q(t)}" for t in ["_Measures", *TABLES]] + ["ref expression IERFolder"]) + "\n")
     write(d / "expressions.tmdl",
-          'expression GoldConnection = "Driver={DuckDB Driver};Database=D:\\pharma-bi\\gold.duckdb;access_mode=READ_ONLY;" '
+          'expression IERFolder = "D:\\pharma-bi\\ier\\" '
           'meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]\n'
-          f"{T}lineageTag: {gid('eGold')}\n")
+          f"{T}lineageTag: {gid('eIERFolder')}\n")
     rels = []
     for ft, fc, tt, tc in RELATIONSHIPS:
         rels += [f"relationship {gid('r' + ft + fc)}", f"{T}fromColumn: {q(ft)}.{q(fc)}", f"{T}toColumn: {q(tt)}.{q(tc)}", ""]

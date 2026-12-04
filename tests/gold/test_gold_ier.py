@@ -1,5 +1,6 @@
 """Gold IER (Phase 2) load on a tiny Silver database (no Docker, no Postgres)."""
 
+from datetime import date
 from pathlib import Path
 
 import duckdb
@@ -161,3 +162,20 @@ def test_powerbi_checks_pass_on_an_empty_warehouse(warehouse):
         con.execute(f"DELETE FROM {table}")
     con.close()
     ier.refresh_summary_tables()  # raises if a check misreads "no data" as a mismatch
+
+
+def test_powerbi_parquet_export(warehouse, monkeypatch):
+    monkeypatch.setenv("PHARMA_POWERBI_DIR", str(warehouse / "powerbi"))
+    _run_all()
+    first = ier.export_for_powerbi()
+    second = ier.export_for_powerbi()  # replaces the files of the first run, as a DAG rerun does
+    assert first == second and first["powerbi_copy"] == "copied"
+    expected = sorted(f"{v}.parquet" for v in ier.POWERBI_VIEWS)
+    for folder in (warehouse / "parquet" / "ier", warehouse / "powerbi" / "ier"):  # repo copy + Power BI copy
+        assert sorted(f.name for f in folder.iterdir()) == expected
+    con = duckdb.connect()
+    inventory = warehouse / "powerbi" / "ier" / "ier_inventory.parquet"
+    assert con.execute(f"SELECT COUNT(*) FROM '{inventory}'").fetchone()[0] == 2
+    # same columns and types as the view, so the Power BI model needs no change
+    first_day = con.execute(f"SELECT StockValueUSD, SnapshotDate FROM '{inventory}' ORDER BY 2").fetchone()
+    assert first_day == (196.0, date(2024, 1, 3))

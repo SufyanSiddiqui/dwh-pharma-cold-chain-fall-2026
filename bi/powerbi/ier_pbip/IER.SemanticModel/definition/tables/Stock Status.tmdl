@@ -44,7 +44,7 @@ table 'Stock Status'
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_stock_status"),
+				    Source = Parquet.Document(File.Contents(IERFolder & "ier_stock_status.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"InventoryStatusKey", Int64.Type}, {"StockStatus", type text}, {"ExpiryBucket", type text}, {"ExpiryBucketSort", Int64.Type}, {"FEFOCompliant", type text}, {"InventoryStatus", type text}})
 				in
 				    Typed

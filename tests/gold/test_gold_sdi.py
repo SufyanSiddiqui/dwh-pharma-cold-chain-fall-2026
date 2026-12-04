@@ -122,3 +122,17 @@ def test_queries_return_rows(warehouse):
     con.execute(f"ATTACH '{warehouse / 'gold.duckdb'}' AS gold (READ_ONLY)")
     for path in sorted((REPO / "sql/gold/sdi/queries").glob("*.sql")):
         assert con.execute(path.read_text()).fetchall(), path.name
+
+
+def test_powerbi_parquet_export(warehouse, monkeypatch):
+    monkeypatch.setenv("PHARMA_POWERBI_DIR", str(warehouse / "powerbi"))
+    _run_all()  # also (re)creates the gold.powerbi views
+    result = load.export_for_powerbi()
+    assert result["powerbi_copy"] == "copied" and result["rows"]["Sales"] == 2
+    expected = sorted(f"{v}.parquet" for v in load.POWERBI_VIEWS)
+    for folder in (warehouse / "parquet" / "sdi", warehouse / "powerbi" / "sdi"):  # repo copy + Power BI copy
+        assert sorted(f.name for f in folder.iterdir()) == expected
+    # the quoted view name works too ("Date" is a type name in DuckDB)
+    con = duckdb.connect()
+    date_file = warehouse / "powerbi" / "sdi" / "Date.parquet"
+    assert con.execute(f"SELECT COUNT(*) FROM '{date_file}'").fetchone()[0] == result["rows"]["Date"] > 0
