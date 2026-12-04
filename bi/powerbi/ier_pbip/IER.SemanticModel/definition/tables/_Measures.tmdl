@@ -2,7 +2,7 @@ table _Measures
 	lineageTag: ad0123a2-4681-5582-887e-a0dfbdeb2147
 
 	measure 'Stockout Risk %' =
-			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ) )
 			VAR positions = CALCULATETABLE (
 			    SUMMARIZE ( Inventory, Inventory[WarehouseKey], Inventory[MedicineKey], 'Stock Status'[StockStatus] ),
 			    Inventory[SnapshotDateKey] = d )
@@ -13,7 +13,7 @@ table _Measures
 		lineageTag: 74114544-7984-56bb-9d83-616765e9abf0
 
 	measure 'Near-Expiry Value' =
-			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ) )
 			RETURN CALCULATE ( SUM ( Inventory[StockValueUSD] ), Inventory[SnapshotDateKey] = d,
 			    KEEPFILTERS ( 'Stock Status'[ExpiryBucket] IN { "<=30 Days Critical", "31-60 Days Warning", "61-90 Days Watch" } ) )
 		formatString: $#,0

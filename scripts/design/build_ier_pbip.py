@@ -75,7 +75,7 @@ RELATIONSHIPS = [
 
 # The 5 measures. Stock is a snapshot, so the two stock measures read the LAST snapshot day in the
 # selected dates (the same day for every warehouse and medicine); FEFO and OTIF add up over the period.
-LATEST_DAY = "VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )"
+LATEST_DAY = "VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ) )"
 NEAR_EXPIRY = '{ "<=30 Days Critical", "31-60 Days Warning", "61-90 Days Watch" }'
 MEASURES = [
     ("Stockout Risk %",
