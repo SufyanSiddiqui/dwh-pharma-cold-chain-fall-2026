@@ -40,6 +40,80 @@ table _Measures
 		formatString: $#,0
 		lineageTag: 1550063d-8276-569f-bcbf-ec4eb0afd135
 
+	measure 'Stockout Change Text' =
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			VAR prevEnd = EOMONTH ( d, -1 )
+			VAR prev = CALCULATE ( [Stockout Risk %], REMOVEFILTERS ( 'Date' ), 'Date'[FullDate] <= prevEnd )
+			VAR chg = ( [Stockout Risk %] - prev ) * 100
+			RETURN IF ( ISBLANK ( prev ), "No earlier month", IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "0.0" ) & " pts vs " & FORMAT ( prevEnd, "d mmm" ) )
+		lineageTag: fbaada89-1469-58d2-b015-3f31f46d8c43
+
+	measure 'Near-Expiry Change Text' =
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			VAR prevEnd = EOMONTH ( d, -1 )
+			VAR prev = CALCULATE ( [Near-Expiry Value], REMOVEFILTERS ( 'Date' ), 'Date'[FullDate] <= prevEnd ) + 0
+			VAR chg = [Near-Expiry Value] + 0 - prev
+			RETURN IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "$#,0" ) & " vs " & FORMAT ( prevEnd, "d mmm" )
+		lineageTag: 2cdc0da6-79c5-552c-93e1-686aadf2d877
+
+	measure 'FEFO Change Text' =
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			VAR m = DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			VAR pm = EDATE ( m, -1 )
+			VAR lm = CALCULATE ( [FEFO Compliance %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+			VAR prev = CALCULATE ( [FEFO Compliance %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = pm )
+			VAR chg = ( lm - prev ) * 100
+			RETURN IF ( ISBLANK ( lm ) || ISBLANK ( prev ), "No earlier month", IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "0.0" ) & " pts" & " " & FORMAT ( m, "mmm" ) & " vs " & FORMAT ( pm, "mmm" ) )
+		lineageTag: eea33365-f408-53fc-a07b-10fd9bf7162c
+
+	measure 'OTIF Change Text' =
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			VAR m = DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			VAR pm = EDATE ( m, -1 )
+			VAR lm = CALCULATE ( [Replenishment OTIF %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+			VAR prev = CALCULATE ( [Replenishment OTIF %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = pm )
+			VAR chg = ( lm - prev ) * 100
+			RETURN IF ( ISBLANK ( lm ) || ISBLANK ( prev ), "No deliveries to compare", IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "0.0" ) & " pts" & " " & FORMAT ( m, "mmm" ) & " vs " & FORMAT ( pm, "mmm" ) )
+		lineageTag: 81c3ee4d-2d56-5696-ab52-402da950e0d7
+
+	measure 'Wastage Change Text' =
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			VAR m = DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			VAR pm = EDATE ( m, -1 )
+			VAR lm = CALCULATE ( SUM ( Inventory[WastageValueUSD] ), REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+			VAR prev = CALCULATE ( SUM ( Inventory[WastageValueUSD] ), REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = pm )
+			VAR chg = lm + 0 - ( prev + 0 )
+			RETURN IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "$#,0" ) & " " & FORMAT ( m, "mmm" ) & " vs " & FORMAT ( pm, "mmm" )
+		lineageTag: bf295fdb-836e-5e57-bc08-904a6ca2b47a
+
+	measure 'Stockout Color' =
+			VAR v = [Stockout Risk %]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v > 0.05, "#B42318", "#067647" ) )
+		lineageTag: 95823243-aaa9-54c7-91c1-c9a38b5bac7b
+
+	measure 'Near-Expiry Color' =
+			IF ( [Near-Expiry Value] > 25000, "#B42318", "#067647" )
+		lineageTag: 25c82c86-6c88-5356-ba4f-7b3801b20201
+
+	measure 'FEFO Color' =
+			VAR v = [FEFO Compliance %]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v < 0.95, "#B42318", "#067647" ) )
+		lineageTag: 8afc36c2-3fbf-5a59-822c-df86af2d9f36
+
+	measure 'OTIF Color' =
+			VAR v = [Replenishment OTIF %]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v < 0.96, "#B42318", "#067647" ) )
+		lineageTag: fd0c2e08-7faf-5f2b-ab43-9572d9df239c
+
+	measure 'Wastage Color' =
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			VAR m = DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			VAR pm = EDATE ( m, -1 )
+			VAR lm = CALCULATE ( SUM ( Inventory[WastageValueUSD] ), REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+			VAR prev = CALCULATE ( SUM ( Inventory[WastageValueUSD] ), REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = pm )
+			RETURN SWITCH ( TRUE (), lm + 0 > prev + 0, "#B42318", lm + 0 < prev + 0, "#067647", "#5B7083" )
+		lineageTag: ac71cd0b-fca9-5ff5-813d-ec44e55e518e
+
 	column Placeholder
 		dataType: string
 		isHidden
