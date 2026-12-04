@@ -62,7 +62,7 @@ Three summary tables (`agg_warehouse_daily_summary`, `agg_expiry_risk_matrix`, `
 
 ## 5. The dashboard
 
-<img src="../../bi/powerbi/BI_SS/IER-BI-2.png" alt="IER dashboard" width="100%">
+<img src="../../bi/screenshots/report/ier_refresh2.png" alt="IER dashboard" width="100%">
 
 **Model.** Power BI imports the star schema as it is: 2 facts (Inventory, Deliveries) and 5 dimensions (Date, Warehouse, Medicine, Stock Status, Shipment Profile), joined by 8 relationships. Every slicer filters every visual through these relationships.
 
@@ -101,8 +101,8 @@ Three summary tables (`agg_warehouse_daily_summary`, `agg_expiry_risk_matrix`, `
 | Refresh 2: 2026-02 | 28 Feb 2026 | 120,617 | 1,076 | 30.8% (▼ 4.4 pts) | $3,730 (▼ $9,044) |
 
 <table><tr>
-<td width="50%"><img src="../../bi/powerbi/BI_SS/IER-BI.png" width="100%"><br>Refresh 1: stock as of 31 Jan 2026</td>
-<td width="50%"><img src="../../bi/powerbi/BI_SS/IER-BI-2.png" width="100%"><br>Refresh 2: stock as of 28 Feb 2026</td>
+<td width="50%"><img src="../../bi/screenshots/report/ier_refresh1.png" width="100%"><br>Refresh 1: stock as of 31 Jan 2026</td>
+<td width="50%"><img src="../../bi/screenshots/report/ier_refresh2.png" width="100%"><br>Refresh 2: stock as of 28 Feb 2026</td>
 </tr></table>
 
 After refresh 2, "Stock as of" moved to 28 Feb, stockout risk turned from ▲ to ▼, near-expiry value fell as January's lots shipped or expired, and the top medicines changed from Montelukast and Celecoxib to Celecoxib and Empagliflozin. Each refresh only adds rows; re-running a month changes nothing. The demo video shows both refreshes.
