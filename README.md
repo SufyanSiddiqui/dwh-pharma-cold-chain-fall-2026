@@ -5,7 +5,7 @@ An automated data engineering pipeline that builds a data warehouse and BI dashb
 - **Orchestration:** Apache Airflow
 - **Source / ODS:** PostgreSQL (ingested files and stream events land here)
 - **Medallion layers:** Bronze, Silver and Gold, each its own DuckDB file
-- **Dashboards:** Grafana (data engineering metrics) and Superset (BI)
+- **Dashboards:** Grafana (data engineering metrics) and Power BI (BI, reading Parquet exports of Gold)
 - **Runtime:** everything runs in Docker
 
 Project requirements, design and decisions: [DWH Project.md](DWH%20Project.md).
@@ -21,6 +21,8 @@ Codebase and end-to-end data-flow map: [docs/PROJECT_MAP.md](docs/PROJECT_MAP.md
 **Phase 1 submission:** report [Phase.1.Report.pdf](docs/reports/Phase.1.Report.pdf) (source: [Phase.1.Report.md](docs/reports/Phase.1.Report.md)) · SDI design workbook [SDI.Excel.xlsx](SDI.Excel.xlsx) · [Phase 1A demo video](https://drive.google.com/file/d/1cIvHm5eInF3dg93vvCPZ4bV8Q53eEAYK/view?usp=drive_link)
 
 **Phase 1 BI submission:** report [Phase.1.BI.Report.pdf](docs/reports/Phase.1.BI.Report.pdf) (source: [Phase.1.BI.Report.md](docs/reports/Phase.1.BI.Report.md)) · BI workbook [SDI.Excel.BI.xlsx](SDI.Excel.BI.xlsx) · Power BI dashboard [SDI_Final.pbix](bi/powerbi/pbip/SDI_Final.pbix) · Phase 1 BI demo video: TODO add link
+
+**Phase 2 submission (Inventory, Expiry & Replenishment):** report [Phase.2.Report.pdf](docs/reports/Phase.2.Report.pdf) (source: [Phase.2.Report.md](docs/reports/Phase.2.Report.md)) · design workbook [IER.Excel.xlsx](IER.Excel.xlsx) · BI workbook [IER.Excel.BI_P2.xlsx](IER.Excel.BI_P2.xlsx) · star schema [phase2_ier_star_schema.png](docs/diagrams/phase2_ier_star_schema.png) · Power BI dashboard [IER.pbip](bi/powerbi/ier_pbip/IER.pbip) · Phase 2 demo video: TODO add link
 
 ![Architecture](docs/diagrams/architecture.svg)
 
