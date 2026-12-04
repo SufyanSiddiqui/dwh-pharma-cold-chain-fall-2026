@@ -51,3 +51,4 @@ table Deliveries
 				    Typed = Table.TransformColumnTypes(Source, {{"DeliveryDateKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"MedicineKey", Int64.Type}, {"ShipmentProfileKey", Int64.Type}, {"ShippedPacks", Int64.Type}, {"ReceivedPacks", Int64.Type}})
 				in
 				    Typed
+

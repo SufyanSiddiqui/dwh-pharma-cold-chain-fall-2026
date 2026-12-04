@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "slicerWarehouse",
   "position": {
-    "x": 490,
-    "y": 58,
+    "x": 489.90818087676905,
+    "y": 77.939937866758711,
     "z": 5000,
-    "width": 220,
-    "height": 62,
+    "height": 73.168104936140836,
+    "width": 219.50431480842249,
     "tabOrder": 5000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Warehouse.Warehouse",
-              "nativeQueryRef": "Warehouse"
+              "nativeQueryRef": "Warehouse",
+              "active": true
             }
           ]
         }

@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1217.3948890126667,
+            "y": 264.34961252892066
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "ad0123a2-4681-5582-887e-a0dfbdeb2147",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 412.92692840254358,
+            "y": 202.26695088500742
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "524d7c36-c01f-50d8-a6b5-e7deb4a8d840",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 125.91946662289251,
+            "y": 103.63979797107942
+          },
+          "nodeIndex": "Deliveries",
+          "nodeLineageTag": "6e178201-0f82-5740-ae5e-fe8c97491193",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 983.39488901266668,
+            "y": 314.29804823801419
+          },
+          "nodeIndex": "Inventory",
+          "nodeLineageTag": "ee1d96e3-72d4-56af-8a47-6f34cdc4ab35",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 412.9707207550403,
+            "y": -50
+          },
+          "nodeIndex": "Medicine",
+          "nodeLineageTag": "e057c0ef-f7bc-53c7-8505-00d523cae7cc",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 378.94526300768524
+          },
+          "nodeIndex": "Shipment Profile",
+          "nodeLineageTag": "1fe98b30-5621-5e5b-8b72-7f284d8145ac",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 697.35172962945421,
+            "y": 258.71397888488423
+          },
+          "nodeIndex": "Stock Status",
+          "nodeLineageTag": "563ea32c-56f5-5d36-9418-0d15a235c985",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 370.39624744525076,
+            "y": 502.69922505784132
+          },
+          "nodeIndex": "Warehouse",
+          "nodeLineageTag": "0c5ad35c-8d6f-5670-86e5-7823992674f9",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

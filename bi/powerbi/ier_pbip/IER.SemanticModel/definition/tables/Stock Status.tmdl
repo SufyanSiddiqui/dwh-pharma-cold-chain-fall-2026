@@ -48,3 +48,4 @@ table 'Stock Status'
 				    Typed = Table.TransformColumnTypes(Source, {{"InventoryStatusKey", Int64.Type}, {"StockStatus", type text}, {"ExpiryBucket", type text}, {"ExpiryBucketSort", Int64.Type}, {"FEFOCompliant", type text}, {"InventoryStatus", type text}})
 				in
 				    Typed
+

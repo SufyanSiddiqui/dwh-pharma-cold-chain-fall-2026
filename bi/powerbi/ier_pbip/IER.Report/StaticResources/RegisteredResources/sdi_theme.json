@@ -1,6 +1,13 @@
 {
   "name": "Pharma DWH - SDI",
-  "dataColors": ["#5B7083", "#2E6FB7", "#9AA8B6", "#1D4E89", "#C5CED8", "#7A8B9C"],
+  "dataColors": [
+    "#5B7083",
+    "#2E6FB7",
+    "#9AA8B6",
+    "#1D4E89",
+    "#C5CED8",
+    "#7A8B9C"
+  ],
   "background": "#FFFFFF",
   "foreground": "#1D2939",
   "tableAccent": "#2E6FB7",

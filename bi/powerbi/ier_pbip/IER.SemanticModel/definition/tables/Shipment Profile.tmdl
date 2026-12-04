@@ -40,3 +40,4 @@ table 'Shipment Profile'
 				    Typed = Table.TransformColumnTypes(Source, {{"ShipmentProfileKey", Int64.Type}, {"TransportMode", type text}, {"OnTime", type text}, {"InFull", type text}, {"OTIF", type text}})
 				in
 				    Typed
+

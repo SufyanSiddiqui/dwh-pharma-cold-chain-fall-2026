@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "lineFefoOtif",
   "position": {
-    "x": 646,
-    "y": 228,
+    "x": 644.19744563341385,
+    "y": 259.26958923023818,
     "z": 15000,
-    "width": 618,
     "height": 236,
+    "width": 618,
     "tabOrder": 15000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "Date.MonthStartDate",
               "nativeQueryRef": "MonthStartDate",
+              "active": true,
               "displayName": "Month"
             }
           ]

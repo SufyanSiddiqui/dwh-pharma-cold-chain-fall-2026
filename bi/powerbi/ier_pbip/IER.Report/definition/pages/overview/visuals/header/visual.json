@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "header",
   "position": {
-    "x": 16,
-    "y": 6,
+    "x": 15.906109768726267,
+    "y": 6.3624439074905066,
     "z": 1000,
-    "width": 900,
-    "height": 48,
+    "height": 71.5774939592682,
+    "width": 900.28581290990678,
     "tabOrder": 1000
   },
   "visual": {
@@ -21,9 +21,9 @@
                   {
                     "value": "Inventory, Expiry & Replenishment: where will we run short or let stock expire?",
                     "textStyle": {
+                      "fontWeight": "bold",
                       "fontSize": "17pt",
-                      "color": "#1D2939",
-                      "fontWeight": "bold"
+                      "color": "#1d2939"
                     }
                   }
                 ]
@@ -34,7 +34,7 @@
                     "value": "Stock cards and stock bars show the last snapshot day of the selected dates; FEFO, OTIF and wastage cover the whole period.",
                     "textStyle": {
                       "fontSize": "10pt",
-                      "color": "#5B7083"
+                      "color": "#5b7083"
                     }
                   }
                 ]

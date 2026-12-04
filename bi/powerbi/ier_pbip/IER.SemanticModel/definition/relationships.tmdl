@@ -29,3 +29,4 @@ relationship bde85c44-b10a-5ce9-b691-53ba432c6120
 relationship 24904263-a79c-572f-8032-eda6eae07ec7
 	fromColumn: Deliveries.ShipmentProfileKey
 	toColumn: 'Shipment Profile'.ShipmentProfileKey
+

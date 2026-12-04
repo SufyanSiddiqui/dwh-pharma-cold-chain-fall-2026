@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "barExpiryWarehouse",
   "position": {
-    "x": 436,
-    "y": 476,
+    "x": 439.00862961684493,
+    "y": 496.27062478425955,
     "z": 17000,
-    "width": 408,
-    "height": 236,
+    "height": 216.32309285467724,
+    "width": 405.60579910251982,
     "tabOrder": 17000
   },
   "visual": {
@@ -27,7 +27,26 @@
                 }
               },
               "queryRef": "Warehouse.Warehouse",
-              "nativeQueryRef": "Warehouse"
+              "nativeQueryRef": "Warehouse",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Stock Status"
+                    }
+                  },
+                  "Property": "ExpiryBucket"
+                }
+              },
+              "queryRef": "Stock Status.ExpiryBucket",
+              "nativeQueryRef": "ExpiryBucket"
             }
           ]
         },
@@ -47,24 +66,6 @@
               "queryRef": "_Measures.Near-Expiry Value",
               "nativeQueryRef": "Near-Expiry Value",
               "displayName": "Near-expiry value"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Stock Status"
-                    }
-                  },
-                  "Property": "ExpiryBucket"
-                }
-              },
-              "queryRef": "Stock Status.ExpiryBucket",
-              "nativeQueryRef": "ExpiryBucket"
             }
           ]
         }

@@ -6,6 +6,10 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
+annotation PBI_QueryOrder = ["_Measures","Inventory","Deliveries","Date","Warehouse","Medicine","Stock Status","Shipment Profile","GoldConnection"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
 ref table _Measures
 ref table Inventory
 ref table Deliveries
@@ -14,4 +18,6 @@ ref table Warehouse
 ref table Medicine
 ref table 'Stock Status'
 ref table 'Shipment Profile'
-ref expression GoldConnection
+
+ref cultureInfo en-US
+

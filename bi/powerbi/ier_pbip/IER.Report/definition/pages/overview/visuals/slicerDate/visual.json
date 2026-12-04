@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "slicerDate",
   "position": {
-    "x": 16,
-    "y": 58,
+    "x": 15.906109768726267,
+    "y": 77.939937866758726,
     "z": 3000,
-    "width": 280,
-    "height": 62,
+    "height": 69.986882982395571,
+    "width": 279.94753192958228,
     "tabOrder": 3000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Date.FullDate",
-              "nativeQueryRef": "FullDate"
+              "nativeQueryRef": "FullDate",
+              "active": true
             }
           ]
         }

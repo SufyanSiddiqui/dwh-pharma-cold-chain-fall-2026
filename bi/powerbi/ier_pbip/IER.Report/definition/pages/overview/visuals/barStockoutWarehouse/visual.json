@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "barStockoutWarehouse",
   "position": {
-    "x": 16,
-    "y": 476,
+    "x": 15.906109768726267,
+    "y": 496.27062478425955,
     "z": 16000,
-    "width": 408,
-    "height": 236,
+    "height": 216.32309285467724,
+    "width": 408.78702105626508,
     "tabOrder": 16000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Warehouse.Warehouse",
-              "nativeQueryRef": "Warehouse"
+              "nativeQueryRef": "Warehouse",
+              "active": true
             }
           ]
         },

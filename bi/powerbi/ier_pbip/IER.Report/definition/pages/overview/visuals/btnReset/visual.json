@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "btnReset",
   "position": {
-    "x": 1154,
-    "y": 78,
+    "x": 1127.7431826026923,
+    "y": 97.027269589230229,
     "z": 8000,
-    "width": 110,
     "height": 34,
+    "width": 110,
     "tabOrder": 8000
   },
   "visual": {
@@ -133,7 +133,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "visualLink": [
         {
@@ -181,6 +180,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }
