@@ -47,4 +47,7 @@ Pharma.Dataset.Link.txt
 
 # --- OS / Office ---
 .DS_Store
+# Windows metadata that shows up as 'name:stream' files when copied into WSL
+*.ses
+*:Zone.Identifier
 ~$*
