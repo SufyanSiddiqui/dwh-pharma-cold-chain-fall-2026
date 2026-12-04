@@ -131,8 +131,9 @@ POWERBI_CHECKS |= {
                     JOIN gold.powerbi.ier_stock_status AS s USING (InventoryStatusKey)
                     WHERE i.SnapshotDateKey = (SELECT k FROM latest))
            SELECT COUNT(*) FROM (
+               -- NULLIF: with no inventory yet, 0 / 0 is NaN in DuckDB, which never matches the summary's NULL
                SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE StockStatus IN ('Stockout', 'Low Stock - Stockout Risk'))
-                            / COUNT(*), 1) AS pct FROM positions)
+                            / NULLIF(COUNT(*), 0), 1) AS pct FROM positions)
            WHERE pct IS DISTINCT FROM (
                SELECT ROUND(100.0 * SUM(StockoutRiskPositions) / SUM(Positions), 1)
                FROM gold.agg_warehouse_daily_summary

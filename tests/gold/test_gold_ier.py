@@ -152,3 +152,12 @@ def test_powerbi_views_form_a_star_schema(warehouse):
         # the column-type check reads duckdb_columns(), so it must see the views
         assert con.execute("""SELECT COUNT(DISTINCT table_name) FROM duckdb_columns()
                               WHERE schema_name = 'powerbi' AND starts_with(table_name, 'ier_')""").fetchone()[0] == 7
+
+
+def test_powerbi_checks_pass_on_an_empty_warehouse(warehouse):
+    _run_all()
+    con = duckdb.connect(str(warehouse / "gold.duckdb"))
+    for table in ier.FACTS:
+        con.execute(f"DELETE FROM {table}")
+    con.close()
+    ier.refresh_summary_tables()  # raises if a check misreads "no data" as a mismatch
