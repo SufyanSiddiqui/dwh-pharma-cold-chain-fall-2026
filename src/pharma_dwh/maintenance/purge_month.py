@@ -163,7 +163,7 @@ def refresh_gold_summaries() -> None:
     finally:
         connection.close()
     if phase2:
-        ier.refresh_summary_tables()  # Phase 2 summaries + Power BI tables, with their checks
+        ier.refresh_summary_tables()  # Phase 2 summaries + Power BI views, with their checks
 
 
 def batch_ids(pg, names: dict[str, str]) -> list[str]:

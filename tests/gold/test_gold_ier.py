@@ -130,14 +130,25 @@ def test_queries_return_rows(warehouse):
         assert con.execute(path.read_text()).fetchall(), path.name
 
 
-def test_powerbi_tables_are_ready_for_visuals(warehouse):
+def test_powerbi_views_form_a_star_schema(warehouse):
     _run_all()  # refresh_summary_tables also runs the Power BI checks and fails on any problem
     with _gold(warehouse) as con:
-        card = con.execute("""SELECT StockoutRiskText, StockoutRiskColor, FEFOComplianceText, ReplenishmentOTIFText,
-                                     NearExpiryValueText FROM powerbi.ier_kpi_cards""").fetchall()
-        # 90 packs closing vs 40 safety stock -> not at risk; the one shipped lot was FEFO; the one delivery was OTIF
-        assert card == [("0.0%", "#15803D", "100.0%", "100.0%", "$0")]
-        # every warehouse gets all 4 statuses and all 3 expiry buckets, so the bars never miss a series
-        assert con.execute("SELECT COUNT(*) FROM powerbi.ier_stock_status_by_warehouse").fetchone()[0] == 4
-        assert con.execute("SELECT COUNT(*) FROM powerbi.ier_expiry_value_by_warehouse").fetchone()[0] == 3
-        assert con.execute("SELECT COUNT(*) FROM powerbi.ier_action_list").fetchone()[0] == 0
+        # every fact row joins every dimension, as the Power BI relationships will
+        rows = con.execute("""
+            SELECT d.FullDate, w.Region, m.StorageType, s.ExpiryBucket, i.ClosingPacks, i.StockValueUSD
+            FROM powerbi.ier_inventory AS i
+            JOIN powerbi.ier_date AS d ON d.DateKey = i.SnapshotDateKey
+            JOIN powerbi.ier_warehouse AS w USING (WarehouseKey)
+            JOIN powerbi.ier_medicine AS m USING (MedicineKey)
+            JOIN powerbi.ier_stock_status AS s USING (InventoryStatusKey)
+            ORDER BY d.FullDate""").fetchall()
+        assert [r[1:] for r in rows] == [("South", "Cold chain", ">90 Days Safe", 98, 196.0),
+                                         ("South", "Cold chain", ">90 Days Safe", 90, 180.0)]
+        otif = con.execute("""SELECT p.OTIF FROM powerbi.ier_deliveries
+                              JOIN powerbi.ier_shipment_profile AS p USING (ShipmentProfileKey)""").fetchall()
+        assert otif == [("Yes",)]
+        # the date dimension covers both facts: snapshots on 3-4 Jan, delivery on 3 Jan
+        assert con.execute("SELECT MIN(DateKey), MAX(DateKey) FROM powerbi.ier_date").fetchone() == (20240103, 20240104)
+        # the column-type check reads duckdb_columns(), so it must see the views
+        assert con.execute("""SELECT COUNT(DISTINCT table_name) FROM duckdb_columns()
+                              WHERE schema_name = 'powerbi' AND starts_with(table_name, 'ier_')""").fetchone()[0] == 7

@@ -1,0 +1,31 @@
+relationship d023cfc2-df7d-5299-a2fd-cd12bf1905d0
+	fromColumn: Inventory.SnapshotDateKey
+	toColumn: Date.DateKey
+
+relationship 777f8044-9e48-55cd-89f7-d26bd559c418
+	fromColumn: Inventory.WarehouseKey
+	toColumn: Warehouse.WarehouseKey
+
+relationship c2b34b5f-42c2-5dda-bc59-9ac3a6a50ec6
+	fromColumn: Inventory.MedicineKey
+	toColumn: Medicine.MedicineKey
+
+relationship afc47615-a044-55dd-b027-547548b882b0
+	fromColumn: Inventory.InventoryStatusKey
+	toColumn: 'Stock Status'.InventoryStatusKey
+
+relationship a93b38b4-803c-5bac-ac4f-23af19ae4d22
+	fromColumn: Deliveries.DeliveryDateKey
+	toColumn: Date.DateKey
+
+relationship 9df61a7b-7682-5e22-8e38-5e6f09ab5dfd
+	fromColumn: Deliveries.WarehouseKey
+	toColumn: Warehouse.WarehouseKey
+
+relationship bde85c44-b10a-5ce9-b691-53ba432c6120
+	fromColumn: Deliveries.MedicineKey
+	toColumn: Medicine.MedicineKey
+
+relationship 24904263-a79c-572f-8032-eda6eae07ec7
+	fromColumn: Deliveries.ShipmentProfileKey
+	toColumn: 'Shipment Profile'.ShipmentProfileKey

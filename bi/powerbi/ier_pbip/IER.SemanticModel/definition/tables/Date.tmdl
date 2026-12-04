@@ -1,0 +1,59 @@
+table Date
+	lineageTag: 524d7c36-c01f-50d8-a6b5-e7deb4a8d840
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 4fd25d41-959a-52ee-8c2d-3d0967f62c9a
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column FullDate
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 7cdba385-a367-56e8-90da-2aba57fb0a4a
+		summarizeBy: none
+		sourceColumn: FullDate
+
+	column MonthStartDate
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 8cf1e40c-a84d-54a4-b531-2260385c392b
+		summarizeBy: none
+		sourceColumn: MonthStartDate
+
+	column YearMonth
+		dataType: string
+		lineageTag: 183a8a23-a056-51cb-a803-bb243d95a8a2
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+	column MonthNum
+		dataType: int64
+		isHidden
+		lineageTag: 350c2d45-4e33-53e2-9e70-a6feee7d80ca
+		summarizeBy: none
+		sourceColumn: MonthNum
+
+	column MonthName
+		dataType: string
+		lineageTag: 2f651312-ba28-526a-a018-6e9fb7b64ca6
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNum
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 9a85d905-ba27-5dc8-b786-b289bdacbc01
+		summarizeBy: none
+		sourceColumn: Year
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_date"),
+				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"FullDate", type datetime}, {"MonthStartDate", type datetime}, {"YearMonth", type text}, {"MonthNum", Int64.Type}, {"MonthName", type text}, {"Year", Int64.Type}})
+				in
+				    Typed

@@ -1,0 +1,42 @@
+table Medicine
+	lineageTag: e057c0ef-f7bc-53c7-8505-00d523cae7cc
+
+	column MedicineKey
+		dataType: int64
+		isHidden
+		lineageTag: eb696010-fd53-59f1-bbe6-f8cf36c3d1c3
+		summarizeBy: none
+		sourceColumn: MedicineKey
+
+	column Medicine
+		dataType: string
+		lineageTag: 6ea9ea51-645e-5aaf-9140-db958422d2b3
+		summarizeBy: none
+		sourceColumn: Medicine
+
+	column TherapeuticClass
+		dataType: string
+		lineageTag: cb4034b0-3c90-5b38-b187-a045a511f0b3
+		summarizeBy: none
+		sourceColumn: TherapeuticClass
+
+	column DiseaseCategory
+		dataType: string
+		lineageTag: 2a2e7b28-a869-5d9b-bac8-06986024ca28
+		summarizeBy: none
+		sourceColumn: DiseaseCategory
+
+	column StorageType
+		dataType: string
+		lineageTag: 80f3cc1c-00ac-5f68-835c-955244abefe1
+		summarizeBy: none
+		sourceColumn: StorageType
+
+	partition Medicine = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_medicine"),
+				    Typed = Table.TransformColumnTypes(Source, {{"MedicineKey", Int64.Type}, {"Medicine", type text}, {"TherapeuticClass", type text}, {"DiseaseCategory", type text}, {"StorageType", type text}})
+				in
+				    Typed

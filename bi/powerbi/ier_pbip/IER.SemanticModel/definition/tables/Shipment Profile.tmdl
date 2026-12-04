@@ -1,0 +1,42 @@
+table 'Shipment Profile'
+	lineageTag: 1fe98b30-5621-5e5b-8b72-7f284d8145ac
+
+	column ShipmentProfileKey
+		dataType: int64
+		isHidden
+		lineageTag: 0f4953af-7aba-5c91-9f32-96cd5381aeb3
+		summarizeBy: none
+		sourceColumn: ShipmentProfileKey
+
+	column TransportMode
+		dataType: string
+		lineageTag: 569607a8-2a29-5f03-a6a0-547d9296a9cb
+		summarizeBy: none
+		sourceColumn: TransportMode
+
+	column OnTime
+		dataType: string
+		lineageTag: 0c246126-5412-5a57-81fa-29cd01e430dd
+		summarizeBy: none
+		sourceColumn: OnTime
+
+	column InFull
+		dataType: string
+		lineageTag: 15c4eae8-e51c-5b7e-bcdd-d0d4ac9aa71c
+		summarizeBy: none
+		sourceColumn: InFull
+
+	column OTIF
+		dataType: string
+		lineageTag: d4de8861-7c4b-5806-a2d9-87e892823add
+		summarizeBy: none
+		sourceColumn: OTIF
+
+	partition 'Shipment Profile' = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_shipment_profile"),
+				    Typed = Table.TransformColumnTypes(Source, {{"ShipmentProfileKey", Int64.Type}, {"TransportMode", type text}, {"OnTime", type text}, {"InFull", type text}, {"OTIF", type text}})
+				in
+				    Typed

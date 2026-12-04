@@ -1,0 +1,50 @@
+table 'Stock Status'
+	lineageTag: 563ea32c-56f5-5d36-9418-0d15a235c985
+
+	column InventoryStatusKey
+		dataType: int64
+		isHidden
+		lineageTag: 000b5c38-6f80-5d6b-bcbf-aa05f6ae295c
+		summarizeBy: none
+		sourceColumn: InventoryStatusKey
+
+	column StockStatus
+		dataType: string
+		lineageTag: c030fe40-4e3a-5bd0-a035-997cc789fff6
+		summarizeBy: none
+		sourceColumn: StockStatus
+
+	column ExpiryBucket
+		dataType: string
+		lineageTag: 6ac0215e-8df3-50fa-b505-90654e6e9034
+		summarizeBy: none
+		sourceColumn: ExpiryBucket
+		sortByColumn: ExpiryBucketSort
+
+	column ExpiryBucketSort
+		dataType: int64
+		isHidden
+		lineageTag: 3f0a6008-31c2-523e-bd25-7bf32500b72f
+		summarizeBy: none
+		sourceColumn: ExpiryBucketSort
+
+	column FEFOCompliant
+		dataType: string
+		lineageTag: 1b4bc469-1905-5ba3-a3f7-3a8ba32f4e6b
+		summarizeBy: none
+		sourceColumn: FEFOCompliant
+
+	column InventoryStatus
+		dataType: string
+		lineageTag: 79cdd629-960a-5e5f-bbfc-02ef424b865f
+		summarizeBy: none
+		sourceColumn: InventoryStatus
+
+	partition 'Stock Status' = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_stock_status"),
+				    Typed = Table.TransformColumnTypes(Source, {{"InventoryStatusKey", Int64.Type}, {"StockStatus", type text}, {"ExpiryBucket", type text}, {"ExpiryBucketSort", Int64.Type}, {"FEFOCompliant", type text}, {"InventoryStatus", type text}})
+				in
+				    Typed

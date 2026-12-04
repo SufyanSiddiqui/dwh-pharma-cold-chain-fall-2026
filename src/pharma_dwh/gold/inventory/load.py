@@ -94,60 +94,79 @@ def validate() -> dict[str, int]:
     return results
 
 
-POWERBI_TABLES = ("ier_kpi_cards", "ier_stock_status_by_warehouse", "ier_expiry_value_by_warehouse", "ier_action_list")
-# The report has no DAX, so these tables must be exactly right.
+POWERBI_VIEWS = ("ier_inventory", "ier_deliveries", "ier_date", "ier_warehouse", "ier_medicine",
+                 "ier_stock_status", "ier_shipment_profile")
+# Each fact key must find its dimension row, or Power BI shows a blank member and the slicers miss rows.
+_KEY_LOOKUPS = [("ier_inventory", "SnapshotDateKey", "ier_date", "DateKey"),
+                ("ier_inventory", "WarehouseKey", "ier_warehouse", "WarehouseKey"),
+                ("ier_inventory", "MedicineKey", "ier_medicine", "MedicineKey"),
+                ("ier_inventory", "InventoryStatusKey", "ier_stock_status", "InventoryStatusKey"),
+                ("ier_deliveries", "DeliveryDateKey", "ier_date", "DateKey"),
+                ("ier_deliveries", "WarehouseKey", "ier_warehouse", "WarehouseKey"),
+                ("ier_deliveries", "MedicineKey", "ier_medicine", "MedicineKey"),
+                ("ier_deliveries", "ShipmentProfileKey", "ier_shipment_profile", "ShipmentProfileKey")]
 POWERBI_CHECKS = {
-    "ier_kpi_cards: not exactly one row":
-        "SELECT ABS(COUNT(*) - 1) FROM gold.powerbi.ier_kpi_cards",
-    "ier_stock_status_by_warehouse: shares of a warehouse do not add up to 100%":
-        """SELECT COUNT(*) FROM (
-               SELECT Warehouse, SUM(SharePct) AS total, SUM(Positions) AS positions
-               FROM gold.powerbi.ier_stock_status_by_warehouse GROUP BY Warehouse)
-           WHERE positions > 0 AND ABS(total - 100) > 0.3""",
-    "ier_expiry_value_by_warehouse: total differs from the near-expiry KPI card":
-        """SELECT COUNT(*) FROM gold.powerbi.ier_kpi_cards
-           WHERE ABS(NearExpiryValueUSD - (SELECT SUM(AtRiskValueUSD) FROM gold.powerbi.ier_expiry_value_by_warehouse)) > 0.05""",
-    "ier_action_list: positions below safety stock differ from the stockout-risk KPI card":
-        """SELECT COUNT(*) FROM gold.powerbi.ier_kpi_cards
-           WHERE StockoutRiskPct IS DISTINCT FROM (
-               SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE a.Priority <= 2)
-                            / (SELECT SUM(Positions) FROM gold.powerbi.ier_stock_status_by_warehouse), 1)
-               FROM gold.powerbi.ier_action_list AS a)""",
+    f"{fact}.{key} without a row in {dim}":
+        f"SELECT COUNT(*) FROM gold.powerbi.{fact} WHERE {key} NOT IN (SELECT {dim_key} FROM gold.powerbi.{dim})"
+    for fact, key, dim, dim_key in _KEY_LOOKUPS
+}
+POWERBI_CHECKS |= {
+    "dimension keys that are not unique (a relationship needs one row per key)":
+        """SELECT (SELECT COUNT(*) - COUNT(DISTINCT DateKey) FROM gold.powerbi.ier_date)
+                + (SELECT COUNT(*) - COUNT(DISTINCT WarehouseKey) FROM gold.powerbi.ier_warehouse)
+                + (SELECT COUNT(*) - COUNT(DISTINCT MedicineKey) FROM gold.powerbi.ier_medicine)
+                + (SELECT COUNT(*) - COUNT(DISTINCT InventoryStatusKey) FROM gold.powerbi.ier_stock_status)
+                + (SELECT COUNT(*) - COUNT(DISTINCT ShipmentProfileKey) FROM gold.powerbi.ier_shipment_profile)""",
     "Power BI column types other than text, whole number, double, date or timestamp (ODBC turns them into text)":
         """SELECT COUNT(*) FROM duckdb_columns()
            WHERE database_name = 'gold' AND schema_name = 'powerbi' AND starts_with(table_name, 'ier_')
              AND data_type NOT IN ('VARCHAR', 'BIGINT', 'INTEGER', 'DOUBLE', 'DATE', 'TIMESTAMP')""",
-    # cross-checks against the summary tables, which are built by separate SQL
-    "ier_kpi_cards: stockout risk differs from agg_warehouse_daily_summary":
-        """SELECT COUNT(*) FROM gold.powerbi.ier_kpi_cards
-           WHERE StockoutRiskPct IS DISTINCT FROM (
+    # The same rules as the report's Stockout Risk % and Near-Expiry Value measures (latest day, no filters),
+    # cross-checked against the summary tables, which are built by separate SQL.
+    "stockout risk from the views differs from agg_warehouse_daily_summary":
+        """WITH latest AS (SELECT MAX(SnapshotDateKey) AS k FROM gold.powerbi.ier_inventory),
+                positions AS (
+                    SELECT DISTINCT i.WarehouseKey, i.MedicineKey, s.StockStatus
+                    FROM gold.powerbi.ier_inventory AS i
+                    JOIN gold.powerbi.ier_stock_status AS s USING (InventoryStatusKey)
+                    WHERE i.SnapshotDateKey = (SELECT k FROM latest))
+           SELECT COUNT(*) FROM (
+               SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE StockStatus IN ('Stockout', 'Low Stock - Stockout Risk'))
+                            / COUNT(*), 1) AS pct FROM positions)
+           WHERE pct IS DISTINCT FROM (
                SELECT ROUND(100.0 * SUM(StockoutRiskPositions) / SUM(Positions), 1)
                FROM gold.agg_warehouse_daily_summary
-               WHERE SnapshotDateKey = (SELECT MAX(SnapshotDateKey) FROM gold.agg_warehouse_daily_summary))""",
-    "ier_kpi_cards: near-expiry value differs from agg_expiry_risk_matrix":
-        """SELECT COUNT(*) FROM gold.powerbi.ier_kpi_cards
-           WHERE ABS(NearExpiryValueUSD - (
+               WHERE SnapshotDateKey = (SELECT k FROM latest))""",
+    "near-expiry value from the views differs from agg_expiry_risk_matrix":
+        """WITH latest AS (SELECT MAX(SnapshotDateKey) AS k FROM gold.powerbi.ier_inventory)
+           SELECT COUNT(*) FROM (
+               SELECT COALESCE(SUM(i.StockValueUSD), 0) AS usd
+               FROM gold.powerbi.ier_inventory AS i
+               JOIN gold.powerbi.ier_stock_status AS s USING (InventoryStatusKey)
+               WHERE i.SnapshotDateKey = (SELECT k FROM latest)
+                 AND s.ExpiryBucket IN ('<=30 Days Critical', '31-60 Days Warning', '61-90 Days Watch'))
+           WHERE ABS(usd - (
                SELECT COALESCE(SUM(AtRiskMfgCostUSD), 0) FROM gold.agg_expiry_risk_matrix
                WHERE ExpiryRiskBucket IN ('<=30 Days Critical', '31-60 Days Warning', '61-90 Days Watch')
-                 AND SnapshotDateKey = (SELECT MAX(SnapshotDateKey) FROM gold.agg_expiry_risk_matrix))) > 0.05""",
+                 AND SnapshotDateKey = (SELECT k FROM latest))) > 0.05""",
 }
 
 
 def refresh_summary_tables() -> dict[str, int]:
-    """Rebuild the summary tables and the Power BI tables (one per visual), then check the Power BI tables."""
+    """Rebuild the summary tables and the Power BI star-schema views, then check the views."""
     connection = connect(attach_silver=False)
     try:
         _run_sql_file(connection, "gold/optimization/02_ier_summary_tables.sql")
-        _run_sql_file(connection, "gold/powerbi/02_ier_powerbi_tables.sql")
+        _run_sql_file(connection, "gold/powerbi/02_ier_powerbi_views.sql")
         tables = ("agg_warehouse_daily_summary", "agg_expiry_risk_matrix", "agg_fefo_replenishment_month")
         counts = {t: _count(connection, f"gold.{t}") for t in tables}
-        counts |= {t: _count(connection, f"gold.powerbi.{t}") for t in POWERBI_TABLES}
+        counts |= {v: _count(connection, f"gold.powerbi.{v}") for v in POWERBI_VIEWS}
         failed = {name: n for name, sql in POWERBI_CHECKS.items() if (n := connection.execute(sql).fetchone()[0])}
     finally:
         connection.close()
-    LOGGER.info("Phase 2 summary and Power BI tables: %s", counts)
+    LOGGER.info("Phase 2 summary tables and Power BI views: %s", counts)
     if failed:
-        raise ValueError(f"Power BI table checks failed: {failed}")
+        raise ValueError(f"Power BI view checks failed: {failed}")
     return counts
 
 

@@ -1,0 +1,42 @@
+table Warehouse
+	lineageTag: 0c5ad35c-8d6f-5670-86e5-7823992674f9
+
+	column WarehouseKey
+		dataType: int64
+		isHidden
+		lineageTag: baa768d8-0080-5ede-ab19-18ad34196c44
+		summarizeBy: none
+		sourceColumn: WarehouseKey
+
+	column Warehouse
+		dataType: string
+		lineageTag: 1e3b37ca-295c-59d2-8610-6f95eb5c67ca
+		summarizeBy: none
+		sourceColumn: Warehouse
+
+	column City
+		dataType: string
+		lineageTag: c4547e62-03cf-5e3f-bf7d-fc3a94375bfe
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: 161ba78e-6a88-5476-87a6-f7a6d3c92c60
+		summarizeBy: none
+		sourceColumn: State
+
+	column Region
+		dataType: string
+		lineageTag: 67b0803b-d243-5be0-9a05-b7a446bd7025
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Warehouse = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_warehouse"),
+				    Typed = Table.TransformColumnTypes(Source, {{"WarehouseKey", Int64.Type}, {"Warehouse", type text}, {"City", type text}, {"State", type text}, {"Region", type text}})
+				in
+				    Typed

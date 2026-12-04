@@ -1,0 +1,53 @@
+table Deliveries
+	lineageTag: 6e178201-0f82-5740-ae5e-fe8c97491193
+
+	column DeliveryDateKey
+		dataType: int64
+		isHidden
+		lineageTag: ca8936f7-9ad3-51ac-9a2b-12f67e1c8192
+		summarizeBy: none
+		sourceColumn: DeliveryDateKey
+
+	column WarehouseKey
+		dataType: int64
+		isHidden
+		lineageTag: a3a4f9dc-5711-5d4f-88fe-06571e8e8d87
+		summarizeBy: none
+		sourceColumn: WarehouseKey
+
+	column MedicineKey
+		dataType: int64
+		isHidden
+		lineageTag: 06e04f88-34aa-5f4d-8aa7-5db059cd640e
+		summarizeBy: none
+		sourceColumn: MedicineKey
+
+	column ShipmentProfileKey
+		dataType: int64
+		isHidden
+		lineageTag: 3bdc88d9-5582-5466-a567-86b6df8a1b6d
+		summarizeBy: none
+		sourceColumn: ShipmentProfileKey
+
+	column ShippedPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 90e2fc80-78e6-533e-8067-846f4fc9f9e4
+		summarizeBy: sum
+		sourceColumn: ShippedPacks
+
+	column ReceivedPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6382a752-f35c-5915-a67b-fc6f0f27c916
+		summarizeBy: sum
+		sourceColumn: ReceivedPacks
+
+	partition Deliveries = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_deliveries"),
+				    Typed = Table.TransformColumnTypes(Source, {{"DeliveryDateKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"MedicineKey", Int64.Type}, {"ShipmentProfileKey", Int64.Type}, {"ShippedPacks", Int64.Type}, {"ReceivedPacks", Int64.Type}})
+				in
+				    Typed

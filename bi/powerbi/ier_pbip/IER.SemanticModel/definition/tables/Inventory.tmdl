@@ -1,0 +1,87 @@
+table Inventory
+	lineageTag: ee1d96e3-72d4-56af-8a47-6f34cdc4ab35
+
+	column SnapshotDateKey
+		dataType: int64
+		isHidden
+		lineageTag: faaf6afc-b842-554a-a09e-4ed858b68302
+		summarizeBy: none
+		sourceColumn: SnapshotDateKey
+
+	column WarehouseKey
+		dataType: int64
+		isHidden
+		lineageTag: bc81d192-b5ae-5a1e-807d-94decee64380
+		summarizeBy: none
+		sourceColumn: WarehouseKey
+
+	column MedicineKey
+		dataType: int64
+		isHidden
+		lineageTag: a8b6434a-e1d9-5291-9dc3-e950944aceeb
+		summarizeBy: none
+		sourceColumn: MedicineKey
+
+	column InventoryStatusKey
+		dataType: int64
+		isHidden
+		lineageTag: be4e86a7-7e9f-5471-9230-ef39ed76b42b
+		summarizeBy: none
+		sourceColumn: InventoryStatusKey
+
+	column WarehouseLotID
+		dataType: string
+		lineageTag: 01b576a5-de83-526d-90bb-13ba8e4b77b7
+		summarizeBy: none
+		sourceColumn: WarehouseLotID
+
+	column SnapshotDate
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: f188fe00-70e0-5673-b7c2-ef7400a2ba43
+		summarizeBy: none
+		sourceColumn: SnapshotDate
+
+	column ClosingPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: abfeac5a-ed46-5659-bd47-8edf16937788
+		summarizeBy: sum
+		sourceColumn: ClosingPacks
+
+	column ShippedPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 876b4064-94a4-5f44-b647-163e1fff4936
+		summarizeBy: sum
+		sourceColumn: ShippedPacks
+
+	column WastagePacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 73891654-0c1e-5ea5-8dcb-bdc3f8fa00df
+		summarizeBy: sum
+		sourceColumn: WastagePacks
+
+	column StockValueUSD
+		dataType: double
+		formatString: $#,0
+		lineageTag: 76015606-43fd-5e97-a703-8c7886561a02
+		summarizeBy: sum
+		sourceColumn: StockValueUSD
+
+	column WastageValueUSD
+		dataType: double
+		formatString: $#,0
+		lineageTag: b1d5909f-a7b8-58f9-a8a4-b6836f7102bb
+		summarizeBy: sum
+		sourceColumn: WastageValueUSD
+
+	partition Inventory = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query(GoldConnection, "SELECT * FROM gold.powerbi.ier_inventory"),
+				    Typed = Table.TransformColumnTypes(Source, {{"SnapshotDateKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"MedicineKey", Int64.Type}, {"InventoryStatusKey", Int64.Type}, {"WarehouseLotID", type text}, {"SnapshotDate", type datetime}, {"ClosingPacks", Int64.Type}, {"ShippedPacks", Int64.Type}, {"WastagePacks", Int64.Type}, {"StockValueUSD", type number}, {"WastageValueUSD", type number}})
+				in
+				    Typed

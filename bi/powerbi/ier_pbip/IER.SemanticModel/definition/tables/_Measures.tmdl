@@ -1,0 +1,56 @@
+table _Measures
+	lineageTag: ad0123a2-4681-5582-887e-a0dfbdeb2147
+
+	measure 'Stockout Risk %' =
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			VAR positions = CALCULATETABLE (
+			    SUMMARIZE ( Inventory, Inventory[WarehouseKey], Inventory[MedicineKey], 'Stock Status'[StockStatus] ),
+			    Inventory[SnapshotDateKey] = d )
+			RETURN DIVIDE (
+			    COUNTROWS ( FILTER ( positions, 'Stock Status'[StockStatus] IN { "Stockout", "Low Stock - Stockout Risk" } ) ),
+			    COUNTROWS ( positions ) )
+		formatString: 0.0%
+		lineageTag: 74114544-7984-56bb-9d83-616765e9abf0
+
+	measure 'Near-Expiry Value' =
+			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
+			RETURN CALCULATE ( SUM ( Inventory[StockValueUSD] ), Inventory[SnapshotDateKey] = d,
+			    KEEPFILTERS ( 'Stock Status'[ExpiryBucket] IN { "<=30 Days Critical", "31-60 Days Warning", "61-90 Days Watch" } ) )
+		formatString: $#,0
+		lineageTag: 65c8fb51-a178-5481-8811-62f8085f8373
+
+	measure 'FEFO Compliance %' =
+			DIVIDE (
+			    CALCULATE ( SUM ( Inventory[ShippedPacks] ), KEEPFILTERS ( 'Stock Status'[FEFOCompliant] = "Yes" ) ),
+			    SUM ( Inventory[ShippedPacks] ) )
+		formatString: 0.0%
+		lineageTag: 59cb2a1f-4406-5c22-805c-32cd7a32fdd9
+
+	measure 'Replenishment OTIF %' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( Deliveries ), KEEPFILTERS ( 'Shipment Profile'[OTIF] = "Yes" ) ),
+			    COUNTROWS ( Deliveries ) )
+		formatString: 0.0%
+		lineageTag: aeb025c3-5ff8-59a7-a0be-9e7d7196e7db
+
+	measure 'Top 5 Near-Expiry Value' =
+			VAR v = [Near-Expiry Value]
+			VAR r = RANKX ( ALLSELECTED ( Medicine[Medicine] ), [Near-Expiry Value], , DESC, Skip )
+			RETURN IF ( NOT ISBLANK ( v ) && r <= 5, v )
+		formatString: $#,0
+		lineageTag: 1550063d-8276-569f-bcbf-ec4eb0afd135
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 61b22aae-1065-514c-b017-5479c24b6454
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source

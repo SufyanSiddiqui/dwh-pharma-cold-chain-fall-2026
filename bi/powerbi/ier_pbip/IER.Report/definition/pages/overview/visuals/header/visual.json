@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "header",
+  "position": {
+    "x": 16,
+    "y": 6,
+    "z": 1000,
+    "width": 900,
+    "height": 48,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Inventory, Expiry & Replenishment: where will we run short or let stock expire?",
+                    "textStyle": {
+                      "fontSize": "17pt",
+                      "color": "#1D2939",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Stock cards and stock bars show the last snapshot day of the selected dates; FEFO, OTIF and wastage cover the whole period.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5B7083"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
