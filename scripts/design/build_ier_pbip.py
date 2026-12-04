@@ -1,6 +1,7 @@
 """Generate the IER Power BI project (bi/powerbi/ier_pbip): TMDL star-schema model + one-page PBIR report.
 
-Run: python3 scripts/design/build_ier_pbip.py  (rewrites bi/powerbi/ier_pbip, keeps its README.md).
+It built the first version of bi/powerbi/ier_pbip. The project is now edited and saved in Power BI
+Desktop (layout fixed by hand), so this script refuses to overwrite it. Kept as a record of the design.
 The model reads the gold.powerbi.ier_* views (sql/gold/powerbi/02_ier_powerbi_views.sql) as Parquet files,
 which phase2_gold_ier writes to D:\\pharma-bi\\ier (load.export_for_powerbi). Power BI does not keep
 them open, so the DAG can replace them while the report is open.
@@ -427,6 +428,8 @@ def build_report(rp, theme_src):
 
 
 def main():
+    if (OUT / "IER.pbip").exists():
+        raise SystemExit(f"{OUT} is maintained in Power BI Desktop now; not overwriting it.")
     if OUT.exists():  # rebuild from scratch, but keep the hand-written README
         for item in OUT.iterdir():
             if item.name != "README.md":
