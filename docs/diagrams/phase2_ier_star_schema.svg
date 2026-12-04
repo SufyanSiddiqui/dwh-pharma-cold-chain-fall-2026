@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 1140" width="2200" height="1140" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Phase 2 IER: Fact Constellation</title>
+<defs>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.13"/></filter>
+<marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,6 L11,6 M11,0 L0,6 L11,12" fill="none" stroke="#334155" stroke-width="1.4"/></marker>
+<style>
+.rel{stroke:#334155;stroke-width:1.8;fill:none;marker-start:url(#crow)}
+.out{stroke:#0F766E;stroke-width:1.8;fill:none;stroke-dasharray:6 4;marker-start:url(#crow)}
+.lbl{font-size:11px;font-style:italic;fill:#475569}
+</style></defs>
+<rect width="2200" height="1140" fill="#FFFFFF"/>
+<text x="40" y="44" font-size="25" font-weight="800" fill="#0F172A">Phase 2: Inventory, Expiry &amp; Replenishment (IER) · Fact Constellation</text>
+<text x="40" y="68" font-size="13.5" fill="#475569">Three facts follow one pack: made in a plant → shipped to a warehouse → held as a lot, counted daily. They share Date, Medicine, Plant and Warehouse → drill-across. Gold layer: gold.duckdb</text>
+<rect x="40" y="95" width="380" height="126.5" rx="10" fill="#FAF5FF" stroke="#6B21A8" stroke-width="2" filter="url(#sh)"/>
+<path d="M40,105 a10,10 0 0 1 10,-10 h360 a10,10 0 0 1 10,10 v30 h-380 z" fill="#6B21A8"/>
+<text x="230.0" y="121" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">junk_batch_quality</text>
+<text x="230.0" y="151" text-anchor="middle" font-size="11.5" font-style="italic" fill="#6B21A8">Junk dimension · flags of a batch</text>
+<rect x="50" y="162.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="62" y="173.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="82" y="174.5" font-size="12.5" fill="#0F172A">BatchQualityKey</text>
+<text x="82" y="192.0" font-size="12.5" fill="#0F172A">BatchStatus · QualityTestStatus</text>
+<text x="82" y="209.5" font-size="12.5" fill="#0F172A">DeviationFlag · ManufacturingPriority</text>
+<rect x="700" y="95" width="800" height="161.5" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="2" filter="url(#sh)"/>
+<path d="M700,105 a10,10 0 0 1 10,-10 h780 a10,10 0 0 1 10,10 v30 h-800 z" fill="#B45309"/>
+<text x="1100.0" y="121" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">dim_date</text>
+<text x="1100.0" y="151" text-anchor="middle" font-size="11.5" font-style="italic" fill="#B45309">Conformed with Phase 1 · role-playing · one row per day</text>
+<rect x="710" y="162.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="722" y="173.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="742" y="174.5" font-size="12.5" fill="#0F172A">DateKey (YYYYMMDD)</text>
+<rect x="710" y="179.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="722" y="190.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="742" y="192.0" font-size="12.5" fill="#0F172A">FullDate</text>
+<text x="742" y="209.5" font-size="12.5" fill="#0F172A">Year › Quarter › YearMonth › Date</text>
+<text x="742" y="227.0" font-size="12.5" fill="#0F172A">MonthName · MonthStartDate · WeekOfYear · DayName · IsWeekend</text>
+<text x="742" y="244.5" font-size="12.5" fill="#0F172A">Roles: Snapshot · LotReceipt · Expiry · Production · Dispatch · Delivery (+ order, plan, QC dates)</text>
+<rect x="1760" y="95" width="380" height="144.0" rx="10" fill="#FAF5FF" stroke="#6B21A8" stroke-width="2" filter="url(#sh)"/>
+<path d="M1760,105 a10,10 0 0 1 10,-10 h360 a10,10 0 0 1 10,10 v30 h-380 z" fill="#6B21A8"/>
+<text x="1950.0" y="121" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">junk_inventory_status</text>
+<text x="1950.0" y="151" text-anchor="middle" font-size="11.5" font-style="italic" fill="#6B21A8">Junk dimension · ≤ 200 combinations</text>
+<rect x="1770" y="162.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="1782" y="173.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="1802" y="174.5" font-size="12.5" fill="#0F172A">InventoryStatusKey</text>
+<text x="1802" y="192.0" font-size="12.5" fill="#0F172A">StockStatusFlag (Stockout / Low / Normal / Over)</text>
+<text x="1802" y="209.5" font-size="12.5" fill="#0F172A">ExpiryRiskBucket (Expired … &gt;90 days)</text>
+<text x="1802" y="227.0" font-size="12.5" fill="#0F172A">FEFOComplianceFlag · InventoryStatus</text>
+<rect x="40" y="345" width="380" height="319.0" rx="10" fill="#EEF2FF" stroke="#1E3A8A" stroke-width="2" filter="url(#sh)"/>
+<path d="M40,355 a10,10 0 0 1 10,-10 h360 a10,10 0 0 1 10,10 v30 h-380 z" fill="#1E3A8A"/>
+<text x="230.0" y="371" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">fact_manufacturing_batch</text>
+<text x="230.0" y="401" text-anchor="middle" font-size="11.5" font-style="italic" fill="#1E3A8A">Accumulating snapshot · 1 row = 1 manufacturing order</text>
+<rect x="50" y="412.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="62" y="423.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="82" y="424.5" font-size="12.5" fill="#0F172A">ManufacturingOrderID</text>
+<rect x="50" y="429.5" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED" stroke-width="1"/>
+<text x="62" y="440.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="82" y="442.0" font-size="12.5" fill="#0F172A">ProductionBatchID</text>
+<rect x="50" y="447.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="62" y="458.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="82" y="459.5" font-size="12.5" fill="#0F172A">OrderDate · PlannedStart · PlannedCompletion keys</text>
+<rect x="50" y="464.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="62" y="475.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="82" y="477.0" font-size="12.5" fill="#0F172A">ActualStart · ActualCompletion (production) keys</text>
+<rect x="50" y="482.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="62" y="493.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="82" y="494.5" font-size="12.5" fill="#0F172A">QualitySample · BatchRelease · Expiry date keys</text>
+<rect x="50" y="499.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="62" y="510.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="82" y="512.0" font-size="12.5" fill="#0F172A">MedicineKey</text>
+<rect x="50" y="517.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="62" y="528.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="82" y="529.5" font-size="12.5" fill="#0F172A">PlantKey</text>
+<rect x="50" y="534.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="62" y="545.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="82" y="547.0" font-size="12.5" fill="#0F172A">BatchQualityKey</text>
+<rect x="50" y="552.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="62" y="563.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="82" y="564.5" font-size="12.5" fill="#0F172A">Planned · Actual · Released · Rejected Packs</text>
+<rect x="50" y="569.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="62" y="580.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="82" y="582.0" font-size="12.5" fill="#0F172A">Labor · Material · Overhead Cost USD</text>
+<rect x="50" y="587.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="62" y="598.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="82" y="599.5" font-size="12.5" fill="#0F172A">TotalManufacturingCostUSD</text>
+<rect x="50" y="604.5" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="62" y="615.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="82" y="617.0" font-size="12.5" fill="#0F172A">CostPerReleasedPackUSD</text>
+<rect x="50" y="622.0" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="62" y="633.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="82" y="634.5" font-size="12.5" fill="#0F172A">YieldPct · DelayDays</text>
+<text x="82" y="652.0" font-size="12.5" fill="#0F172A">Row is replaced when a newer file updates the order</text>
+<rect x="900" y="345" width="380" height="319.0" rx="10" fill="#EEF2FF" stroke="#1E3A8A" stroke-width="2" filter="url(#sh)"/>
+<path d="M900,355 a10,10 0 0 1 10,-10 h360 a10,10 0 0 1 10,10 v30 h-380 z" fill="#1E3A8A"/>
+<text x="1090.0" y="371" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">fact_manufacturer_delivery</text>
+<text x="1090.0" y="401" text-anchor="middle" font-size="11.5" font-style="italic" fill="#1E3A8A">Transaction · 1 row = 1 shipment line (plant → warehouse)</text>
+<rect x="910" y="412.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="922" y="423.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="942" y="424.5" font-size="12.5" fill="#0F172A">ShipmentID + ShipmentLineNumber</text>
+<rect x="910" y="429.5" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED" stroke-width="1"/>
+<text x="922" y="440.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="942" y="442.0" font-size="12.5" fill="#0F172A">ManufacturingOrderID · ProductionBatchID</text>
+<rect x="910" y="447.0" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED" stroke-width="1"/>
+<text x="922" y="458.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="942" y="459.5" font-size="12.5" fill="#0F172A">CarrierID · SSCC18</text>
+<rect x="910" y="464.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="922" y="475.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="942" y="477.0" font-size="12.5" fill="#0F172A">Dispatch · PromisedDelivery · ActualDelivery keys</text>
+<rect x="910" y="482.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="922" y="493.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="942" y="494.5" font-size="12.5" fill="#0F172A">MedicineKey</text>
+<rect x="910" y="499.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="922" y="510.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="942" y="512.0" font-size="12.5" fill="#0F172A">OriginPlantKey</text>
+<rect x="910" y="517.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="922" y="528.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="942" y="529.5" font-size="12.5" fill="#0F172A">DestinationWarehouseKey</text>
+<rect x="910" y="534.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="922" y="545.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="942" y="547.0" font-size="12.5" fill="#0F172A">ShipmentProfileKey</text>
+<rect x="910" y="552.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="922" y="563.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="942" y="564.5" font-size="12.5" fill="#0F172A">Shipped · Received Packs</text>
+<rect x="910" y="569.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="922" y="580.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="942" y="582.0" font-size="12.5" fill="#0F172A">Damaged · Short Packs</text>
+<rect x="910" y="587.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="922" y="598.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="942" y="599.5" font-size="12.5" fill="#0F172A">FreightCostUSD</text>
+<rect x="910" y="604.5" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="922" y="615.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="942" y="617.0" font-size="12.5" fill="#0F172A">TransitHours · DistanceMiles</text>
+<rect x="910" y="622.0" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="922" y="633.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="942" y="634.5" font-size="12.5" fill="#0F172A">FreightCostPerPackUSD</text>
+<text x="942" y="652.0" font-size="12.5" fill="#0F172A">Received + Damaged + Short = Shipped (checked)</text>
+<rect x="1760" y="345" width="380" height="319.0" rx="10" fill="#EEF2FF" stroke="#1E3A8A" stroke-width="2" filter="url(#sh)"/>
+<path d="M1760,355 a10,10 0 0 1 10,-10 h360 a10,10 0 0 1 10,10 v30 h-380 z" fill="#1E3A8A"/>
+<text x="1950.0" y="371" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">fact_warehouse_inventory</text>
+<text x="1950.0" y="401" text-anchor="middle" font-size="11.5" font-style="italic" fill="#1E3A8A">Periodic snapshot · 1 row = 1 lot × warehouse × day</text>
+<rect x="1770" y="412.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="1782" y="423.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="1802" y="424.5" font-size="12.5" fill="#0F172A">InventorySnapshotID (unique: day + lot)</text>
+<rect x="1770" y="429.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="1782" y="440.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="1802" y="442.0" font-size="12.5" fill="#0F172A">SnapshotDate · LotReceiptDate · Expiry keys</text>
+<rect x="1770" y="447.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="1782" y="458.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="1802" y="459.5" font-size="12.5" fill="#0F172A">WarehouseKey</text>
+<rect x="1770" y="464.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="1782" y="475.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="1802" y="477.0" font-size="12.5" fill="#0F172A">MedicineKey</text>
+<rect x="1770" y="482.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="1782" y="493.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="1802" y="494.5" font-size="12.5" fill="#0F172A">InventoryStatusKey</text>
+<rect x="1770" y="499.5" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED" stroke-width="1"/>
+<text x="1782" y="510.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="1802" y="512.0" font-size="12.5" fill="#0F172A">WarehouseLotID · ProductionBatchID</text>
+<rect x="1770" y="517.0" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED" stroke-width="1"/>
+<text x="1782" y="528.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="1802" y="529.5" font-size="12.5" fill="#0F172A">InboundShipmentID · LineNumber</text>
+<rect x="1770" y="534.5" width="24" height="15" rx="3" fill="#fff" stroke="#B45309" stroke-width="1"/>
+<text x="1782" y="545.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">~Σ</text>
+<text x="1802" y="547.0" font-size="12.5" fill="#0F172A">Opening · Closing Packs</text>
+<rect x="1770" y="552.0" width="24" height="15" rx="3" fill="#fff" stroke="#B45309" stroke-width="1"/>
+<text x="1782" y="563.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">~Σ</text>
+<text x="1802" y="564.5" font-size="12.5" fill="#0F172A">Available · Reserved · Quarantine Packs</text>
+<rect x="1770" y="569.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1782" y="580.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1802" y="582.0" font-size="12.5" fill="#0F172A">Received · Shipped · TransferIn · TransferOut</text>
+<rect x="1770" y="587.0" width="24" height="15" rx="3" fill="#fff" stroke="#15803D" stroke-width="1"/>
+<text x="1782" y="598.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="1802" y="599.5" font-size="12.5" fill="#0F172A">Damaged · Expired · Adjustment Packs</text>
+<rect x="1770" y="604.5" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="1782" y="615.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="1802" y="617.0" font-size="12.5" fill="#0F172A">SafetyStock · ReorderPoint · MaxStock *</text>
+<rect x="1770" y="622.0" width="24" height="15" rx="3" fill="#fff" stroke="#64748B" stroke-width="1"/>
+<text x="1782" y="633.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="1802" y="634.5" font-size="12.5" fill="#0F172A">DaysOfSupply * · DaysToExpiry</text>
+<text x="1802" y="652.0" font-size="12.5" fill="#0F172A">* derived in Silver (not in the source file)</text>
+<rect x="520" y="400" width="280" height="126.5" rx="10" fill="#F0FDF4" stroke="#166534" stroke-width="2" filter="url(#sh)"/>
+<path d="M520,410 a10,10 0 0 1 10,-10 h260 a10,10 0 0 1 10,10 v30 h-280 z" fill="#166534"/>
+<text x="660.0" y="426" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">dim_plant</text>
+<text x="660.0" y="456" text-anchor="middle" font-size="11.5" font-style="italic" fill="#166534">SCD1 · source has ID, name, GLN</text>
+<rect x="530" y="467.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="542" y="478.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="562" y="479.5" font-size="12.5" fill="#0F172A">PlantKey</text>
+<rect x="530" y="484.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="542" y="495.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="562" y="497.0" font-size="12.5" fill="#0F172A">PlantID</text>
+<text x="562" y="514.5" font-size="12.5" fill="#0F172A">PlantName · PlantGLN</text>
+<rect x="520" y="590" width="280" height="144.0" rx="10" fill="#FAF5FF" stroke="#6B21A8" stroke-width="2" filter="url(#sh)"/>
+<path d="M520,600 a10,10 0 0 1 10,-10 h260 a10,10 0 0 1 10,10 v30 h-280 z" fill="#6B21A8"/>
+<text x="660.0" y="616" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">junk_shipment_profile</text>
+<text x="660.0" y="646" text-anchor="middle" font-size="11.5" font-style="italic" fill="#6B21A8">Junk dimension · flags of a line</text>
+<rect x="530" y="657.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="542" y="668.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="562" y="669.5" font-size="12.5" fill="#0F172A">ShipmentProfileKey</text>
+<text x="562" y="687.0" font-size="12.5" fill="#0F172A">TransportMode · ColdChainRequiredFlag</text>
+<text x="562" y="704.5" font-size="12.5" fill="#0F172A">OnTime · InFull · OTIF flags</text>
+<text x="562" y="722.0" font-size="12.5" fill="#0F172A">TemperatureExcursionFlag</text>
+<rect x="1380" y="400" width="280" height="161.5" rx="10" fill="#F0FDF4" stroke="#166534" stroke-width="2" filter="url(#sh)"/>
+<path d="M1380,410 a10,10 0 0 1 10,-10 h260 a10,10 0 0 1 10,10 v30 h-280 z" fill="#166534"/>
+<text x="1520.0" y="426" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">dim_warehouse</text>
+<text x="1520.0" y="456" text-anchor="middle" font-size="11.5" font-style="italic" fill="#166534">SCD1 · regional distribution centre</text>
+<rect x="1390" y="467.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="1402" y="478.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="1422" y="479.5" font-size="12.5" fill="#0F172A">WarehouseKey</text>
+<rect x="1390" y="484.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="1402" y="495.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="1422" y="497.0" font-size="12.5" fill="#0F172A">WarehouseID</text>
+<text x="1422" y="514.5" font-size="12.5" fill="#0F172A">WarehouseName · WarehouseGLN</text>
+<text x="1422" y="532.0" font-size="12.5" fill="#0F172A">WarehouseTotalCapacityPacks</text>
+<rect x="1390" y="537.0" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8" stroke-width="1"/>
+<text x="1402" y="548.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="1422" y="549.5" font-size="12.5" fill="#0F172A">LocationKey</text>
+<rect x="1380" y="640" width="280" height="126.5" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2" filter="url(#sh)"/>
+<path d="M1380,650 a10,10 0 0 1 10,-10 h260 a10,10 0 0 1 10,10 v30 h-280 z" fill="#0F766E"/>
+<text x="1520.0" y="666" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">dim_location</text>
+<text x="1520.0" y="696" text-anchor="middle" font-size="11.5" font-style="italic" fill="#0F766E">Outrigger · shared with Phase 1</text>
+<rect x="1390" y="707.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="1402" y="718.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="1422" y="719.5" font-size="12.5" fill="#0F172A">LocationKey</text>
+<rect x="1390" y="724.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="1402" y="735.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="1422" y="737.0" font-size="12.5" fill="#0F172A">City + State</text>
+<text x="1422" y="754.5" font-size="12.5" fill="#0F172A">Country › Region › State › City</text>
+<rect x="700" y="905" width="800" height="196.5" rx="10" fill="#F0FDF4" stroke="#166534" stroke-width="2" filter="url(#sh)"/>
+<path d="M700,915 a10,10 0 0 1 10,-10 h780 a10,10 0 0 1 10,10 v30 h-800 z" fill="#166534"/>
+<text x="1100.0" y="931" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">dim_medicine</text>
+<text x="1100.0" y="961" text-anchor="middle" font-size="11.5" font-style="italic" fill="#166534">Conformed with Phase 1 · SCD2 on cost, prices, status · Phase 2 columns are SCD1</text>
+<rect x="710" y="972.0" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C" stroke-width="1"/>
+<text x="722" y="983.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="742" y="984.5" font-size="12.5" fill="#0F172A">MedicineKey (one row per version)</text>
+<rect x="710" y="989.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E" stroke-width="1"/>
+<text x="722" y="1000.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="742" y="1002.0" font-size="12.5" fill="#0F172A">MedicineID</text>
+<text x="742" y="1019.5" font-size="12.5" fill="#0F172A">DiseaseCategory › TherapeuticClass › GenericName · ColdChainFlag · PackSize</text>
+<rect x="710" y="1024.5" width="24" height="15" rx="3" fill="#fff" stroke="#BE185D" stroke-width="1"/>
+<text x="722" y="1035.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#BE185D">2</text>
+<text x="742" y="1037.0" font-size="12.5" fill="#0F172A">UnitManufacturingCost · WholesalePrice · RetailPrice · ProductStatus</text>
+<text x="742" y="1054.5" font-size="12.5" fill="#0F172A">+ Phase 2: InternalSKU · storage temperature and humidity · ShelfLifeMonths</text>
+<text x="742" y="1072.0" font-size="12.5" fill="#0F172A">+ Phase 2: PrimaryPlant / Supplier · LeadTime · SafetyStockDays · ReviewCycle</text>
+<text x="742" y="1089.5" font-size="12.5" fill="#0F172A">EffectiveFrom · EffectiveTo · IsCurrent</text>
+<path class="rel" d="M230,345 V221.5"/>
+<text x="238" y="287.25" class="lbl" text-anchor="start">BatchQualityKey</text>
+<path class="rel" d="M1950,345 V239.0"/>
+<text x="1958" y="296.0" class="lbl" text-anchor="start">InventoryStatusKey</text>
+<path class="rel" d="M370,345 V320 H740 V256.5"/>
+<text x="378" y="313" class="lbl" text-anchor="start">8 date roles</text>
+<path class="rel" d="M1090,345 V256.5"/>
+<text x="1098" y="304.75" class="lbl" text-anchor="start">3 date roles</text>
+<path class="rel" d="M1810,345 V320 H1460 V256.5"/>
+<text x="1802" y="313" class="lbl" text-anchor="end">3 date roles</text>
+<path class="rel" d="M420,470 H520"/>
+<text x="470.0" y="462" class="lbl" text-anchor="middle">PlantKey</text>
+<path class="rel" d="M900,470 H800"/>
+<text x="850.0" y="462" class="lbl" text-anchor="middle">OriginPlantKey</text>
+<path class="rel" d="M900,660 H800"/>
+<text x="850.0" y="652" class="lbl" text-anchor="middle">ProfileKey</text>
+<path class="rel" d="M1280,470 H1380"/>
+<text x="1330.0" y="462" class="lbl" text-anchor="middle">Destination</text>
+<path class="rel" d="M1760,470 H1660"/>
+<text x="1710.0" y="462" class="lbl" text-anchor="middle">WarehouseKey</text>
+<path class="out" d="M1520.0,561.5 V640"/>
+<text x="1528.0" y="604.75" class="lbl" fill="#0F766E">LocationKey</text>
+<path class="rel" d="M230,664.0 V875 H740 V905"/>
+<text x="238" y="867" class="lbl" text-anchor="start">MedicineKey</text>
+<path class="rel" d="M1090,664.0 V905"/>
+<text x="1098" y="788.5" class="lbl" text-anchor="start">MedicineKey</text>
+<path class="rel" d="M1950,664.0 V875 H1460 V905"/>
+<text x="1942" y="867" class="lbl" text-anchor="end">MedicineKey</text>
+<rect x="40" y="905" width="520" height="200" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="56" y="931" font-size="13" font-weight="700" fill="#0F172A">Legend</text>
+<rect x="56" y="944.5" width="24" height="15" rx="3" fill="#fff" stroke="#B91C1C"/>
+<text x="68" y="955.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">PK</text>
+<text x="88" y="957" font-size="12" fill="#334155">primary key</text>
+<rect x="296" y="944.5" width="24" height="15" rx="3" fill="#fff" stroke="#1D4ED8"/>
+<text x="308" y="955.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">FK</text>
+<text x="328" y="957" font-size="12" fill="#334155">foreign key</text>
+<rect x="56" y="968.5" width="24" height="15" rx="3" fill="#fff" stroke="#7C3AED"/>
+<text x="68" y="979.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">DD</text>
+<text x="88" y="981" font-size="12" fill="#334155">degenerate dim</text>
+<rect x="296" y="968.5" width="24" height="15" rx="3" fill="#fff" stroke="#0F766E"/>
+<text x="308" y="979.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">NK</text>
+<text x="328" y="981" font-size="12" fill="#334155">natural key</text>
+<rect x="56" y="992.5" width="24" height="15" rx="3" fill="#fff" stroke="#15803D"/>
+<text x="68" y="1003.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">Σ</text>
+<text x="88" y="1005" font-size="12" fill="#334155">fully additive</text>
+<rect x="296" y="992.5" width="24" height="15" rx="3" fill="#fff" stroke="#B45309"/>
+<text x="308" y="1003.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">~Σ</text>
+<text x="328" y="1005" font-size="12" fill="#334155">semi-additive (not over time)</text>
+<rect x="56" y="1016.5" width="24" height="15" rx="3" fill="#fff" stroke="#64748B"/>
+<text x="68" y="1027.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">ø</text>
+<text x="88" y="1029" font-size="12" fill="#334155">non-additive</text>
+<rect x="296" y="1016.5" width="24" height="15" rx="3" fill="#fff" stroke="#BE185D"/>
+<text x="308" y="1027.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#BE185D">2</text>
+<text x="328" y="1029" font-size="12" fill="#334155">SCD Type 2 attribute</text>
+<rect x="56" y="1057" width="14" height="14" rx="3" fill="#1E3A8A"/>
+<text x="76" y="1069" font-size="11.5" fill="#334155">Fact</text>
+<rect x="154" y="1057" width="14" height="14" rx="3" fill="#166534"/>
+<text x="174" y="1069" font-size="11.5" fill="#334155">Dimension</text>
+<rect x="252" y="1057" width="14" height="14" rx="3" fill="#B45309"/>
+<text x="272" y="1069" font-size="11.5" fill="#334155">Role-play</text>
+<rect x="350" y="1057" width="14" height="14" rx="3" fill="#6B21A8"/>
+<text x="370" y="1069" font-size="11.5" fill="#334155">Junk</text>
+<rect x="448" y="1057" width="14" height="14" rx="3" fill="#0F766E"/>
+<text x="468" y="1069" font-size="11.5" fill="#334155">Outrigger</text>
+<path class="out" d="M56,1090 H100" style="marker-start:none"/><text x="108" y="1094" font-size="11.5" fill="#334155">outrigger link</text>
+<path class="rel" d="M260,1090 H310"/><text x="318" y="1094" font-size="11.5" fill="#334155">many side = fact</text>
+<rect x="1640" y="905" width="520" height="200" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="1656" y="931" font-size="13" font-weight="700" fill="#0F172A">How to read it</text>
+<text x="1656" y="957" font-size="12" fill="#334155" xml:space="preserve">• ProductionBatchID (degenerate) is on all three facts: it traces one</text>
+<text x="1656" y="977" font-size="12" fill="#334155" xml:space="preserve">   batch from production, through shipment, to the warehouse lot.</text>
+<text x="1656" y="997" font-size="12" fill="#334155" xml:space="preserve">• Closing stock is a snapshot: sum it across warehouses, never across</text>
+<text x="1656" y="1017" font-size="12" fill="#334155" xml:space="preserve">   days. Use the last day of a period (semi-additive, ~Σ).</text>
+<text x="1656" y="1037" font-size="12" fill="#334155" xml:space="preserve">• Unknown members (key −1) exist in every dimension; loads map</text>
+<text x="1656" y="1057" font-size="12" fill="#334155" xml:space="preserve">   unmatched codes to −1; validation fails if a main fact key uses it.</text>
+<text x="1656" y="1077" font-size="12" fill="#334155" xml:space="preserve">• Gold also has 3 summary tables built from these facts (agg_*).</text>
+</svg>

@@ -183,7 +183,8 @@ pharma-dwh/
 │   ├── design/phase1_sdi_review.md     Workbook design review
 │   ├── diagrams/
 │   │   ├── architecture.svg            Editable architecture diagram
-│   │   └── phase1_sdi_star_schema.svg  Editable Phase 1 star-schema diagram
+│   │   ├── phase1_sdi_star_schema.svg  Editable Phase 1 star-schema diagram
+│   │   └── phase2_ier_star_schema.svg  Phase 2 star-schema diagram (+ .png)
 │   ├── reference/                      Project and dataset reference material
 │   ├── reports/Phase.1.Report.md       Phase 1 report
 │   └── presentations/                  Presentation materials
@@ -202,8 +203,8 @@ pharma-dwh/
 ├── scripts/
 │   ├── design/
 │   │   ├── build_phase1_sdi_xlsx.py    Build the SDI design workbook
-│   │   └── build_phase1_star_schema_svg.py
-│   │                                   Build the star-schema diagram
+│   │   ├── build_phase1_star_schema_svg.py  Build the Phase 1 star-schema diagram
+│   │   └── build_phase2_star_schema_svg.py  Build the Phase 2 star-schema diagram
 │   ├── check_generated.py              Generator output validation
 │   ├── doctor.sh                       Pre/post stack health checks
 │   └── upgrade_stack.sh                Existing-stack upgrade helper
