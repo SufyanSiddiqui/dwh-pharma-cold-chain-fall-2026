@@ -6,7 +6,7 @@
     "y": 496.27062478425955,
     "z": 16000,
     "height": 216.32309285467724,
-    "width": 408.78702105626508,
+    "width": 408.7870210562651,
     "tabOrder": 16000
   },
   "visual": {
@@ -160,7 +160,32 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "13D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1D2939'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

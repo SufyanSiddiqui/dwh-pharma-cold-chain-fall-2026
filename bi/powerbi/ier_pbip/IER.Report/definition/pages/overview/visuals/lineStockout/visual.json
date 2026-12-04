@@ -3,7 +3,7 @@
   "name": "lineStockout",
   "position": {
     "x": 15.906109768726267,
-    "y": 259.26958923023818,
+    "y": 259.2695892302382,
     "z": 14000,
     "height": 236,
     "width": 618,
@@ -168,7 +168,32 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "13D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1D2939'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

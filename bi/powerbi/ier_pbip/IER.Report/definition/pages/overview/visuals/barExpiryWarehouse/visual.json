@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "barExpiryWarehouse",
   "position": {
-    "x": 439.00862961684493,
+    "x": 439.0086296168449,
     "y": 496.27062478425955,
     "z": 17000,
     "height": 216.32309285467724,
-    "width": 405.60579910251982,
+    "width": 405.6057991025198,
     "tabOrder": 17000
   },
   "visual": {
@@ -317,7 +317,32 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "13D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1D2939'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
