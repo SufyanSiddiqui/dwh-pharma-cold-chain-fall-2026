@@ -31,6 +31,7 @@ SOURCE_FILES = (
     ("02_manufacturing_data.csv", "manufacturing_batch"),
     ("03_manufacturer_delivery_data.csv", "shipment_line"),
     ("04_warehouse_data.csv", "warehouse_inventory"),
+    ("07_iot_streaming_data.csv", "iot_reading"),
 )
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()

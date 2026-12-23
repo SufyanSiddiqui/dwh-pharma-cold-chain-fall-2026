@@ -1,0 +1,145 @@
+table Lots
+	lineageTag: e002d5ac-58ff-5c5c-920b-edc1b907e7cd
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 56b56fee-a381-5ec2-9148-7af5f50101b5
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column WarehouseKey
+		dataType: int64
+		isHidden
+		lineageTag: 778da4ae-4468-5e33-a30d-e1d33108d8c8
+		summarizeBy: none
+		sourceColumn: WarehouseKey
+
+	column StorageZoneKey
+		dataType: int64
+		isHidden
+		lineageTag: 9cc052e9-e07d-583a-9179-bceb1ac46809
+		summarizeBy: none
+		sourceColumn: StorageZoneKey
+
+	column CarrierKey
+		dataType: int64
+		isHidden
+		lineageTag: 30c73ec0-7366-58de-8fff-017d5e930769
+		summarizeBy: none
+		sourceColumn: CarrierKey
+
+	column WarehouseLotID
+		dataType: string
+		lineageTag: d865db2b-7e8e-5f8a-9fa4-506f6c4b7cb7
+		summarizeBy: none
+		sourceColumn: WarehouseLotID
+
+	column ProductionBatchID
+		dataType: string
+		lineageTag: e3ef5d72-e48c-577b-927a-36c7dad84706
+		summarizeBy: none
+		sourceColumn: ProductionBatchID
+
+	column Medicine
+		dataType: string
+		lineageTag: f95d09ca-97b0-5ed6-b0a4-fbcac0ffc004
+		summarizeBy: none
+		sourceColumn: Medicine
+
+	column Plant
+		dataType: string
+		lineageTag: 600f83a2-40a1-5325-bef0-b90f86c01ed3
+		summarizeBy: none
+		sourceColumn: Plant
+
+	column ExposureStatus
+		dataType: string
+		lineageTag: 7bd76dd9-d4a1-5d8e-819c-46023f80570a
+		summarizeBy: none
+		sourceColumn: ExposureStatus
+
+	column StorageClass
+		dataType: string
+		lineageTag: ccca4d9b-7ac1-5127-b617-51035aa11377
+		summarizeBy: none
+		sourceColumn: StorageClass
+
+	column ReceiptDate
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: b7d6eef3-dc7c-5c9f-ad9c-4b6631a9ee5a
+		summarizeBy: none
+		sourceColumn: ReceiptDate
+
+	column FirstSaleDate
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 2c7042b3-962d-5f32-a773-0dee5f66fa31
+		summarizeBy: none
+		sourceColumn: FirstSaleDate
+
+	column LastSaleDate
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: ce799cd3-d6c6-54b3-9628-7c41341c2266
+		summarizeBy: none
+		sourceColumn: LastSaleDate
+
+	column ExpiryDate
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 1415696b-e74b-57ff-895c-35cbe189b988
+		summarizeBy: none
+		sourceColumn: ExpiryDate
+
+	column ReceivedPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 85cb91c7-bd7e-5310-979e-da5bb8027c21
+		summarizeBy: sum
+		sourceColumn: ReceivedPacks
+
+	column SoldPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: ad7d60d1-07e0-5e5d-aaa5-d69b3b47dbe8
+		summarizeBy: sum
+		sourceColumn: SoldPacks
+
+	column PharmaciesServed
+		dataType: int64
+		formatString: #,0
+		lineageTag: 992cf5ad-bf22-518f-a807-598255adf7f4
+		summarizeBy: sum
+		sourceColumn: PharmaciesServed
+
+	column ZoneBreachReadings
+		dataType: int64
+		formatString: #,0
+		lineageTag: 02c01ec1-65a8-5adf-bb61-21fcd4fefacd
+		summarizeBy: sum
+		sourceColumn: ZoneBreachReadings
+
+	column ZoneOutOfRangeMinutes
+		dataType: int64
+		formatString: #,0
+		lineageTag: 60d53b33-2295-5e83-ab87-88e73e0c8258
+		summarizeBy: sum
+		sourceColumn: ZoneOutOfRangeMinutes
+
+	column TransitShockEvents
+		dataType: int64
+		formatString: #,0
+		lineageTag: 95cfb420-4dcc-5de3-a30a-15d775038cca
+		summarizeBy: sum
+		sourceColumn: TransitShockEvents
+
+	partition Lots = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TCIFolder & "tci_lots.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"StorageZoneKey", Int64.Type}, {"CarrierKey", Int64.Type}, {"WarehouseLotID", type text}, {"ProductionBatchID", type text}, {"Medicine", type text}, {"Plant", type text}, {"ExposureStatus", type text}, {"StorageClass", type text}, {"ReceiptDate", type datetime}, {"FirstSaleDate", type datetime}, {"LastSaleDate", type datetime}, {"ExpiryDate", type datetime}, {"ReceivedPacks", Int64.Type}, {"SoldPacks", Int64.Type}, {"PharmaciesServed", Int64.Type}, {"ZoneBreachReadings", Int64.Type}, {"ZoneOutOfRangeMinutes", Int64.Type}, {"TransitShockEvents", Int64.Type}})
+				in
+				    Typed

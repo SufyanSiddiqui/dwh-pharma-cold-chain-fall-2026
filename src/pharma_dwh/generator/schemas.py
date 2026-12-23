@@ -1,4 +1,4 @@
-"""Column layouts of the generated source tables (Phase 1: 01/05/06, Phase 2: 02/03/04).
+"""Column layouts of the generated source tables (Phase 1: 01/05/06, Phase 2: 02/03/04, Phase 3: 07).
 
 These must match the headers of the historical CSVs exactly: the ingestion layer
 validates incoming files against them. tests/generator checks this against the CSVs.
@@ -11,6 +11,7 @@ SHEET_HOSPITAL = "06_hospital_demand_data"
 SHEET_MANUFACTURING = "02_manufacturing_data"
 SHEET_DELIVERY = "03_manufacturer_delivery_data"
 SHEET_WAREHOUSE = "04_warehouse_data"
+SHEET_IOT = "07_iot_streaming_data"
 
 MASTER_COLUMNS = [
     "MedicineID", "InternalSKU", "GTIN14", "GenericName", "FictionalBrandName", "DiseaseCategory",
@@ -99,6 +100,14 @@ WAREHOUSE_COLUMNS = [
     "AllocatedBinCapacityPacks", "WarehouseTotalCapacityPacks", "WarehouseActivityStatus", "SourceSystem",
 ]
 
+IOT_COLUMNS = [
+    "SensorReadingID", "DeviceID", "DeviceType", "AssetType", "ShipmentID", "SSCC18", "WarehouseID", "StorageZoneID",
+    "EventTimestampUTC", "IngestionTimestampUTC", "EventSequenceNumber", "TemperatureC", "RelativeHumidityPct",
+    "Latitude", "Longitude", "DoorOpenFlag", "ShockG", "BatteryLevelPct", "SignalStrengthDbm", "StorageMinTempC",
+    "StorageMaxTempC", "MaxHumidityPct", "TemperatureBreachFlag", "HumidityBreachFlag", "ThresholdBreachFlag",
+    "AlertSeverity", "ReadingQuality", "DataLatencySeconds", "LateArrivalFlag", "SourceStream",
+]
+
 # (sheet name, columns, numeric columns) per domain; the domain is also the landing file prefix.
 DOMAINS = {
     "master_data": (SHEET_MASTER, MASTER_COLUMNS, MASTER_NUMERIC),
@@ -107,4 +116,5 @@ DOMAINS = {
     "manufacturing_batch": (SHEET_MANUFACTURING, MANUFACTURING_COLUMNS, set()),
     "shipment_line": (SHEET_DELIVERY, DELIVERY_COLUMNS, set()),
     "warehouse_inventory": (SHEET_WAREHOUSE, WAREHOUSE_COLUMNS, set()),
+    "iot_reading": (SHEET_IOT, IOT_COLUMNS, set()),
 }

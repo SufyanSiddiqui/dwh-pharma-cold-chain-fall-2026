@@ -1,0 +1,30 @@
+table Carrier
+	lineageTag: c84136bf-71c3-5c6a-b795-a9c831f0044e
+
+	column CarrierKey
+		dataType: int64
+		isHidden
+		lineageTag: f397c0d1-1909-5e51-ac23-5f67de092cfe
+		summarizeBy: none
+		sourceColumn: CarrierKey
+
+	column Carrier
+		dataType: string
+		lineageTag: d6789935-2e4e-5a16-a2e6-6a0fef5bd247
+		summarizeBy: none
+		sourceColumn: Carrier
+
+	column TransportMode
+		dataType: string
+		lineageTag: 9c1f72ab-fd81-5314-be0a-88bd1e8a9852
+		summarizeBy: none
+		sourceColumn: TransportMode
+
+	partition Carrier = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TCIFolder & "tci_carrier.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"CarrierKey", Int64.Type}, {"Carrier", type text}, {"TransportMode", type text}})
+				in
+				    Typed

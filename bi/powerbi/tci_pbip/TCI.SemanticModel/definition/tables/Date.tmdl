@@ -1,0 +1,65 @@
+table Date
+	lineageTag: 4359314a-f361-5f00-a35e-d9496e332106
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: dffbb026-d7a6-5283-94da-07b4137e9d00
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column FullDate
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 7172bb8d-d68d-55fa-bfc0-fddc1d4866fe
+		summarizeBy: none
+		sourceColumn: FullDate
+
+	column MonthStartDate
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: d412d6da-0ca4-54a4-b71c-ad5594252266
+		summarizeBy: none
+		sourceColumn: MonthStartDate
+
+	column YearMonth
+		dataType: string
+		lineageTag: b8cbc078-f27a-53e6-9c7b-f056718cbb34
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+	column YearQuarter
+		dataType: string
+		lineageTag: 116239b6-d770-546a-b470-6d8f29fa2fbc
+		summarizeBy: none
+		sourceColumn: YearQuarter
+
+	column MonthNum
+		dataType: int64
+		isHidden
+		lineageTag: 2cdccebc-f791-5796-b34d-77b47871e12c
+		summarizeBy: none
+		sourceColumn: MonthNum
+
+	column MonthName
+		dataType: string
+		lineageTag: 219c0884-b85e-511a-827c-c0e2c2516b47
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNum
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 28f0c712-237c-55e5-a710-a1640f342ec2
+		summarizeBy: none
+		sourceColumn: Year
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TCIFolder & "tci_date.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"FullDate", type datetime}, {"MonthStartDate", type datetime}, {"YearMonth", type text}, {"YearQuarter", type text}, {"MonthNum", Int64.Type}, {"MonthName", type text}, {"Year", Int64.Type}})
+				in
+				    Typed

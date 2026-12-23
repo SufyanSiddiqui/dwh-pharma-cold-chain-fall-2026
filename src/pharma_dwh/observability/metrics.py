@@ -90,11 +90,15 @@ DATE_COLUMNS = {
         "CAST(strptime(CAST(NULLIF(ActualDeliveryDateKey, -1) AS VARCHAR), '%Y%m%d') AS DATE)",
     ("gold", "fact_manufacturing_batch"):
         "CAST(strptime(CAST(NULLIF(ActualCompletionDateKey, -1) AS VARCHAR), '%Y%m%d') AS DATE)",
+    ("silver", "iot_reading"): 'CAST("EventTimestampUTC" AS DATE)',
+    ("gold", "fact_iot_reading"): "CAST(EventTimestampUTC AS DATE)",
 }
 
 
 def source_domain(table_name: str) -> str:
     name = table_name.lower()
+    if any(word in name for word in ("iot", "thermal", "device", "zone", "carrier", "trace", "excursion", "reading")):
+        return "07 IoT / traceability"
     if "manufactur" in name or "plant" in name or "batch_quality" in name:
         return "02 Manufacturing"
     if "shipment" in name or "delivery" in name:

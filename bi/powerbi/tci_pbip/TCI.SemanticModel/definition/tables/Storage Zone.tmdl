@@ -1,0 +1,62 @@
+table 'Storage Zone'
+	lineageTag: f996c02c-def8-510f-b525-8bfbd6438789
+
+	column StorageZoneKey
+		dataType: int64
+		isHidden
+		lineageTag: d39eda7a-3508-577d-93ce-0dcaa9c45699
+		summarizeBy: none
+		sourceColumn: StorageZoneKey
+
+	column Zone
+		dataType: string
+		lineageTag: 89b88245-7bba-54d2-91cf-0adf3c545e3c
+		summarizeBy: none
+		sourceColumn: Zone
+
+	column ZoneType
+		dataType: string
+		lineageTag: d6544089-d99b-544c-993e-06e04b59619f
+		summarizeBy: none
+		sourceColumn: ZoneType
+
+	column StorageCondition
+		dataType: string
+		lineageTag: 7f73e027-bb2b-5e4e-9cbe-2454c9691608
+		summarizeBy: none
+		sourceColumn: StorageCondition
+
+	column HasLogger
+		dataType: string
+		lineageTag: 8ab86519-66b8-5513-8d04-22ce6fad1864
+		summarizeBy: none
+		sourceColumn: HasLogger
+
+	column ZoneSource
+		dataType: string
+		lineageTag: 86426355-7fdc-5ebc-9c88-73527827ae46
+		summarizeBy: none
+		sourceColumn: ZoneSource
+
+	column ZoneMinTempC
+		dataType: double
+		formatString: 0.0
+		lineageTag: b2152402-4da7-53c4-83db-41759f61c908
+		summarizeBy: none
+		sourceColumn: ZoneMinTempC
+
+	column ZoneMaxTempC
+		dataType: double
+		formatString: 0.0
+		lineageTag: dd496ed9-4555-5182-86ba-e75cf2df02f5
+		summarizeBy: none
+		sourceColumn: ZoneMaxTempC
+
+	partition 'Storage Zone' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TCIFolder & "tci_zone.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"StorageZoneKey", Int64.Type}, {"Zone", type text}, {"ZoneType", type text}, {"StorageCondition", type text}, {"HasLogger", type text}, {"ZoneSource", type text}, {"ZoneMinTempC", type number}, {"ZoneMaxTempC", type number}})
+				in
+				    Typed

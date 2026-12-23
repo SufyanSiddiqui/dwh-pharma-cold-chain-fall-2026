@@ -1,0 +1,43 @@
+relationship 1f2723fd-a91f-535b-9c9b-c9ad7cfb391f
+	fromColumn: Exposure.DateKey
+	toColumn: Date.DateKey
+
+relationship 425277c1-b3f2-5df7-8dae-4541c8937b07
+	fromColumn: Exposure.WarehouseKey
+	toColumn: Warehouse.WarehouseKey
+
+relationship fb5d20e4-8cae-5fee-8ba4-3b738b9cbe1b
+	fromColumn: Exposure.StorageZoneKey
+	toColumn: 'Storage Zone'.StorageZoneKey
+
+relationship e0ec963c-a537-53c4-8a35-f16066cdbba8
+	fromColumn: Exposure.CarrierKey
+	toColumn: Carrier.CarrierKey
+
+relationship 2a885af4-366c-57c8-addf-ebc54db59e58
+	fromColumn: Deliveries.DateKey
+	toColumn: Date.DateKey
+
+relationship e92e6e0a-b8e6-5833-b031-60451495d6ab
+	fromColumn: Deliveries.WarehouseKey
+	toColumn: Warehouse.WarehouseKey
+
+relationship ecf4aab9-1386-59cd-b122-e4e4dac52718
+	fromColumn: Deliveries.CarrierKey
+	toColumn: Carrier.CarrierKey
+
+relationship 21500c65-e9fe-5173-81eb-ee774d8b00e8
+	fromColumn: Lots.DateKey
+	toColumn: Date.DateKey
+
+relationship 04842eeb-b951-5095-8299-bc6f3dcf3296
+	fromColumn: Lots.WarehouseKey
+	toColumn: Warehouse.WarehouseKey
+
+relationship c5744990-42cd-50ed-9449-f8bc8dfe0b88
+	fromColumn: Lots.StorageZoneKey
+	toColumn: 'Storage Zone'.StorageZoneKey
+
+relationship 028cc73f-8ab1-506b-b158-c7b1f2be54f4
+	fromColumn: Lots.CarrierKey
+	toColumn: Carrier.CarrierKey

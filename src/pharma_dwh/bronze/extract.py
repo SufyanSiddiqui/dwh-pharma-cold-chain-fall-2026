@@ -24,8 +24,9 @@ SQL_FILENAMES = {
     "manufacturing_batch": "04_extract_manufacturing_batch.sql",
     "shipment_line": "05_extract_shipment_line.sql",
     "warehouse_inventory": "06_extract_warehouse_inventory.sql",
+    "iot_reading": "07_extract_iot_reading.sql",
 }
-DDL_FILES = ("01_create_phase1_bronze.sql", "02_create_phase2_bronze.sql")
+DDL_FILES = ("01_create_phase1_bronze.sql", "02_create_phase2_bronze.sql", "03_create_phase3_bronze.sql")
 
 
 def _duckdb_path() -> Path:

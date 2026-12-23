@@ -1,0 +1,5 @@
+expression TCIFolder = "D:\pharma-bi\tci\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0f134910-2c5e-5751-b04a-ea5bf0e0be62
+
+	annotation PBI_ResultType = Text
+

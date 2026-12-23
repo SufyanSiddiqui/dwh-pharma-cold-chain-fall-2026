@@ -21,8 +21,9 @@ SQL_FILENAMES = {
     "manufacturing_batch": "04_transform_manufacturing_batch.sql",
     "shipment_line": "05_transform_shipment_line.sql",
     "warehouse_inventory": "06_transform_warehouse_inventory.sql",
+    "iot_reading": "07_transform_iot_reading.sql",
 }
-DDL_FILES = ("01_create_phase1_silver.sql", "02_create_phase2_silver.sql")
+DDL_FILES = ("01_create_phase1_silver.sql", "02_create_phase2_silver.sql", "03_create_phase3_silver.sql")
 SILVER_SQL_DIR = repository_root() / "sql" / "silver"
 # Derived tables rebuilt from all of Silver at the end of every run
 DERIVE_FILES = ("01_inventory_position.sql",)

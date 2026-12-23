@@ -1,0 +1,72 @@
+table Deliveries
+	lineageTag: 9081b822-4a79-5a71-b934-c45b8cf434df
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: ead038c5-d474-5739-87fc-7dd61f68cea0
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column WarehouseKey
+		dataType: int64
+		isHidden
+		lineageTag: 168ac545-164c-5c1b-a4c1-53aead20ae3d
+		summarizeBy: none
+		sourceColumn: WarehouseKey
+
+	column CarrierKey
+		dataType: int64
+		isHidden
+		lineageTag: 50f8d5e7-3691-5ed4-ba76-9dffb5a447c7
+		summarizeBy: none
+		sourceColumn: CarrierKey
+
+	column ShipmentID
+		dataType: string
+		lineageTag: ab0799c0-5597-5f0b-ae2d-56e21768b3ac
+		summarizeBy: none
+		sourceColumn: ShipmentID
+
+	column OTIF
+		dataType: string
+		lineageTag: 85b31370-7cbf-5df5-8bd7-55a8344f48ca
+		summarizeBy: none
+		sourceColumn: OTIF
+
+	column OtifLine
+		dataType: int64
+		formatString: #,0
+		lineageTag: a2841073-d40e-5d94-804a-79fcfa2f6d60
+		summarizeBy: sum
+		sourceColumn: OtifLine
+
+	column ShippedPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: a72b62f2-7382-5ced-8ad5-eca47d599bbd
+		summarizeBy: sum
+		sourceColumn: ShippedPacks
+
+	column FreightCostUSD
+		dataType: double
+		formatString: $#,0
+		lineageTag: 0f5b69c8-3662-52e1-af4a-f43de8e112d5
+		summarizeBy: sum
+		sourceColumn: FreightCostUSD
+
+	column TransitHours
+		dataType: double
+		formatString: 0.0
+		lineageTag: e43cef72-cb7a-5970-81e9-5827cf8a2b82
+		summarizeBy: average
+		sourceColumn: TransitHours
+
+	partition Deliveries = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TCIFolder & "tci_deliveries.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"CarrierKey", Int64.Type}, {"ShipmentID", type text}, {"OTIF", type text}, {"OtifLine", Int64.Type}, {"ShippedPacks", Int64.Type}, {"FreightCostUSD", type number}, {"TransitHours", type number}})
+				in
+				    Typed

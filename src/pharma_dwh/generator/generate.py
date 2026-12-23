@@ -18,7 +18,7 @@ import pandas as pd
 from openpyxl import Workbook
 
 from pharma_dwh.common.config import get_settings
-from pharma_dwh.generator.schemas import (DELIVERY_COLUMNS, DOMAINS, HOSPITAL_COLUMNS, MANUFACTURING_COLUMNS,
+from pharma_dwh.generator.schemas import (DELIVERY_COLUMNS, DOMAINS, HOSPITAL_COLUMNS, IOT_COLUMNS, MANUFACTURING_COLUMNS,
                                           MASTER_COLUMNS, SALES_COLUMNS, WAREHOUSE_COLUMNS)
 
 DELIVERY_COLS = [
@@ -213,6 +213,25 @@ def make_phase2(period):
     return b[MANUFACTURING_COLUMNS], sh[DELIVERY_COLUMNS], w[WAREHOUSE_COLUMNS]
 
 
+def make_phase3(period, replayed_shipments):
+    """Replay the IoT readings of the same 2025 month: zone loggers by reading month, shipment
+    loggers for the shipments make_phase2 replays (a trip can start the month before)."""
+    year = int(period[:4])
+    years = pd.DateOffset(years=year - 2025)
+    tag = f"-{year}"
+    readings = read_csv("07_iot_streaming_data.csv")
+    zone = (readings.AssetType == "WarehouseZone") & readings.EventTimestampUTC.str.startswith("2025-" + period[5:7])
+    trip = readings.ShipmentID.isin(set(replayed_shipments))
+    r = readings[zone | trip].copy()
+    r["SensorReadingID"] += tag
+    on_trip = r.ShipmentID != ""
+    r.loc[on_trip, "ShipmentID"] += tag
+    r.loc[on_trip, "DeviceID"] += tag   # one shipment logger per trip
+    for column in ("EventTimestampUTC", "IngestionTimestampUTC"):
+        r[column] = (pd.to_datetime(r[column]) + years).dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return r[IOT_COLUMNS]
+
+
 def write_xlsx(df, domain, folder, period):
     sheet, columns, numeric = DOMAINS[domain]
     final = folder / f"{sheet}_{period}.xlsx"  # e.g. 05_pharmacy_sales_data_2026-01.xlsx, the name the watcher expects
@@ -247,12 +266,14 @@ def generate(period, force=False):
     sales = make_sales(period, index, prices, rng, s.sales_rows_per_period)
     demand = make_hospital_demand(period, index, rng)
     batches, shipments, snapshots = make_phase2(period)
+    source_ids = shipments.ShipmentID.str.removesuffix(f"-{period[:4]}")
+    readings = make_phase3(period, source_ids)
 
     s.landing_batch_dir.mkdir(parents=True, exist_ok=True)
     # parents first, so the watcher loads them before the rows that point at them
     for domain, df in [("master_data", master_rows), ("pharmacy_sales", sales), ("hospital_demand", demand),
                        ("manufacturing_batch", batches), ("shipment_line", shipments),
-                       ("warehouse_inventory", snapshots)]:
+                       ("warehouse_inventory", snapshots), ("iot_reading", readings)]:
         path = write_xlsx(df, domain, s.landing_batch_dir, period)
         print(f"{path.name}: {len(df)} rows")
 

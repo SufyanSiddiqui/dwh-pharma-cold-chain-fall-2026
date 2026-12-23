@@ -18,9 +18,12 @@ PHASE2_SOURCE_PREFIXES = {
     "shipment_line": "03_manufacturer_delivery_data_",
     "warehouse_inventory": "04_warehouse_data_",
 }
-# every ODS table, in load order (parents first: medicine -> batches -> shipments -> warehouse lots)
-SOURCE_PREFIXES = {**PHASE1_SOURCE_PREFIXES, **PHASE2_SOURCE_PREFIXES}
-ODS_DDL_FILES = ("01_create_phase1_ods.sql", "03_create_phase2_ods.sql")
+PHASE3_SOURCE_PREFIXES = {
+    "iot_reading": "07_iot_streaming_data_",
+}
+# every ODS table, in load order (parents first: medicine -> batches -> shipments -> warehouse lots -> readings)
+SOURCE_PREFIXES = {**PHASE1_SOURCE_PREFIXES, **PHASE2_SOURCE_PREFIXES, **PHASE3_SOURCE_PREFIXES}
+ODS_DDL_FILES = ("01_create_phase1_ods.sql", "03_create_phase2_ods.sql", "04_create_phase3_ods.sql")
 METADATA_COLUMNS = {
     "_ods_row_id",
     "_batch_id",

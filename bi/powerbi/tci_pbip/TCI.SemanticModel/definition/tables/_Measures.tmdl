@@ -1,0 +1,106 @@
+table _Measures
+	lineageTag: 96052ca8-702e-5fa4-b44d-4e277e6f5639
+
+	measure 'Excursion Rate %' =
+			DIVIDE (
+			    CALCULATE ( SUM ( Exposure[BreachReadingCount] ), KEEPFILTERS ( Exposure[AssetType] = "Warehouse zone" ) ),
+			    CALCULATE ( SUM ( Exposure[ValidReadingCount] ), KEEPFILTERS ( Exposure[AssetType] = "Warehouse zone" ) ) )
+		formatString: 0.00%
+		lineageTag: f162f452-0fbb-57af-b70d-4300b44c5122
+
+	measure 'Out-of-Range Hours' =
+			VAR m = CALCULATE ( SUM ( Exposure[OutOfRangeMinutes] ), KEEPFILTERS ( Exposure[AssetType] = "Warehouse zone" ) )
+			RETURN IF ( m > 0, m / 60 )
+		formatString: #,0
+		lineageTag: 4de59d8d-04a5-5c6e-94de-d77ed2da4633
+
+	measure 'Cold-Chain Coverage %' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( Lots ), KEEPFILTERS ( Lots[StorageClass] = "Cold chain" ), KEEPFILTERS ( Lots[ExposureStatus] <> "Not monitored" ) ),
+			    CALCULATE ( COUNTROWS ( Lots ), KEEPFILTERS ( Lots[StorageClass] = "Cold chain" ) ) )
+		formatString: 0.0%
+		lineageTag: acb029f3-c80b-55e9-9565-b1f5b3bff86d
+
+	measure 'Packs Sold from Excursion Lots' = CALCULATE ( SUM ( Lots[SoldPacks] ), KEEPFILTERS ( Lots[ExposureStatus] = "Monitored - excursion" ) ) + 0
+		formatString: #,0
+		lineageTag: 5b22ebca-d73b-5b27-ab38-e367b98e3104
+
+	measure 'Carrier OTIF %' = DIVIDE ( SUM ( Deliveries[OtifLine] ), COUNTROWS ( Deliveries ) )
+		formatString: 0.0%
+		lineageTag: 088c2a67-2133-55a0-8f49-06094517fcf8
+
+	measure 'Freight per Pack' = DIVIDE ( SUM ( Deliveries[FreightCostUSD] ), SUM ( Deliveries[ShippedPacks] ) )
+		formatString: $0.000
+		lineageTag: 884cf119-14cc-5c2c-8b6f-115ca743f03f
+
+	measure 'Lot Count' = COUNTROWS ( Lots )
+		formatString: #,0
+		lineageTag: 755521e0-dfd3-5613-a5ed-1c23f18e05a9
+
+	measure 'Readings As Of' = CALCULATE ( MAX ( 'Date'[FullDate] ), Exposure )
+		formatString: d mmm yyyy
+		lineageTag: 3a3b4515-991a-5b2b-a755-1bd68d9f8897
+
+	measure 'Excursion Change Text' =
+			VAR d = CALCULATE ( MAX ( 'Date'[FullDate] ), Exposure )
+			VAR m = DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			VAR pm = EDATE ( m, -1 )
+			VAR lm = CALCULATE ( [Excursion Rate %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+			VAR prev = CALCULATE ( [Excursion Rate %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = pm )
+			VAR chg = ( lm - prev ) * 100
+			RETURN IF ( ISBLANK ( lm ) || ISBLANK ( prev ), "No earlier month", IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "0.00" ) & " pts" & " " & FORMAT ( m, "mmm" ) & " vs " & FORMAT ( pm, "mmm" ) )
+		lineageTag: 3ced099c-2ae8-5fed-9b7d-95657af3e55a
+
+	measure 'Coverage Text' =
+			VAR n = CALCULATE ( COUNTROWS ( Lots ), KEEPFILTERS ( Lots[StorageClass] = "Cold chain" ) ) + 0
+			VAR k = CALCULATE ( COUNTROWS ( Lots ), KEEPFILTERS ( Lots[StorageClass] = "Cold chain" ), KEEPFILTERS ( Lots[ExposureStatus] <> "Not monitored" ) ) + 0
+			RETURN FORMAT ( k, "#,0" ) & " of " & FORMAT ( n, "#,0" ) & " cold-chain lots have a logger"
+		lineageTag: 754ccc98-fce3-51e4-bfeb-77590adf545a
+
+	measure 'Excursion Lots Text' =
+			VAR n = CALCULATE ( COUNTROWS ( Lots ), KEEPFILTERS ( Lots[ExposureStatus] = "Monitored - excursion" ) ) + 0
+			RETURN FORMAT ( n, "#,0" ) & " lots stored during an excursion"
+		lineageTag: 56a0ef31-c79f-503c-9bc5-4ee16f1a2475
+
+	measure 'OTIF Change Text' =
+			VAR d = CALCULATE ( MAX ( 'Date'[FullDate] ), Deliveries )
+			VAR m = DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			VAR pm = EDATE ( m, -1 )
+			VAR lm = CALCULATE ( [Carrier OTIF %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+			VAR prev = CALCULATE ( [Carrier OTIF %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = pm )
+			VAR chg = ( lm - prev ) * 100
+			RETURN IF ( ISBLANK ( lm ) || ISBLANK ( prev ), "No deliveries to compare", IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "0.00" ) & " pts" & " " & FORMAT ( m, "mmm" ) & " vs " & FORMAT ( pm, "mmm" ) )
+		lineageTag: 11c64569-1015-521d-a258-5550cb5d2fbc
+
+	measure 'Excursion Color' =
+			VAR v = [Excursion Rate %]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v > 0.003, "#B42318", "#067647" ) )
+		lineageTag: 2eb06b0f-ad05-5d2e-81e1-192dfa59dcb8
+
+	measure 'Coverage Color' =
+			VAR v = [Cold-Chain Coverage %]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v < 1, "#B42318", "#067647" ) )
+		lineageTag: 52f24fbb-1911-5f92-8422-fe2a31dd1895
+
+	measure 'Excursion Lots Color' = IF ( [Packs Sold from Excursion Lots] > 0, "#B42318", "#067647" )
+		lineageTag: abd42974-89b0-5fdc-bb0f-286d5e563daf
+
+	measure 'OTIF Color' =
+			VAR v = [Carrier OTIF %]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v < 0.96, "#B42318", "#067647" ) )
+		lineageTag: f6842251-4c52-5ec4-9e16-47d3d7270ffe
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 5ef37f32-203e-5225-9f95-3be3f5ea9529
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source

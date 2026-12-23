@@ -33,10 +33,12 @@ FACTS_BY_SILVER_ROWS = {
     "fact_warehouse_inventory": ("warehouse_inventory", ["InventorySnapshotID"]),
     "fact_manufacturer_delivery": ("shipment_line", ["ShipmentID", "ShipmentLineNumber"]),
     "fact_manufacturing_batch": ("manufacturing_batch", ["ManufacturingOrderID"]),
+    "fact_iot_reading": ("iot_reading", ["SensorReadingID"]),
+    "fact_lot_trace": ("warehouse_inventory", ["WarehouseLotID"]),   # rebuilt for every lot on the next load
 }
 # Facts that point at each SCD2 dimension (a version can only go when no fact uses it)
 SCD2_FACTS = {
-    "dim_medicine": ("fact_sales", "fact_hospital_demand", *FACTS_BY_SILVER_ROWS),
+    "dim_medicine": ("fact_sales", "fact_hospital_demand", *(f for f in FACTS_BY_SILVER_ROWS if f != "fact_iot_reading")),
     "dim_hospital": ("fact_sales", "fact_hospital_demand"),
 }
 # SCD1 rows that keep the lineage of the LATEST file that mentioned them: deleting by file
@@ -130,6 +132,11 @@ def purge_gold(period: str, names: dict[str, str]) -> dict[str, int]:
                 counts[fact] = delete(connection, f"gold.{fact}", f"""EXISTS (
                     SELECT 1 FROM silver_db.silver.{silver_table} AS s
                     WHERE {match} AND list_contains(?::VARCHAR[], s._source_file))""", [list(names.values())])
+        if "fact_thermal_exposure_hourly" in gold_tables:  # hours whose readings were all removed
+            counts["fact_thermal_exposure_hourly"] = delete(connection, "gold.fact_thermal_exposure_hourly", """NOT EXISTS (
+                SELECT 1 FROM gold.fact_iot_reading AS r WHERE r.ReadingDateKey = fact_thermal_exposure_hourly.ExposureDateKey
+                  AND r.TimeOfDayKey = fact_thermal_exposure_hourly.TimeOfDayKey
+                  AND r.DeviceKey = fact_thermal_exposure_hourly.DeviceKey)""")
         # versions that started this month (price changes in the master file, bed changes in demand)
         for dim, key, natural_key in (("dim_medicine", "MedicineKey", "MedicineID"),
                                       ("dim_hospital", "HospitalKey", "HospitalID")):

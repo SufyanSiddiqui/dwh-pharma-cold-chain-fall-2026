@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["_Measures","Exposure","Deliveries","Lots","Date","Warehouse","Storage Zone","Carrier","TCIFolder"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table Exposure
+ref table Deliveries
+ref table Lots
+ref table Date
+ref table Warehouse
+ref table 'Storage Zone'
+ref table Carrier
+
+ref cultureInfo en-US

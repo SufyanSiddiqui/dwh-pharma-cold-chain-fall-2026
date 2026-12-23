@@ -1,0 +1,132 @@
+table Exposure
+	lineageTag: 86e91498-9805-5e45-9474-fc13ffd60c49
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: dad6ee98-baa1-53ff-9e31-74ae4cfd9ced
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column TimeOfDayKey
+		dataType: int64
+		isHidden
+		lineageTag: 40554519-9731-5369-ad35-b9f049fb4848
+		summarizeBy: none
+		sourceColumn: TimeOfDayKey
+
+	column WarehouseKey
+		dataType: int64
+		isHidden
+		lineageTag: 3f373a82-5620-5576-9a40-7b2b2b8943ad
+		summarizeBy: none
+		sourceColumn: WarehouseKey
+
+	column StorageZoneKey
+		dataType: int64
+		isHidden
+		lineageTag: c30009bf-09a0-5a4c-a46e-757c0d33f730
+		summarizeBy: none
+		sourceColumn: StorageZoneKey
+
+	column CarrierKey
+		dataType: int64
+		isHidden
+		lineageTag: 643c47c2-d2a7-5bcf-a21d-4810ead84f4b
+		summarizeBy: none
+		sourceColumn: CarrierKey
+
+	column DeviceID
+		dataType: string
+		lineageTag: 85a1c57a-8a5b-598e-a53c-bf5299d4b216
+		summarizeBy: none
+		sourceColumn: DeviceID
+
+	column AssetType
+		dataType: string
+		lineageTag: 984ee51f-5416-51ac-a9e4-df666e399f49
+		summarizeBy: none
+		sourceColumn: AssetType
+
+	column HourLabel
+		dataType: string
+		lineageTag: 91db9131-363d-5e30-8f13-9029df096824
+		summarizeBy: none
+		sourceColumn: HourLabel
+
+	column DayPart
+		dataType: string
+		lineageTag: 7eb228c2-0353-526b-95f6-9adbce60eb63
+		summarizeBy: none
+		sourceColumn: DayPart
+
+	column ShipmentID
+		dataType: string
+		lineageTag: f129f936-df98-57a5-a0e1-bc547c4e7e76
+		summarizeBy: none
+		sourceColumn: ShipmentID
+
+	column ReadingCount
+		dataType: int64
+		formatString: #,0
+		lineageTag: f23e7b7e-d0e2-5697-920b-26067b87e332
+		summarizeBy: sum
+		sourceColumn: ReadingCount
+
+	column ValidReadingCount
+		dataType: int64
+		formatString: #,0
+		lineageTag: e30887e7-17f3-5093-ad26-34d7036e6e0d
+		summarizeBy: sum
+		sourceColumn: ValidReadingCount
+
+	column BreachReadingCount
+		dataType: int64
+		formatString: #,0
+		lineageTag: 674b63b2-5405-5964-9621-6add55aeae4b
+		summarizeBy: sum
+		sourceColumn: BreachReadingCount
+
+	column ShockEventCount
+		dataType: int64
+		formatString: #,0
+		lineageTag: 410cc5f7-fcfe-5295-a81d-8eabe2e20c3e
+		summarizeBy: sum
+		sourceColumn: ShockEventCount
+
+	column CriticalAlertCount
+		dataType: int64
+		formatString: #,0
+		lineageTag: b88572e1-300e-5b15-8b95-b10c50d50a20
+		summarizeBy: sum
+		sourceColumn: CriticalAlertCount
+
+	column OutOfRangeMinutes
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9f2a10fc-97ca-5df2-8761-d82b3c7bcd48
+		summarizeBy: sum
+		sourceColumn: OutOfRangeMinutes
+
+	column AvgTempC
+		dataType: double
+		formatString: 0.0
+		lineageTag: e6f7584f-3d85-5604-8379-ea9196b04055
+		summarizeBy: average
+		sourceColumn: AvgTempC
+
+	column MaxTempC
+		dataType: double
+		formatString: 0.0
+		lineageTag: 41653019-65b6-5760-af9e-4f8a78d7cdf8
+		summarizeBy: max
+		sourceColumn: MaxTempC
+
+	partition Exposure = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(TCIFolder & "tci_exposure.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"TimeOfDayKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"StorageZoneKey", Int64.Type}, {"CarrierKey", Int64.Type}, {"DeviceID", type text}, {"AssetType", type text}, {"HourLabel", type text}, {"DayPart", type text}, {"ShipmentID", type text}, {"ReadingCount", Int64.Type}, {"ValidReadingCount", Int64.Type}, {"BreachReadingCount", Int64.Type}, {"ShockEventCount", Int64.Type}, {"CriticalAlertCount", Int64.Type}, {"OutOfRangeMinutes", Int64.Type}, {"AvgTempC", type number}, {"MaxTempC", type number}})
+				in
+				    Typed
