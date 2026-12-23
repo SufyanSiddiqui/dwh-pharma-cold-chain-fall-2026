@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "IIC"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b19ae1d9-e4d6-5322-877b-f00f52e56dc1"
+  }
+}

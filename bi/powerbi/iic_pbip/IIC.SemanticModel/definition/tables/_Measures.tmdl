@@ -1,0 +1,159 @@
+table _Measures
+	lineageTag: d1f649b8-ca12-5fda-bf2b-2a7495229780
+
+	measure 'Last Position Day' = CALCULATE ( MAX ( Position[DateKey] ), REMOVEFILTERS ( Position[Action] ), REMOVEFILTERS ( Position[StockBand] ) )
+		formatString: 0
+		lineageTag: 5035e6f6-0970-58cb-8b00-677ee0f2ce40
+
+	measure 'Positions As Of' = CALCULATE ( MAX ( 'Date'[FullDate] ), Position )
+		formatString: d mmm yyyy
+		lineageTag: 8a1eab3a-79b4-53fb-a5c7-0b086b3aaf9f
+
+	measure 'Below ROP %' =
+			VAR k = [Last Position Day]
+			RETURN DIVIDE (
+			    CALCULATE ( SUM ( Position[BelowReorderPoint] ), Position[DateKey] = k ),
+			    CALCULATE ( SUM ( Position[HasDemand] ), Position[DateKey] = k ) )
+		formatString: 0.0%
+		lineageTag: 03bfbec9-1ba3-5c3a-b363-44a55c2dc20e
+
+	measure 'Days of Supply' =
+			VAR k = [Last Position Day]
+			RETURN DIVIDE (
+			    CALCULATE ( SUM ( Position[ClosingPacks] ), Position[DateKey] = k ),
+			    CALCULATE ( SUM ( Position[AvgDailyDemandPacks] ), Position[DateKey] = k ) )
+		formatString: 0.0
+		lineageTag: 11c94133-7beb-5bf9-9b4b-4f4a33c01dd6
+
+	measure 'Stock at Risk' =
+			VAR k = [Last Position Day]
+			RETURN CALCULATE ( SUM ( Position[AtRiskValueUSD] ), Position[DateKey] = k ) + 0
+		formatString: $#,0
+		lineageTag: 69dfa1bf-59b2-561d-b33f-81bfd56568f7
+
+	measure 'Excess %' =
+			VAR k = [Last Position Day]
+			RETURN DIVIDE (
+			    CALCULATE ( SUM ( Position[ExcessValueUSD] ), Position[DateKey] = k ),
+			    CALCULATE ( SUM ( Position[StockValueUSD] ), Position[DateKey] = k ) )
+		formatString: 0.0%
+		lineageTag: 38558efe-90c9-59a2-b069-68cdf33ac36f
+
+	measure Positions =
+			VAR k = [Last Position Day]
+			RETURN CALCULATE ( COUNTROWS ( Position ), Position[DateKey] = k )
+		formatString: #,0
+		lineageTag: 77f7e159-a358-5add-9a7d-f01222e50759
+
+	measure 'Stock Value' =
+			VAR k = [Last Position Day]
+			RETURN CALCULATE ( SUM ( Position[StockValueUSD] ), Position[DateKey] = k )
+		formatString: $#,0
+		lineageTag: 8acaa24e-5d03-5c5b-b652-3c9505b9dbad
+
+	measure 'Closing Packs' =
+			VAR k = [Last Position Day]
+			RETURN CALCULATE ( SUM ( Position[ClosingPacks] ), Position[DateKey] = k )
+		formatString: #,0
+		lineageTag: 2af93755-2ded-59ee-b317-2d3b54f46cb1
+
+	measure 'Reorder Point Packs' =
+			VAR k = [Last Position Day]
+			RETURN CALCULATE ( SUM ( Position[ReorderPointPacks] ), Position[DateKey] = k )
+		formatString: #,0
+		lineageTag: d696575d-7c4a-5568-9f25-49abd92e39e7
+
+	measure 'Recommended Order Packs' =
+			VAR k = [Last Position Day]
+			RETURN CALCULATE ( SUM ( Position[RecommendedOrderPacks] ), Position[DateKey] = k )
+		formatString: #,0
+		lineageTag: 8a3d815c-26f2-520e-97f3-0100e853ca93
+
+	measure 'Lead Time Days' =
+			VAR k = [Last Position Day]
+			RETURN CALCULATE ( AVERAGE ( Position[LeadTimeDays] ), Position[DateKey] = k )
+		formatString: 0.0
+		lineageTag: a44a1ad5-e343-54bd-91a2-381125e5f0f4
+
+	measure 'Outbound Packs' = SUM ( Demand[OutboundPacks] )
+		formatString: #,0
+		lineageTag: da72418a-36e3-5488-98fa-912eddcad800
+
+	measure 'Pharmacy Sold Packs' = SUM ( Demand[PharmacySoldPacks] )
+		formatString: #,0
+		lineageTag: 83643693-3a0b-5a95-a7c9-f7d8c3437ceb
+
+	measure 'Hospital Forecast Packs' = SUM ( Demand[HospitalForecastPacks] )
+		formatString: #,0
+		lineageTag: e2e21fc8-6e5c-5579-b9a7-d51c629fdd8b
+
+	measure 'Below ROP Change Text' =
+			VAR d = [Positions As Of]
+			VAR m = DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			VAR pm = EDATE ( m, -1 )
+			VAR lm = CALCULATE ( [Below ROP %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+			VAR prev = CALCULATE ( [Below ROP %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = pm )
+			VAR chg = ( lm - prev ) * 100
+			RETURN IF ( ISBLANK ( lm ) || ISBLANK ( prev ), "No earlier month", IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "0.0" ) & " pts" & " " & FORMAT ( m, "mmm" ) & " vs " & FORMAT ( pm, "mmm" ) )
+		lineageTag: a756679c-632b-5364-8efc-b6dea9aadc84
+
+	measure 'Days of Supply Change Text' =
+			VAR d = [Positions As Of]
+			VAR m = DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			VAR pm = EDATE ( m, -1 )
+			VAR lm = CALCULATE ( [Days of Supply], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+			VAR prev = CALCULATE ( [Days of Supply], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = pm )
+			VAR chg = ( lm - prev ) * 1
+			RETURN IF ( ISBLANK ( lm ) || ISBLANK ( prev ), "No earlier month", IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "0.0" ) & " days" & " " & FORMAT ( m, "mmm" ) & " vs " & FORMAT ( pm, "mmm" ) )
+		lineageTag: 5be52001-3253-59ad-a28a-466a88b3adcb
+
+	measure 'Stock at Risk Text' =
+			VAR k = [Last Position Day]
+			VAR n = CALCULATE ( COUNTROWS ( Position ), Position[DateKey] = k, KEEPFILTERS ( Position[AtRiskValueUSD] > 0 ) ) + 0
+			RETURN FORMAT ( n, "#,0" ) & " positions with short-dated or exposed stock"
+		lineageTag: 13539cb6-8e9a-5c87-939c-5d814dd9c7c1
+
+	measure 'Excess Change Text' =
+			VAR d = [Positions As Of]
+			VAR m = DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			VAR pm = EDATE ( m, -1 )
+			VAR lm = CALCULATE ( [Excess %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = m )
+			VAR prev = CALCULATE ( [Excess %], REMOVEFILTERS ( 'Date' ), 'Date'[MonthStartDate] = pm )
+			VAR chg = ( lm - prev ) * 100
+			RETURN IF ( ISBLANK ( lm ) || ISBLANK ( prev ), "No earlier month", IF ( chg < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( chg ), "0.0" ) & " pts" & " " & FORMAT ( m, "mmm" ) & " vs " & FORMAT ( pm, "mmm" ) )
+		lineageTag: f8c891f4-0355-5e7d-85d6-c55255b60623
+
+	measure 'Below ROP Color' =
+			VAR v = [Below ROP %]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v > 0.10, "#B42318", "#067647" ) )
+		lineageTag: 1e26f5c3-84b9-535e-abfe-6648e8def4a7
+
+	measure 'Days of Supply Color' =
+			VAR v = [Days of Supply]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v < 30 || v > 90, "#B42318", "#067647" ) )
+		lineageTag: c3798aab-23ff-57e3-b672-86ac89db3937
+
+	measure 'Stock at Risk Color' =
+			VAR v = [Stock at Risk]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v > 50000, "#B42318", "#067647" ) )
+		lineageTag: ea8dabd4-5d6d-5b4c-a5c8-c2f0f8103c9c
+
+	measure 'Excess Color' =
+			VAR v = [Excess %]
+			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v > 0.20, "#B42318", "#067647" ) )
+		lineageTag: d4a31fde-794c-5e05-b7de-908e56569ef2
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: b388240c-0a70-5d14-af74-9b37769bc28e
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source

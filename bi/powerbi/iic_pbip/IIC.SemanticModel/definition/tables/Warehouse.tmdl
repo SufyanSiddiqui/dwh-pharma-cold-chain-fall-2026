@@ -1,0 +1,42 @@
+table Warehouse
+	lineageTag: adc058ac-e2fe-58a5-814b-e99c521eeed4
+
+	column WarehouseKey
+		dataType: int64
+		isHidden
+		lineageTag: 7c1209fd-c5a6-5919-b159-b68edc08a2ab
+		summarizeBy: none
+		sourceColumn: WarehouseKey
+
+	column Warehouse
+		dataType: string
+		lineageTag: 3fb1efb5-01bd-564b-8d6b-56e19a94768e
+		summarizeBy: none
+		sourceColumn: Warehouse
+
+	column City
+		dataType: string
+		lineageTag: dca30b51-4ffd-56b9-a20b-8aec08b46b97
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: f57d4532-0a5c-5229-b772-b4100b2958c1
+		summarizeBy: none
+		sourceColumn: State
+
+	column Region
+		dataType: string
+		lineageTag: f8976620-6af4-5024-aef0-9dbbc2f48b39
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Warehouse = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(IICFolder & "iic_warehouse.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"WarehouseKey", Int64.Type}, {"Warehouse", type text}, {"City", type text}, {"State", type text}, {"Region", type text}})
+				in
+				    Typed

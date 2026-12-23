@@ -1,0 +1,19 @@
+relationship 0fb76692-b300-5cf9-a338-85d3caafcac1
+	fromColumn: Position.DateKey
+	toColumn: Date.DateKey
+
+relationship cdc11bb8-b66e-598d-83f7-7618bb72ad87
+	fromColumn: Position.WarehouseKey
+	toColumn: Warehouse.WarehouseKey
+
+relationship a51b97c1-5016-53bc-bef2-185d7f7bc192
+	fromColumn: Position.MedicineKey
+	toColumn: Medicine.MedicineKey
+
+relationship c5babea8-4b42-5529-aec4-b169aa585f2f
+	fromColumn: Demand.DateKey
+	toColumn: Date.DateKey
+
+relationship 6b729a58-9bce-5d04-a7a1-d9bb860a8708
+	fromColumn: Demand.MedicineKey
+	toColumn: Medicine.MedicineKey

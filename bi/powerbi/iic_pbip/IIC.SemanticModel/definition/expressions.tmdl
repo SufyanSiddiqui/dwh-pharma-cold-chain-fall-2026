@@ -1,0 +1,5 @@
+expression IICFolder = "D:\pharma-bi\iic\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f7ff0c49-fcc7-5340-9260-bf2fc975c6f9
+
+	annotation PBI_ResultType = Text
+

@@ -14,6 +14,7 @@ from pharma_dwh.gold.sdi.load import SQL_DIR, publish_for_powerbi as publish
 from pharma_dwh.observability import metrics
 
 GOLD_IER = Asset("phase2_gold_ier")  # produced by phase2_gold_ier after publishing
+GOLD_TCI = Asset("phase3_gold_tci")  # consumed by phase4_master
 
 
 @dag(
@@ -56,7 +57,7 @@ def phase3_gold_tci():
     def record_storage_metrics(_queries: dict) -> dict:
         return metrics.record_storage_snapshot()
 
-    @task
+    @task(outlets=[GOLD_TCI])
     def publish_for_powerbi(_storage: dict) -> dict:
         # Parquet files the TCI report reads (replaceable while Power BI is open) + the gold.duckdb copy
         return {"tci_parquet": load.export_for_powerbi(), "gold_copy": publish()}

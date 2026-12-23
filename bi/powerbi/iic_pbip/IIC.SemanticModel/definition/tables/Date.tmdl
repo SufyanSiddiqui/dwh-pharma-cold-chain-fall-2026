@@ -1,0 +1,71 @@
+table Date
+	lineageTag: 83622613-f4fe-589e-8734-dda93e8132b9
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 5c48c697-2711-56a5-a10e-d016d5f21d76
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column FullDate
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 6eb520e4-56ba-5f94-88c9-044c19974a40
+		summarizeBy: none
+		sourceColumn: FullDate
+
+	column MonthStartDate
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 1a81dbc9-4c46-58bc-bae1-c62ba9597ab9
+		summarizeBy: none
+		sourceColumn: MonthStartDate
+
+	column YearMonth
+		dataType: string
+		lineageTag: 27b34c34-83b6-54b5-8e8b-b65a47746d6b
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+	column YearQuarter
+		dataType: string
+		lineageTag: 4e04a487-a971-5c25-a0e7-4ed63ac74469
+		summarizeBy: none
+		sourceColumn: YearQuarter
+
+	column MonthNum
+		dataType: int64
+		isHidden
+		lineageTag: 1b4710be-81e6-5819-b636-c6cd52a2d53e
+		summarizeBy: none
+		sourceColumn: MonthNum
+
+	column MonthName
+		dataType: string
+		lineageTag: 3e9976ef-c1b0-5146-a374-8208367dd8d0
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNum
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 86cfad4d-3fcb-5779-bc58-ad7afc0bc79c
+		summarizeBy: none
+		sourceColumn: Year
+
+	column IsMonthEnd
+		dataType: string
+		lineageTag: 799c43dd-993d-594e-aac8-b0177354697e
+		summarizeBy: none
+		sourceColumn: IsMonthEnd
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(IICFolder & "iic_date.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"FullDate", type datetime}, {"MonthStartDate", type datetime}, {"YearMonth", type text}, {"YearQuarter", type text}, {"MonthNum", Int64.Type}, {"MonthName", type text}, {"Year", Int64.Type}, {"IsMonthEnd", type text}})
+				in
+				    Typed

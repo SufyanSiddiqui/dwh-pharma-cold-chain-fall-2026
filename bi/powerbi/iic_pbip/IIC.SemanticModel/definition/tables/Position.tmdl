@@ -1,0 +1,205 @@
+table Position
+	lineageTag: 99b7c0c0-87a6-5a72-90ea-970db290835e
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 52bd783d-93cf-5b43-aba9-8744a9552800
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column WarehouseKey
+		dataType: int64
+		isHidden
+		lineageTag: 1d7522d8-6a1c-5d20-8728-3dcc58c12cc4
+		summarizeBy: none
+		sourceColumn: WarehouseKey
+
+	column MedicineKey
+		dataType: int64
+		isHidden
+		lineageTag: b3ae3064-35ec-5ea2-924a-d81e6ab041f8
+		summarizeBy: none
+		sourceColumn: MedicineKey
+
+	column Action
+		dataType: string
+		lineageTag: 639255f9-d55f-5a81-bffd-e1c5fc51e76e
+		summarizeBy: none
+		sourceColumn: Action
+		sortByColumn: ActionPriority
+
+	column ActionPriority
+		dataType: int64
+		isHidden
+		lineageTag: c4e05679-2259-5402-a217-0d5573ba671b
+		summarizeBy: none
+		sourceColumn: ActionPriority
+
+	column StockBand
+		dataType: string
+		lineageTag: 90f425bc-9a3d-5537-935c-0d924e55f7c5
+		summarizeBy: none
+		sourceColumn: StockBand
+
+	column HospitalPressure
+		dataType: string
+		lineageTag: 05953c89-a35f-55f4-902a-781581ef38ce
+		summarizeBy: none
+		sourceColumn: HospitalPressure
+
+	column ClosingPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: e2a037c6-7cbc-50bc-b6a2-acce306b01e0
+		summarizeBy: sum
+		sourceColumn: ClosingPacks
+
+	column AvailablePacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: ece6063e-c9fc-5265-ba52-b9e23e27a945
+		summarizeBy: sum
+		sourceColumn: AvailablePacks
+
+	column ShippedPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 79879397-42bb-5b04-a95b-423619047489
+		summarizeBy: sum
+		sourceColumn: ShippedPacks
+
+	column ReceivedPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4ce19e3b-d1c0-55f7-9a37-230684eca489
+		summarizeBy: sum
+		sourceColumn: ReceivedPacks
+
+	column AvgDailyDemandPacks
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 12d2a9bd-9efc-568c-8215-47b285dcf750
+		summarizeBy: none
+		sourceColumn: AvgDailyDemandPacks
+
+	column SalesTrendIndex
+		dataType: double
+		formatString: 0.00
+		lineageTag: 27e24d01-cd98-5768-bbc0-038acb6f8eae
+		summarizeBy: none
+		sourceColumn: SalesTrendIndex
+
+	column ForecastDailyDemandPacks
+		dataType: double
+		formatString: #,0.0
+		lineageTag: e80cf656-fb09-5f42-9217-2b735ccbf3c2
+		summarizeBy: none
+		sourceColumn: ForecastDailyDemandPacks
+
+	column HospitalUnfulfilledPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: eef3ab31-4335-5b8e-8b4e-f1fd40f99701
+		summarizeBy: sum
+		sourceColumn: HospitalUnfulfilledPacks
+
+	column DaysOfSupply
+		dataType: double
+		formatString: #,0.0
+		lineageTag: acf345ed-ae30-50b3-9dd8-5705e87f99cb
+		summarizeBy: none
+		sourceColumn: DaysOfSupply
+
+	column LeadTimeDays
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 69cf033e-fe76-57d0-8589-841e57ce1aed
+		summarizeBy: none
+		sourceColumn: LeadTimeDays
+
+	column SafetyStockPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: a946958c-9d8e-5d8c-807e-aa73b7f9affe
+		summarizeBy: sum
+		sourceColumn: SafetyStockPacks
+
+	column ReorderPointPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 28d29dc4-6007-50e9-a505-f88a5e2fe0c1
+		summarizeBy: sum
+		sourceColumn: ReorderPointPacks
+
+	column RecommendedOrderPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: ba1b59c7-566b-5381-9a3b-b1ea702554f5
+		summarizeBy: sum
+		sourceColumn: RecommendedOrderPacks
+
+	column NearExpiryPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: e373144f-4ebe-56a3-8fee-ef6b69e38c51
+		summarizeBy: sum
+		sourceColumn: NearExpiryPacks
+
+	column ShortShelfLifePacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 57e294c5-15e4-55c2-9514-6068e0267849
+		summarizeBy: sum
+		sourceColumn: ShortShelfLifePacks
+
+	column ColdChainExposedPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: ae44eddd-e523-5abe-957e-9a3ca9dbe06d
+		summarizeBy: sum
+		sourceColumn: ColdChainExposedPacks
+
+	column StockValueUSD
+		dataType: double
+		formatString: $#,0
+		lineageTag: 3d565e06-1432-5569-8319-e50a48302923
+		summarizeBy: sum
+		sourceColumn: StockValueUSD
+
+	column AtRiskValueUSD
+		dataType: double
+		formatString: $#,0
+		lineageTag: f37cf882-d9ac-53ea-8e8b-b7add4e92f9b
+		summarizeBy: sum
+		sourceColumn: AtRiskValueUSD
+
+	column ExcessValueUSD
+		dataType: double
+		formatString: $#,0
+		lineageTag: 40897737-8abc-5ce9-b5ba-e1c005a715bd
+		summarizeBy: sum
+		sourceColumn: ExcessValueUSD
+
+	column HasDemand
+		dataType: int64
+		isHidden
+		lineageTag: 4c593ac6-96cc-5c4d-baa3-9e135686f8aa
+		summarizeBy: none
+		sourceColumn: HasDemand
+
+	column BelowReorderPoint
+		dataType: int64
+		isHidden
+		lineageTag: 5908efe4-3488-58a7-acb4-244fb9d6189d
+		summarizeBy: none
+		sourceColumn: BelowReorderPoint
+
+	partition Position = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(IICFolder & "iic_position.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"MedicineKey", Int64.Type}, {"Action", type text}, {"ActionPriority", Int64.Type}, {"StockBand", type text}, {"HospitalPressure", type text}, {"ClosingPacks", Int64.Type}, {"AvailablePacks", Int64.Type}, {"ShippedPacks", Int64.Type}, {"ReceivedPacks", Int64.Type}, {"AvgDailyDemandPacks", type number}, {"SalesTrendIndex", type number}, {"ForecastDailyDemandPacks", type number}, {"HospitalUnfulfilledPacks", Int64.Type}, {"DaysOfSupply", type number}, {"LeadTimeDays", type number}, {"SafetyStockPacks", Int64.Type}, {"ReorderPointPacks", Int64.Type}, {"RecommendedOrderPacks", Int64.Type}, {"NearExpiryPacks", Int64.Type}, {"ShortShelfLifePacks", Int64.Type}, {"ColdChainExposedPacks", Int64.Type}, {"StockValueUSD", type number}, {"AtRiskValueUSD", type number}, {"ExcessValueUSD", type number}, {"HasDemand", Int64.Type}, {"BelowReorderPoint", Int64.Type}})
+				in
+				    Typed

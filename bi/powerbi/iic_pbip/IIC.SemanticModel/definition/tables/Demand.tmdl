@@ -1,0 +1,53 @@
+table Demand
+	lineageTag: 56e06672-f95e-54db-920e-0fec16997a38
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: bf513d19-2e17-5b38-b801-fc8a2a167b90
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column MedicineKey
+		dataType: int64
+		isHidden
+		lineageTag: d0c4f116-3586-5007-a33a-e89f33c8e84b
+		summarizeBy: none
+		sourceColumn: MedicineKey
+
+	column OutboundPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: a826fe28-d993-5310-bb44-e0585b4c4b4f
+		summarizeBy: sum
+		sourceColumn: OutboundPacks
+
+	column PharmacySoldPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4514fcdd-eae5-54ac-97f8-b0ce6df1b788
+		summarizeBy: sum
+		sourceColumn: PharmacySoldPacks
+
+	column HospitalForecastPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: cd2a6bf3-fcc1-5d84-90e4-25da8d59a1a5
+		summarizeBy: sum
+		sourceColumn: HospitalForecastPacks
+
+	column HospitalUnfulfilledPacks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 73b5282b-1c36-56b2-85a3-0187434b601f
+		summarizeBy: sum
+		sourceColumn: HospitalUnfulfilledPacks
+
+	partition Demand = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(IICFolder & "iic_demand_month.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"MedicineKey", Int64.Type}, {"OutboundPacks", Int64.Type}, {"PharmacySoldPacks", Int64.Type}, {"HospitalForecastPacks", Int64.Type}, {"HospitalUnfulfilledPacks", Int64.Type}})
+				in
+				    Typed

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "header",
+  "position": {
+    "x": 15.906109768726267,
+    "y": 6.362443907490507,
+    "z": 1000,
+    "height": 71.5774939592682,
+    "width": 900.2858129099068,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Inventory Control: which positions need an order, a transfer or a hold today?",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "17pt",
+                      "color": "#1d2939"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Stock measures read the last day in the date range. Demand = 90-day outbound x the pharmacy sales trend. Warehouse and region do not filter the demand chart. Targets are our assumptions.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5b7083"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
