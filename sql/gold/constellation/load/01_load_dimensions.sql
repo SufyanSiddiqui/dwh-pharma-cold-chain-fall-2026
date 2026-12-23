@@ -1,0 +1,23 @@
+-- junk_replenishment_action: the fixed list of action x stock band combinations the fact can produce, plus -1.
+INSERT OR IGNORE INTO gold.main.junk_replenishment_action VALUES
+    (-1, 'Unknown', 9, 'Unknown'),
+    (1, 'Hold: cold-chain check', 1, 'Stockout'),
+    (2, 'Hold: cold-chain check', 1, 'Below safety stock'),
+    (3, 'Hold: cold-chain check', 1, 'Below reorder point'),
+    (4, 'Hold: cold-chain check', 1, 'Healthy'),
+    (5, 'Hold: cold-chain check', 1, 'Over 180 days'),
+    (6, 'Hold: cold-chain check', 1, 'No demand'),
+    (7, 'Write-off risk', 2, 'Below safety stock'),
+    (8, 'Write-off risk', 2, 'Below reorder point'),
+    (9, 'Write-off risk', 2, 'Healthy'),
+    (10, 'Write-off risk', 2, 'Over 180 days'),
+    (11, 'Write-off risk', 2, 'No demand'),
+    (12, 'Transfer in', 3, 'Stockout'),
+    (13, 'Transfer in', 3, 'Below safety stock'),
+    (14, 'Transfer in', 3, 'Below reorder point'),
+    (15, 'Order', 4, 'Stockout'),
+    (16, 'Order', 4, 'Below safety stock'),
+    (17, 'Order', 4, 'Below reorder point'),
+    (18, 'Excess', 5, 'Over 180 days'),
+    (19, 'OK', 6, 'Healthy'),
+    (20, 'Excess', 5, 'No demand');     -- stock on hand, nothing shipped in 90 days
