@@ -10,7 +10,7 @@ Two pages, built on the Phase 2 star schema:
 
 ## Open it (Windows)
 
-**Without the pipeline:** open `IER.pbix` (or `IER.pbip`), go to **Home → Transform data → Edit parameters**, set **IERFolder** to the repo's `warehouse\parquet\ier\` folder (for example `C:\pharma-dwh\warehouse\parquet\ier\`, keep the trailing `\`), then **Refresh**. The committed files hold data up to 30 Apr 2026.
+**Without the pipeline:** open `IER.pbix` (or `IER.pbip`), go to **Home → Transform data → Edit parameters**, set **IERFolder** to the repo's `warehouse\parquet\ier\` folder (for example `C:\pharma-dwh\warehouse\parquet\ier\`, keep the trailing `\`), then **Refresh**. The committed files hold data up to 30 Jun 2026.
 
 **With the pipeline:**
 1. **Data:** `phase2_gold_ier` writes the 7 tables as Parquet files to `warehouse/parquet/ier/` and copies them to `POWERBI_DIR/ier/` (for us `D:\pharma-bi\ier\`, the default of **IERFolder**).

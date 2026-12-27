@@ -13,7 +13,7 @@ Built on the Phase 4 fact constellation, in the same layout and format as the IE
 
 ## Open it (Windows)
 
-**Without the pipeline:** open `IIC.pbix` (or `IIC.pbip`), go to **Home → Transform data → Edit parameters**, set **IICFolder** to the repo's `warehouse\parquet\iic\` folder (for example `C:\pharma-dwh\warehouse\parquet\iic\`, keep the trailing `\`), then **Refresh**. The committed files hold data up to 30 Apr 2026.
+**Without the pipeline:** open `IIC.pbix` (or `IIC.pbip`), go to **Home → Transform data → Edit parameters**, set **IICFolder** to the repo's `warehouse\parquet\iic\` folder (for example `C:\pharma-dwh\warehouse\parquet\iic\`, keep the trailing `\`), then **Refresh**. The committed files hold data up to 30 Jun 2026.
 
 **With the pipeline:**
 1. **Data:** `phase4_master` writes the 5 tables as Parquet files to `warehouse/parquet/iic/` and copies them to `POWERBI_DIR/iic/` (for us `D:\pharma-bi\iic\`, the default of **IICFolder**).

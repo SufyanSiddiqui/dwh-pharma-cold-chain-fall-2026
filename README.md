@@ -54,7 +54,7 @@ generate_batch (one month) ──► .xlsx files ──► file watcher + ingest
 
 ## Quick look: open the dashboards without running the pipeline
 
-The Parquet files from our last run (data up to **30 Apr 2026**) are committed in `warehouse/parquet/`, so the dashboards open on any Windows PC with **Power BI Desktop** (free, from the Microsoft Store). Docker is not needed.
+The Parquet files from our last run (data up to **30 Jun 2026**) are committed in `warehouse/parquet/`, so the dashboards open on any Windows PC with **Power BI Desktop** (free, from the Microsoft Store). Docker is not needed.
 
 1. Get the repo: on GitHub, **Code → Download ZIP**, and extract it, for example to `C:\pharma-dwh\`. A `git clone` works too.
 2. Open a dashboard file:
@@ -67,7 +67,7 @@ The Parquet files from our last run (data up to **30 Apr 2026**) are committed i
    | IIC | `bi\powerbi\iic_pbip\IIC.pbix` (or `IIC.pbip`) | `IICFolder` | `C:\pharma-dwh\warehouse\parquet\iic\` |
 
 3. The files point at `D:\pharma-bi\<mart>\` by default. Go to **Home → Transform data → Edit parameters**, set the folder from the table (**keep the trailing `\`**), click **OK**, then **Apply changes** or **Refresh**.
-4. ✅ The "as of" card in the top right shows **30 Apr 2026**.
+4. ✅ The "as of" card in the top right shows **30 Jun 2026**.
 
 > The IIC map page needs map visuals turned on: **File → Options and settings → Options → Security → Map and filled map visuals**. If Power BI asks how to connect to a file, choose **Anonymous** or the default.
 
