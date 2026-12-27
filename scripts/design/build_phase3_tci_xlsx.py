@@ -611,6 +611,10 @@ put(ss, "A4", "Star Schema Image", "ss_hdr"); ss.merge_cells("A4:J4")
 img = XLImage(str(PNG))
 img.width, img.height = 1060, int(1060 * img.height / img.width)
 ss.add_image(img, "A5")
+put(ss, "S4", "Hand-drawn Star Schema (team)", "ss_hdr"); ss.merge_cells("S4:AB4")
+hand = XLImage(str(ROOT / "docs" / "diagrams" / "phase3_tci_star_schema_handdrawn.png"))  # drawn by the team
+hand.width, hand.height = 1060, int(1060 * hand.height / hand.width)
+ss.add_image(hand, "S5")
 for col in "ABCDEFGHIJ":
     ss.column_dimensions[col].width = 14.5
 put(ss, "L4", "3 Solvable Dimensional Queries", "ss_hdr"); ss.merge_cells("L4:Q4")
