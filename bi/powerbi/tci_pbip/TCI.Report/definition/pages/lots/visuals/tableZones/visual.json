@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "Warehouse.Warehouse",
-              "nativeQueryRef": "Warehouse",
-              "active": true
+              "nativeQueryRef": "Warehouse"
             },
             {
               "field": {

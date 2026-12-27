@@ -28,7 +28,6 @@
               },
               "queryRef": "Lots.WarehouseLotID",
               "nativeQueryRef": "WarehouseLotID",
-              "active": true,
               "displayName": "Lot"
             },
             {
