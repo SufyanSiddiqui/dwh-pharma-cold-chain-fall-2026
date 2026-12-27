@@ -6,7 +6,7 @@
     "y": 408,
     "z": 11000,
     "height": 304,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 11000
   },
   "visual": {
@@ -182,8 +182,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Positions at stockout risk on the last day: replenish these first'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Stockout Table"
                 }
               }
             },

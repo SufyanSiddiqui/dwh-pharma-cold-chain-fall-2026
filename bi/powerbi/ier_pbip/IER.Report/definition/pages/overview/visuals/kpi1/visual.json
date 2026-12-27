@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Near-Expiry Value"
+                  "Property": "Near-Expiry Stock"
                 }
               },
-              "queryRef": "_Measures.Near-Expiry Value",
-              "nativeQueryRef": "Near-Expiry Value",
+              "queryRef": "_Measures.Near-Expiry Stock",
+              "nativeQueryRef": "Near-Expiry Stock",
               "displayName": "Near-expiry stock · limit $25K"
             }
           ]

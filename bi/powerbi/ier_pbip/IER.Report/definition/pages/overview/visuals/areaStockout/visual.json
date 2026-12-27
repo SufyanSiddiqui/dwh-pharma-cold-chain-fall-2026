@@ -160,8 +160,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Stockout risk, last 12 months (last day of each month) · target 5%'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Stockout Trend"
                 }
               }
             },

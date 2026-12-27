@@ -6,7 +6,7 @@
     "y": 148,
     "z": 9000,
     "height": 248,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 9000
   },
   "visual": {
@@ -298,8 +298,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Near-expiry value by days left, latest 5 months (month-end)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Expiry Ribbon"
                 }
               }
             },

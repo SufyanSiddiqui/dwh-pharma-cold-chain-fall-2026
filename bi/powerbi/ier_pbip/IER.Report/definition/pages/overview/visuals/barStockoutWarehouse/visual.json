@@ -6,7 +6,7 @@
     "y": 480,
     "z": 16000,
     "height": 232,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 16000
   },
   "visual": {
@@ -212,8 +212,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Stockout risk, top 5 warehouses (darker = higher)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Stockout Warehouse"
                 }
               }
             },

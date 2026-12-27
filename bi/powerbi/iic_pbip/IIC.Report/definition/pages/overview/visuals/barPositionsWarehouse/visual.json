@@ -6,7 +6,7 @@
     "y": 480,
     "z": 13000,
     "height": 232,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 13000
   },
   "visual": {
@@ -432,8 +432,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Action mix by warehouse, last day in range (share of positions)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Action Mix"
                 }
               }
             },

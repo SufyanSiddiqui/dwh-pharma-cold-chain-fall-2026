@@ -240,8 +240,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Is the demand real? Outbound vs hospital forecast vs pharmacy sales, packs, last 12 months'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Demand Trend"
                 }
               }
             },

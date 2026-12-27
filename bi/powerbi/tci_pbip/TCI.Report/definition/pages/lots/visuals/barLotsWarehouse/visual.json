@@ -6,7 +6,7 @@
     "y": 148,
     "z": 10000,
     "height": 248,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 10000
   },
   "visual": {
@@ -309,8 +309,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Share of lots by warehouse: excursion, not monitored or clean'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Lots Warehouse"
                 }
               }
             },

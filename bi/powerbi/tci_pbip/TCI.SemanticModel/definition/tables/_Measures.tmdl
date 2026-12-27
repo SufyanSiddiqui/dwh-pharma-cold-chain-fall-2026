@@ -110,6 +110,20 @@ table _Measures
 		formatString: 0.00%
 		lineageTag: 2f107684-3cad-4faf-9da4-790feb5c3c4b
 
+	measure 'Title Excursion Trend' = IF ( COUNTROWS ( FILTER ( VALUES ( 'Date'[MonthStartDate] ), NOT ISBLANK ( [Excursion Rate % (12 months)] ) ) ) = 0, "No warehouse-zone logger readings in the last 12 months", "Excursion rate, cold chain vs ambient, last 12 months · target 0.30%" )
+
+	measure 'Title Hours Warehouse' = IF ( ISBLANK ( [Out-of-Range Hours] ), "No hours out of range in the selected dates", "Hours out of range by warehouse and zone type" )
+
+	measure 'Title OTIF Carrier' = IF ( ISBLANK ( [Carrier OTIF %] ), "No carrier deliveries in the selected dates", "OTIF by carrier (magenta = below 96%)" )
+
+	measure 'Title Lots Warehouse' = IF ( ISBLANK ( [Lot Count] ), "No lots received in the selected dates", "Share of lots by warehouse: excursion, not monitored or clean" )
+
+	measure 'Title Carrier Scatter' = IF ( ISBLANK ( [Carrier OTIF %] ), "No carrier deliveries in the selected dates", "Carrier cost vs reliability: freight per pack vs OTIF (bubble = packs shipped)" )
+
+	measure 'Title Lots Table' = IF ( ISBLANK ( CALCULATE ( [Lot Count], KEEPFILTERS ( Lots[ExposureStatus] = "Monitored - excursion" ) ) ), "No lots were stored during an excursion in the selected dates", "Lots stored during an excursion, by packs already sold" )
+
+	measure 'Title Zones Table' = IF ( ISBLANK ( [Out-of-Range Hours] ), "No hours out of range in the selected dates", "Zones by hours out of range: where to fix the cold chain first" )
+
 	column Placeholder
 		dataType: string
 		isHidden

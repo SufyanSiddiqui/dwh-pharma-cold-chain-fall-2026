@@ -6,7 +6,7 @@
     "y": 408,
     "z": 12000,
     "height": 304,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 12000
   },
   "visual": {
@@ -183,8 +183,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Zones by hours out of range: where to fix the cold chain first'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Zones Table"
                 }
               }
             },

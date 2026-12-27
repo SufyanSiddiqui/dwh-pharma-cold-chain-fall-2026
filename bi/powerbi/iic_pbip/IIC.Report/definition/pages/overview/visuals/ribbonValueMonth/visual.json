@@ -401,8 +401,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Month-end stock value by action, latest 5 months: is excess or at-risk stock growing?'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Value Ribbon"
                 }
               }
             },

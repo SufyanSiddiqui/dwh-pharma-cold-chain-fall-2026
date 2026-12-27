@@ -6,7 +6,7 @@
     "y": 480,
     "z": 14000,
     "height": 232,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 14000
   },
   "visual": {
@@ -268,8 +268,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Hours out of range by warehouse and zone type'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Hours Warehouse"
                 }
               }
             },

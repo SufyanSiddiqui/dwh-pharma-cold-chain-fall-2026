@@ -6,7 +6,7 @@
     "y": 480,
     "z": 17000,
     "height": 232,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 17000
   },
   "visual": {
@@ -310,8 +310,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Near-expiry value, top 5 warehouses by days left'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Expiry Warehouse"
                 }
               }
             },

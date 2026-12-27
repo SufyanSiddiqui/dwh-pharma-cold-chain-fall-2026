@@ -256,8 +256,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Excursion rate, cold chain vs ambient, last 12 months · target 0.30%'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Excursion Trend"
                 }
               }
             },

@@ -396,8 +396,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Positions by action at each warehouse, last day in range'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Map"
                 }
               }
             },

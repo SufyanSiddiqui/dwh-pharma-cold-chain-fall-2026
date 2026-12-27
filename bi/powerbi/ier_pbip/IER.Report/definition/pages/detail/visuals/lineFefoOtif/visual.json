@@ -6,7 +6,7 @@
     "y": 148,
     "z": 10000,
     "height": 248,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 10000
   },
   "visual": {
@@ -220,8 +220,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'FEFO compliance and replenishment OTIF, last 12 months · targets 95% / 96%'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title FEFO OTIF"
                 }
               }
             },

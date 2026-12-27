@@ -6,7 +6,7 @@
     "y": 408,
     "z": 9000,
     "height": 304,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 9000
   },
   "visual": {
@@ -226,8 +226,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Lots stored during an excursion, by packs already sold'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Lots Table"
                 }
               }
             },

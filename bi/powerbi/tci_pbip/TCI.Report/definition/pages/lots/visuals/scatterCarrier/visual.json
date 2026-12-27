@@ -6,7 +6,7 @@
     "y": 148,
     "z": 11000,
     "height": 248,
-    "width": 618.22367966862271,
+    "width": 618.2236796686227,
     "tabOrder": 11000
   },
   "visual": {
@@ -229,8 +229,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Carrier cost vs reliability: freight per pack vs OTIF (bubble = packs shipped)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Carrier Scatter"
                 }
               }
             },

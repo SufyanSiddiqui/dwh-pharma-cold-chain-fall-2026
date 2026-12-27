@@ -7,7 +7,7 @@ table _Measures
 			    SUMMARIZE ( Inventory, Inventory[WarehouseKey], Inventory[MedicineKey], 'Stock Status'[StockStatus] ),
 			    Inventory[SnapshotDateKey] = d )
 			RETURN DIVIDE (
-			    COUNTROWS ( FILTER ( positions, 'Stock Status'[StockStatus] IN { "Stockout", "Low Stock - Stockout Risk" } ) ),
+			    COUNTROWS ( FILTER ( positions, 'Stock Status'[StockStatus] IN { "Stockout", "Low Stock - Stockout Risk" } ) ) + 0,
 			    COUNTROWS ( positions ) )
 		formatString: 0.0%
 		lineageTag: 74114544-7984-56bb-9d83-616765e9abf0
@@ -21,14 +21,14 @@ table _Measures
 
 	measure 'FEFO Compliance %' =
 			DIVIDE (
-			    CALCULATE ( SUM ( Inventory[ShippedPacks] ), KEEPFILTERS ( 'Stock Status'[FEFOCompliant] = "Yes" ) ),
+			    CALCULATE ( SUM ( Inventory[ShippedPacks] ), KEEPFILTERS ( 'Stock Status'[FEFOCompliant] = "Yes" ) ) + 0,
 			    SUM ( Inventory[ShippedPacks] ) )
 		formatString: 0.0%
 		lineageTag: 59cb2a1f-4406-5c22-805c-32cd7a32fdd9
 
 	measure 'Replenishment OTIF %' =
 			DIVIDE (
-			    CALCULATE ( COUNTROWS ( Deliveries ), KEEPFILTERS ( 'Shipment Profile'[OTIF] = "Yes" ) ),
+			    CALCULATE ( COUNTROWS ( Deliveries ), KEEPFILTERS ( 'Shipment Profile'[OTIF] = "Yes" ) ) + 0,
 			    COUNTROWS ( Deliveries ) )
 		formatString: 0.0%
 		lineageTag: aeb025c3-5ff8-59a7-a0be-9e7d7196e7db
@@ -92,7 +92,7 @@ table _Measures
 		lineageTag: 95823243-aaa9-54c7-91c1-c9a38b5bac7b
 
 	measure 'Near-Expiry Color' =
-			VAR v = [Near-Expiry Value]
+			VAR v = [Near-Expiry Value] + 0
 			RETURN SWITCH ( TRUE (), ISBLANK ( v ), "#667085", v > 25000, "#B42318", v >= 22500, "#2563EB", "#067647" )
 		lineageTag: 25c82c86-6c88-5356-ba4f-7b3801b20201
 
@@ -180,6 +180,23 @@ table _Measures
 			    KEEPFILTERS ( 'Stock Status'[ExpiryBucket] IN { "<=30 Days Critical", "31-60 Days Warning", "61-90 Days Watch" } ) )
 		formatString: $#,0
 		lineageTag: 757208f6-6cce-4421-b3f4-acdd61e2cd53
+
+	measure 'Near-Expiry Stock' = [Near-Expiry Value] + 0
+		formatString: $#,0
+
+	measure 'Title Stockout Trend' = IF ( COUNTROWS ( FILTER ( VALUES ( 'Date'[MonthStartDate] ), NOT ISBLANK ( [Stockout Risk % (12 months)] ) ) ) = 0, "No stock positions in the last 12 months", "Stockout risk, last 12 months (last day of each month) · target 5%" )
+
+	measure 'Title Stockout Warehouse' = IF ( ( [Stockout Risk %] + 0 ) = 0, "No positions at stockout risk on " & FORMAT ( CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ), REMOVEFILTERS ( Inventory[WarehouseLotID] ) ), "d mmm yyyy" ), "Stockout risk, top 5 warehouses (darker = higher)" )
+
+	measure 'Title Expiry Warehouse' = IF ( ( [Near-Expiry Value] + 0 ) = 0, "No stock expires within 90 days on " & FORMAT ( CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ), REMOVEFILTERS ( Inventory[WarehouseLotID] ) ), "d mmm yyyy" ), "Near-expiry value, top 5 warehouses by days left" )
+
+	measure 'Title Expiry Ribbon' = IF ( COUNTROWS ( FILTER ( VALUES ( 'Date'[MonthStartDate] ), NOT ISBLANK ( [Near-Expiry Value (5 months)] ) ) ) = 0, "No stock expired within 90 days at any month-end of the latest 5 months", "Near-expiry value by days left, latest 5 months (month-end)" )
+
+	measure 'Title FEFO OTIF' = IF ( ISBLANK ( [FEFO Compliance %] ) && ISBLANK ( [Replenishment OTIF %] ), "No shipments or deliveries in the selected dates", "FEFO compliance and replenishment OTIF, last 12 months · targets 95% / 96%" )
+
+	measure 'Title Stockout Table' = IF ( ( [Stockout Risk %] + 0 ) = 0, "No positions at stockout risk on " & FORMAT ( CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ), REMOVEFILTERS ( Inventory[WarehouseLotID] ) ), "d mmm yyyy" ), "Positions at stockout risk on the last day: replenish these first" )
+
+	measure 'Title Expiry Table' = IF ( ( [Near-Expiry Value] + 0 ) = 0, "No stock expires within 90 days on " & FORMAT ( CALCULATE ( MAX ( Inventory[SnapshotDate] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ), REMOVEFILTERS ( Inventory[WarehouseLotID] ) ), "d mmm yyyy" ), "Near-expiry lots on the last day, by value: move or sell these first" )
 
 	column Placeholder
 		dataType: string

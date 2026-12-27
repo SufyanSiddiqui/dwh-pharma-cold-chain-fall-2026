@@ -191,6 +191,22 @@ table _Measures
 		formatString: #,0.0
 		lineageTag: 4adb7048-d7b8-452f-ac54-510b9ac7a329
 
+	measure 'Title Value Ribbon' = IF ( ISBLANK ( [Stock Value] ), "No stock positions in the selected dates", "Month-end stock value by action, latest 5 months: is excess or at-risk stock growing?" )
+
+	measure 'Title Action Mix' = IF ( ISBLANK ( [Positions] ), "No stock positions in the selected dates", "Action mix by warehouse, last day in range (share of positions)" )
+
+	measure 'Title DoS Category' = IF ( ISBLANK ( [Days of Supply] ), "No demand to measure days of supply on " & FORMAT ( [Positions As Of], "d mmm yyyy" ), "Days of supply, 5 lowest disease categories (magenta = outside 30 to 90 days)" )
+
+	measure 'Title Demand Trend' = IF ( COUNTROWS ( FILTER ( VALUES ( 'Date'[MonthStartDate] ), NOT ISBLANK ( [Outbound Packs (12 months)] ) ) ) = 0, "No warehouse outbound in the last 12 months", "Is the demand real? Outbound vs hospital forecast vs pharmacy sales, packs, last 12 months" )
+
+	measure 'Title Order Table' = IF ( ISBLANK ( CALCULATE ( [Positions], KEEPFILTERS ( Position[Action] IN { "Order", "Transfer in" } ) ) ), "Nothing to order or transfer in on " & FORMAT ( [Positions As Of], "d mmm yyyy" ), "Order or transfer in: sorted by packs to order" )
+
+	measure 'Title At Risk Table' = IF ( ISBLANK ( CALCULATE ( [Positions], KEEPFILTERS ( Position[Action] IN { "Hold: cold-chain check", "Write-off risk", "Excess" } ) ) ), "Nothing to hold, write off or reduce on " & FORMAT ( [Positions As Of], "d mmm yyyy" ), "Hold, write-off risk or excess: sorted by stock value" )
+
+	measure 'Title Map' = IF ( ISBLANK ( [Positions] ), "No stock positions in the selected dates", "Positions by action at each warehouse, last day in range" )
+
+	measure 'Title Warehouse Table' = IF ( ISBLANK ( [Positions] ), "No stock positions in the selected dates", "Warehouses ranked by stock at risk" )
+
 	column Placeholder
 		dataType: string
 		isHidden
