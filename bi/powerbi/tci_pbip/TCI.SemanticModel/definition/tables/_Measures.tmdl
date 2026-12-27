@@ -97,7 +97,7 @@ table _Measures
 	measure 'OTIF Bar Color' = IF ( [Carrier OTIF %] < 0.96, "#C026D3", "#2563EB" )
 
 	measure 'In Last 12 Months' =
-			VAR endD = CALCULATE ( [Readings As Of], ALLSELECTED ( 'Date' ) )
+			VAR endD = CALCULATE ( [Readings As Of], ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( 'Storage Zone' ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -12 ) && m <= endM

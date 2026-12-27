@@ -152,13 +152,13 @@ table _Measures
 			RETURN IF ( v < 30 || v > 90, "#C026D3", "#2563EB" )
 
 	measure 'In Last 12 Months' =
-			VAR endD = CALCULATE ( [Positions As Of], ALLSELECTED ( 'Date' ) )
+			VAR endD = CALCULATE ( [Positions As Of], ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Position[Action] ), REMOVEFILTERS ( Position[StockBand] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -12 ) && m <= endM
 
 	measure 'In Last 5 Months' =
-			VAR endD = CALCULATE ( [Positions As Of], ALLSELECTED ( 'Date' ) )
+			VAR endD = CALCULATE ( [Positions As Of], ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Position[Action] ), REMOVEFILTERS ( Position[StockBand] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -5 ) && m <= endM

@@ -118,13 +118,13 @@ table _Measures
 	measure 'OTIF Change Color' = SWITCH ( LEFT ( [OTIF Change Text], 1 ), "▼", "#B42318", "▲", "#067647", "#2563EB" )
 
 	measure 'In Last 12 Months' =
-			VAR endD = CALCULATE ( MAX ( Inventory[SnapshotDate] ), ALLSELECTED ( 'Date' ) )
+			VAR endD = CALCULATE ( MAX ( Inventory[SnapshotDate] ), ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ), REMOVEFILTERS ( Inventory[WarehouseLotID] ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -12 ) && m <= endM
 
 	measure 'In Last 5 Months' =
-			VAR endD = CALCULATE ( MAX ( Inventory[SnapshotDate] ), ALLSELECTED ( 'Date' ) )
+			VAR endD = CALCULATE ( MAX ( Inventory[SnapshotDate] ), ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ), REMOVEFILTERS ( Inventory[WarehouseLotID] ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -5 ) && m <= endM
