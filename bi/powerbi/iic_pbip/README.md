@@ -9,14 +9,25 @@ Built on the Phase 4 fact constellation, in the same layout and format as the IE
 - **Page 3, Warehouse Network:** a map of the warehouses (bubble = positions, slices = action) and a table of warehouses ranked by stock at risk. The map uses `Warehouse[Location]` (city, state); if Desktop says map visuals are disabled, turn them on in File → Options → Security.
 - **Colours:** charts use a cool palette (blue, cyan, purple, magenta, pink); magenta marks the worst case. Actions: Hold magenta, Write-off purple, Transfer cyan, Order blue, Excess pink, OK light grey. Only the KPI cards use red (misses target), blue (within 10% of it) and green (beats it); the change line is green when improving and red when worsening.
 
-Edit it in Power BI Desktop and save; it stays a PBIP. (`scripts/design/build_iic_pbip.py` built the first version and no longer overwrites it.)
+`IIC.pbip` is the project Power BI Desktop edits (text files, so Git shows every change); `IIC.pbix` is a single-file copy of it for opening anywhere. (`scripts/design/build_iic_pbip.py` built the first version and no longer overwrites it.)
 
 ## Open it (Windows)
 
-1. **Data:** `phase4_master` runs after `phase3_gold_tci`. It writes the 5 tables as Parquet files to `warehouse/parquet/iic/` and copies them to `D:\pharma-bi\iic\`.
-2. **Copy the project to D:** from Ubuntu:
+**Without the pipeline:** open `IIC.pbix` (or `IIC.pbip`), go to **Home → Transform data → Edit parameters**, set **IICFolder** to the repo's `warehouse\parquet\iic\` folder (for example `C:\pharma-dwh\warehouse\parquet\iic\`, keep the trailing `\`), then **Refresh**. The committed files hold data up to 30 Apr 2026.
+
+**With the pipeline:**
+1. **Data:** `phase4_master` writes the 5 tables as Parquet files to `warehouse/parquet/iic/` and copies them to `POWERBI_DIR/iic/` (for us `D:\pharma-bi\iic\`, the default of **IICFolder**).
+2. **Copy the project to D:** from Ubuntu. Use `rsync --delete`, not `cp -r`, or deleted visuals stay behind and show under the new ones:
    ```bash
-   cp -r ~/pharma-dwh/bi/powerbi/iic_pbip /mnt/d/pharma-bi/
+   rsync -a --delete --exclude '.pbi/' ~/pharma-dwh/bi/powerbi/iic_pbip/ /mnt/d/pharma-bi/iic_pbip/
    ```
-3. **Open** `D:\pharma-bi\iic_pbip\IIC.pbip` and click **Refresh**.
-4. **Folder:** if your files aren't in `D:\pharma-bi\iic\`, go to **Home → Transform data → Edit parameters**, change **IICFolder** (keep the trailing `\`), then refresh.
+3. **Open** `D:\pharma-bi\iic_pbip\IIC.pbip` and click **Refresh**. If it is already open, Desktop asks to load the external changes: click **OK**.
+
+**Live refresh:** keep the report open, let the DAG finish, then click **Refresh**. Power BI does not hold the Parquet files open, so the DAG can replace them.
+
+**Save your edits back to the repo** with `-rlt` (not `-a`, which would mark every file as executable):
+```bash
+rsync -rlt --delete --exclude '.pbi/' /mnt/d/pharma-bi/iic_pbip/ ~/pharma-dwh/bi/powerbi/iic_pbip/
+```
+
+The map page needs **File → Options and settings → Options → Security → Map and filled map visuals** turned on.

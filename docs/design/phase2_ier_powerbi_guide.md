@@ -1,5 +1,7 @@
 # Phase 2 (IER) Power BI: one page on the star schema
 
+> **Historical:** this is the first build guide (one page). The final two-page dashboard is described in [bi/powerbi/ier_pbip/README.md](../../bi/powerbi/ier_pbip/README.md) and the Phase 2 report.
+
 **Question:** where are we about to run short of stock or let it expire, and is replenishment keeping up?
 **Audience:** supply-chain leadership. Every slicer filters every visual, through the star schema.
 

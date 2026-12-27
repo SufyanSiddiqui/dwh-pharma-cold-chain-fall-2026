@@ -51,3 +51,7 @@ Pharma.Dataset.Link.txt
 *.ses
 *:Zone.Identifier
 ~$*
+
+# --- Power BI project caches (per machine) ---
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

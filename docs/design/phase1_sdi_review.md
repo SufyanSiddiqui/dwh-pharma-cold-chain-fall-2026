@@ -115,6 +115,6 @@ Location = sheet and cells in Mudassir's file. "Fixed in" = where to look in `SD
 - Every source column cited in Fact.Table and Transform.OLTP exists in the named CSV. Fact column names are identical in Fact.Table and Transform.OLTP (Fact_Sales 23, Fact_HospitalDemand 24). No leftover template text.
 - Report statistics reproduced from the full data: 237,738 duplicate (PharmacyID, MedicineID, SalesDate); 390,808 NULL HospitalID; 83 unfulfilled rows / 2,563 packs; 82,764 rows on 2025-01-01.
 - Excel integrity: table object `Table223` resized to `A4:F106`, with header names unchanged.
-- **Not yet executed:** the Star.Schema DuckDB SQL. DuckDB can't be installed on the work Mac, so run the queries on the laptop once Gold is built.
+- **Not yet executed:** the Star.Schema DuckDB SQL. DuckDB wasn't available on the authoring machine, so run the queries on the laptop once Gold is built.
 
 **Regenerating:** `python3 scripts/design/build_phase1_sdi_xlsx.py` (needs openpyxl) writes `SDI.Excel.xlsx` at the repo root. The workbook and the diagram are produced by `scripts/design/build_phase1_sdi_xlsx.py` and `scripts/design/build_phase1_star_schema_svg.py`. If you edit `SDI.Excel.xlsx` by hand, the script no longer reflects it; either keep editing by hand from then on, or change the script and rebuild.

@@ -6,13 +6,15 @@ Every phase's report reads **Parquet files**, never `gold.duckdb` directly.
 Gold DAG ──> gold.powerbi views ──> warehouse/parquet/<phase>/*.parquet   (in the repo: the main copy)
                                           │ copied at the end of the DAG
                                           ▼
-                                   D:\pharma-bi\<phase>\*.parquet        (Power BI reads these)
+                                   POWERBI_DIR/<phase>/*.parquet           (Power BI reads these; for us D:\pharma-bi\<phase>\)
 ```
 
 | Phase | DAG | Repo folder | Power BI folder | Parameter |
 |---|---|---|---|---|
 | 1 SDI | `phase1_gold_sdi` | `warehouse/parquet/sdi/` | `D:\pharma-bi\sdi\` | `SDIFolder` |
 | 2 IER | `phase2_gold_ier` | `warehouse/parquet/ier/` | `D:\pharma-bi\ier\` | `IERFolder` |
+| 3 TCI | `phase3_gold_tci` | `warehouse/parquet/tci/` | `D:\pharma-bi\tci\` | `TCIFolder` |
+| 4 IIC | `phase4_master` | `warehouse/parquet/iic/` | `D:\pharma-bi\iic\` | `IICFolder` |
 
 **Why:** through ODBC, Power BI keeps `gold.duckdb` open, and Windows then refuses to let the DAG replace it. Power BI reads a Parquet file and lets go of it. So the demo works with the report open: **run the DAG → click Refresh → the new numbers show.** No ODBC driver is needed either.
 
