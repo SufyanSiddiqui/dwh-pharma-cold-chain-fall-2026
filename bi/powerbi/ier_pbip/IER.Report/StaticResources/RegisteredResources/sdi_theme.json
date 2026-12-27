@@ -1,20 +1,53 @@
 {
-  "name": "Pharma DWH - SDI",
+  "name": "Pharma DWH - Clinical",
   "dataColors": [
-    "#5B7083",
-    "#2E6FB7",
-    "#9AA8B6",
-    "#1D4E89",
-    "#C5CED8",
-    "#7A8B9C"
+    "#1E3A5F",
+    "#0E9384",
+    "#4E5BA6",
+    "#7CA3C8",
+    "#5FB3A9",
+    "#98A2B3",
+    "#B08D57",
+    "#344054"
   ],
   "background": "#FFFFFF",
   "foreground": "#1D2939",
-  "tableAccent": "#2E6FB7",
+  "tableAccent": "#0E9384",
   "good": "#067647",
-  "neutral": "#5B7083",
+  "neutral": "#667085",
   "bad": "#B42318",
-  "maximum": "#1D4E89",
-  "center": "#C5CED8",
-  "minimum": "#B42318"
+  "maximum": "#1E3A5F",
+  "center": "#D0D5DD",
+  "minimum": "#B42318",
+  "textClasses": {
+    "callout": { "fontFace": "Segoe UI Semibold", "color": "#1D2939" },
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#1D2939" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#1D2939" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#475467" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E4E7EC" } }, "radius": 8 }],
+        "dropShadow": [{ "show": false }],
+        "title": [{ "fontColor": { "solid": { "color": "#1D2939" } }, "fontFamily": "Segoe UI Semibold", "fontSize": 11 }],
+        "valueAxis": [{ "gridlineColor": { "solid": { "color": "#EAECF0" } }, "gridlineStyle": "dotted", "labelColor": { "solid": { "color": "#667085" } } }],
+        "categoryAxis": [{ "labelColor": { "solid": { "color": "#667085" } } }],
+        "legend": [{ "labelColor": { "solid": { "color": "#475467" } } }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F2F4F7" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#F2F4F7" } }, "transparency": 0 }]
+      }
+    },
+    "textbox": {
+      "*": {
+        "background": [{ "show": false }],
+        "border": [{ "show": false }]
+      }
+    }
+  }
 }
