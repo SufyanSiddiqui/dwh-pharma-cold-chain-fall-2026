@@ -8,11 +8,11 @@ Built on the Phase 3 star schema, in the same layout and format as the IER proje
 - **Page 2, Lot detail:** the same slicers (synced), a 100% stacked bar of lots by monitoring status per warehouse, a scatter of carrier freight per pack vs OTIF, and two tables: lots stored during an excursion (recall check) and zones by hours out of range.
 - **Colours:** charts use a cool palette; cold chain is blue, ambient cyan, excursion and below-target OTIF magenta, not monitored purple, clean light blue. Only the KPI cards use red, blue and green (see the IIC README).
 
-`TCI.pbip` is the project Power BI Desktop edits (text files, so Git shows every change). It opens directly from the repo; Desktop loads the data on the first Refresh. (`scripts/design/build_tci_pbip.py` built the first version and no longer overwrites it.)
+`TCI.pbip` is the project Power BI Desktop edits (text files, so Git shows every change); `TCI.pbix` is a single-file copy of it for opening anywhere. (`scripts/design/build_tci_pbip.py` built the first version and no longer overwrites it.)
 
 ## Open it (Windows)
 
-**Without the pipeline:** open `TCI.pbip`, go to **Home → Transform data → Edit parameters**, set **TCIFolder** to the repo's `warehouse\parquet\tci\` folder (for example `C:\pharma-dwh\warehouse\parquet\tci\`, keep the trailing `\`), then **Refresh**. The committed files hold data up to 30 Jun 2026.
+**Without the pipeline:** open `TCI.pbix` (or `TCI.pbip`), go to **Home → Transform data → Edit parameters**, set **TCIFolder** to the repo's `warehouse\parquet\tci\` folder (for example `C:\pharma-dwh\warehouse\parquet\tci\`, keep the trailing `\`), then **Refresh**. The committed files hold data up to 30 Jun 2026.
 
 **With the pipeline:**
 1. **Data:** `phase3_gold_tci` writes the 7 tables as Parquet files to `warehouse/parquet/tci/` and copies them to `POWERBI_DIR/tci/` (for us `D:\pharma-bi\tci\`, the default of **TCIFolder**).
