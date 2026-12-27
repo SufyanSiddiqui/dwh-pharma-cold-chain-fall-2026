@@ -14,9 +14,9 @@ An automated data engineering pipeline that builds a data warehouse and BI dashb
 | Phase | Report | Design workbook | Dashboard | Demo video |
 |---|---|---|---|---|
 | 1 Sales & Demand Intelligence (SDI) | [Phase.1.Report.pdf](docs/reports/Phase.1.Report.pdf), [Phase.1.BI.Report.pdf](docs/reports/Phase.1.BI.Report.pdf) | [SDI.Excel.xlsx](SDI.Excel.xlsx), [SDI.Excel.BI.xlsx](SDI.Excel.BI.xlsx) | [SDI_Final.pbix](bi/powerbi/pbip/SDI_Final.pbix) | [Phase 1A](https://drive.google.com/file/d/1cIvHm5eInF3dg93vvCPZ4bV8Q53eEAYK/view?usp=drive_link) · [Phase 1B](https://drive.google.com/file/d/1drRmZCwLTrksSR70z4vNc3qwUcXGQROl/view?usp=drive_link) |
-| 2 Inventory, Expiry & Replenishment (IER) | [Phase.2.Report.pdf](docs/reports/Phase.2.Report.pdf) | [IER.Excel.xlsx](IER.Excel.xlsx), [IER.Excel.BI_P2.xlsx](IER.Excel.BI_P2.xlsx) | [IER.pbip](bi/powerbi/ier_pbip/IER.pbip) / `IER.pbix` | [Phase 2](https://drive.google.com/file/d/1c9ZcTlz49p0PQUPRk-lifRJ3d-cha49a/view?usp=drive_link) |
-| 3 Traceability & Cold-Chain Integrity (TCI) | [Phase.3.Report.pdf](docs/reports/Phase.3.Report.pdf) | [TCI.Excel.xlsx](TCI.Excel.xlsx) | [TCI.pbip](bi/powerbi/tci_pbip/TCI.pbip) / `TCI.pbix` | [Phase 3](https://drive.google.com/file/d/1Ro8NvLc0iXj1I5ys83GWrNGM6wDQP5iq/view?usp=drive_link) |
-| 4 Bonus: Inventory Intelligence Constellation (IIC) | [Phase.4.Report.pdf](docs/reports/Phase.4.Report.pdf) | [IIC.Excel.xlsx](IIC.Excel.xlsx) | [IIC.pbip](bi/powerbi/iic_pbip/IIC.pbip) / `IIC.pbix` | [Phase 4](https://drive.google.com/file/d/1TevkCGD9hKVAPT3B96bvBbad0-gaGhu0/view?usp=drive_link) |
+| 2 Inventory, Expiry & Replenishment (IER) | [Phase.2.Report.pdf](docs/reports/Phase.2.Report.pdf) | [IER.Excel.xlsx](IER.Excel.xlsx), [IER.Excel.BI_P2.xlsx](IER.Excel.BI_P2.xlsx) | [IER.pbix](bi/powerbi/ier_pbip/IER.pbix) / [IER.pbip](bi/powerbi/ier_pbip/IER.pbip) | [Phase 2](https://drive.google.com/file/d/1c9ZcTlz49p0PQUPRk-lifRJ3d-cha49a/view?usp=drive_link) |
+| 3 Traceability & Cold-Chain Integrity (TCI) | [Phase.3.Report.pdf](docs/reports/Phase.3.Report.pdf) | [TCI.Excel.xlsx](TCI.Excel.xlsx) | [TCI.pbip](bi/powerbi/tci_pbip/TCI.pbip) | [Phase 3](https://drive.google.com/file/d/1Ro8NvLc0iXj1I5ys83GWrNGM6wDQP5iq/view?usp=drive_link) |
+| 4 Bonus: Inventory Intelligence Constellation (IIC) | [Phase.4.Report.pdf](docs/reports/Phase.4.Report.pdf) | [IIC.Excel.xlsx](IIC.Excel.xlsx) | [IIC.pbix](bi/powerbi/iic_pbip/IIC.pbix) / [IIC.pbip](bi/powerbi/iic_pbip/IIC.pbip) | [Phase 4](https://drive.google.com/file/d/1TevkCGD9hKVAPT3B96bvBbad0-gaGhu0/view?usp=drive_link) |
 
 **What each phase answers**
 - **Phase 1, SDI:** is demand being met? Sales, margin by channel, hospital forecast vs consumption, fast and slow medicines.
@@ -63,7 +63,7 @@ The Parquet files from our last run (data up to **30 Jun 2026**) are committed i
    |---|---|---|---|
    | SDI | `bi\powerbi\pbip\SDI_Final.pbix` | `SDIFolder` | `C:\pharma-dwh\warehouse\parquet\sdi\` |
    | IER | `bi\powerbi\ier_pbip\IER.pbix` (or `IER.pbip`) | `IERFolder` | `C:\pharma-dwh\warehouse\parquet\ier\` |
-   | TCI | `bi\powerbi\tci_pbip\TCI.pbix` (or `TCI.pbip`) | `TCIFolder` | `C:\pharma-dwh\warehouse\parquet\tci\` |
+   | TCI | `bi\powerbi\tci_pbip\TCI.pbip` | `TCIFolder` | `C:\pharma-dwh\warehouse\parquet\tci\` |
    | IIC | `bi\powerbi\iic_pbip\IIC.pbix` (or `IIC.pbip`) | `IICFolder` | `C:\pharma-dwh\warehouse\parquet\iic\` |
 
 3. The files point at `D:\pharma-bi\<mart>\` by default. Go to **Home → Transform data → Edit parameters**, set the folder from the table (**keep the trailing `\`**), click **OK**, then **Apply changes** or **Refresh**.
