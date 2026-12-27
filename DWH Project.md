@@ -31,7 +31,7 @@ We follow a **Medallion architecture** (Bronze → Silver → Gold) and map ever
 | Phase 3 | 14 Dec 2026 | TCI mart + BI + 2 refreshes | Done |
 | Phase 4 (bonus) | Not stated in the spec | Fact constellation + master DAG | Done |
 
-Open: the demo videos for Phase 1 BI and Phases 2 to 4 (links go in the README).
+Demo videos for every phase are linked in the README.
 
 ---
 
