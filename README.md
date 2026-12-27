@@ -24,6 +24,10 @@ Codebase and end-to-end data-flow map: [docs/PROJECT_MAP.md](docs/PROJECT_MAP.md
 
 **Phase 2 submission (Inventory, Expiry & Replenishment):** report [Phase.2.Report.pdf](docs/reports/Phase.2.Report.pdf) (source: [Phase.2.Report.md](docs/reports/Phase.2.Report.md)) · design workbook [IER.Excel.xlsx](IER.Excel.xlsx) · BI workbook [IER.Excel.BI_P2.xlsx](IER.Excel.BI_P2.xlsx) · star schema [phase2_ier_star_schema.png](docs/diagrams/phase2_ier_star_schema.png) · Power BI dashboard [IER.pbip](bi/powerbi/ier_pbip/IER.pbip) · Phase 2 demo video: TODO add link
 
+**Phase 3 submission (Traceability & Cold-Chain Integrity):** report [Phase.3.Report.pdf](docs/reports/Phase.3.Report.pdf) (source: [Phase.3.Report.md](docs/reports/Phase.3.Report.md)) · design workbook [TCI.Excel.xlsx](TCI.Excel.xlsx) · star schema [phase3_tci_star_schema.png](docs/diagrams/phase3_tci_star_schema.png) · Power BI dashboard [TCI.pbip](bi/powerbi/tci_pbip/TCI.pbip) · Phase 3 demo video: TODO add link
+
+**Phase 4 submission (bonus, Inventory Intelligence Constellation):** report [Phase.4.Report.pdf](docs/reports/Phase.4.Report.pdf) (source: [Phase.4.Report.md](docs/reports/Phase.4.Report.md)) · design workbook [IIC.Excel.xlsx](IIC.Excel.xlsx) · fact constellation [phase4_constellation.png](docs/diagrams/phase4_constellation.png) · Power BI dashboard [IIC.pbip](bi/powerbi/iic_pbip/IIC.pbip) · Phase 4 demo video: TODO add link
+
 ![Architecture](docs/diagrams/architecture.svg)
 
 *Editable source: [docs/diagrams/architecture.svg](docs/diagrams/architecture.svg) · high-resolution PNG for reports and slides: [docs/diagrams/architecture.png](docs/diagrams/architecture.png)*
