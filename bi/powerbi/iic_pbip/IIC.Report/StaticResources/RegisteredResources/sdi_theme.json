@@ -20,33 +20,153 @@
   "center": "#D0D5DD",
   "minimum": "#B42318",
   "textClasses": {
-    "callout": { "fontFace": "Segoe UI Semibold", "color": "#1D2939" },
-    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#1D2939" },
-    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#1D2939" },
-    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#475467" }
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1D2939"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#000000"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#000000"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#475467"
+    }
   },
   "visualStyles": {
     "*": {
       "*": {
-        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
-        "border": [{ "show": true, "color": { "solid": { "color": "#E4E7EC" } }, "radius": 8 }],
-        "dropShadow": [{ "show": false }],
-        "title": [{ "fontColor": { "solid": { "color": "#1D2939" } }, "fontFamily": "Segoe UI Semibold", "fontSize": 11 }],
-        "valueAxis": [{ "gridlineColor": { "solid": { "color": "#EAECF0" } }, "gridlineStyle": "dotted", "labelColor": { "solid": { "color": "#667085" } } }],
-        "categoryAxis": [{ "labelColor": { "solid": { "color": "#667085" } } }],
-        "legend": [{ "labelColor": { "solid": { "color": "#475467" } } }]
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E4E7EC"
+              }
+            },
+            "radius": 8
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#000000"
+              }
+            },
+            "fontFamily": "Segoe UI",
+            "fontSize": 11,
+            "bold": false
+          }
+        ],
+        "valueAxis": [
+          {
+            "gridlineColor": {
+              "solid": {
+                "color": "#EAECF0"
+              }
+            },
+            "gridlineStyle": "dotted",
+            "labelColor": {
+              "solid": {
+                "color": "#667085"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#667085"
+              }
+            }
+          }
+        ],
+        "legend": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#475467"
+              }
+            }
+          }
+        ]
       }
     },
     "page": {
       "*": {
-        "background": [{ "color": { "solid": { "color": "#F2F4F7" } }, "transparency": 0 }],
-        "outspace": [{ "color": { "solid": { "color": "#F2F4F7" } }, "transparency": 0 }]
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F2F4F7"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F2F4F7"
+              }
+            },
+            "transparency": 0
+          }
+        ]
       }
     },
     "textbox": {
       "*": {
-        "background": [{ "show": false }],
-        "border": [{ "show": false }]
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "header": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#000000"
+              }
+            },
+            "bold": false
+          }
+        ]
       }
     }
   }

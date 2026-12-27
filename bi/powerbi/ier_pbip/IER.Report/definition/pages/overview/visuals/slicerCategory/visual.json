@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "slicerCategory",
   "position": {
-    "x": 722.13738350017252,
-    "y": 77.939937866758711,
+    "x": 722.1373835001725,
+    "y": 77.93993786675871,
     "z": 6000,
-    "height": 73.168104936140836,
-    "width": 219.50431480842249,
+    "height": 73.16810493614084,
+    "width": 219.5043148084225,
     "tabOrder": 6000
   },
   "visual": {
@@ -76,6 +76,24 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#000000'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

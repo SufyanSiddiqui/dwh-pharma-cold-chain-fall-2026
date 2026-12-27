@@ -3,10 +3,10 @@
   "name": "slicerDate",
   "position": {
     "x": 15.906109768726267,
-    "y": 77.939937866758726,
+    "y": 77.93993786675873,
     "z": 3000,
-    "height": 69.986882982395571,
-    "width": 279.94753192958228,
+    "height": 69.98688298239557,
+    "width": 279.9475319295823,
     "tabOrder": 3000
   },
   "visual": {
@@ -76,6 +76,24 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#000000'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

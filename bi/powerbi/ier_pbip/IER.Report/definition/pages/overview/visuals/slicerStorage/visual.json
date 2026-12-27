@@ -3,9 +3,9 @@
   "name": "slicerStorage",
   "position": {
     "x": 954.366586123576,
-    "y": 77.939937866758711,
+    "y": 77.93993786675871,
     "z": 7000,
-    "height": 73.168104936140836,
+    "height": 73.16810493614084,
     "width": 149.51743182602692,
     "tabOrder": 7000
   },
@@ -76,6 +76,24 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#000000'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

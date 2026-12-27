@@ -3,7 +3,7 @@
   "name": "lineStockout",
   "position": {
     "x": 15.906109768726267,
-    "y": 259.26958923023818,
+    "y": 259.2695892302382,
     "z": 14000,
     "height": 236,
     "width": 618,
@@ -177,7 +177,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1D2939'"
+                      "Value": "'#000000'"
                     }
                   }
                 }
@@ -186,7 +186,7 @@
             "bold": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
