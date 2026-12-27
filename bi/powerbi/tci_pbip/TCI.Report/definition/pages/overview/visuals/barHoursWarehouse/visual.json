@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "barHoursWarehouse",
   "position": {
-    "x": 644.1974456334138,
-    "y": 259.2695892302382,
+    "x": 15.906109768726267,
+    "y": 480,
     "z": 14000,
-    "height": 236,
-    "width": 618,
+    "height": 232,
+    "width": 618.2236796686227,
     "tabOrder": 14000
   },
   "visual": {
@@ -178,7 +178,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#2E6FB7'"
+                      "Value": "'#2563EB'"
                     }
                   }
                 }
@@ -219,7 +219,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5B7083'"
+                      "Value": "'#06B6D4'"
                     }
                   }
                 }

@@ -3,7 +3,7 @@
   "name": "slicerDate",
   "position": {
     "x": 15.906109768726267,
-    "y": 77.93993786675873,
+    "y": 68,
     "z": 3000,
     "height": 69.98688298239557,
     "width": 279.9475319295823,
@@ -100,6 +100,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "slicerDate",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

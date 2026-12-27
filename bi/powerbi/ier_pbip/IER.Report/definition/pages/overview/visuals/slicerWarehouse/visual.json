@@ -3,7 +3,7 @@
   "name": "slicerWarehouse",
   "position": {
     "x": 489.90818087676905,
-    "y": 77.93993786675871,
+    "y": 68,
     "z": 5000,
     "height": 73.16810493614084,
     "width": 219.5043148084225,
@@ -100,6 +100,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "slicerWarehouse",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

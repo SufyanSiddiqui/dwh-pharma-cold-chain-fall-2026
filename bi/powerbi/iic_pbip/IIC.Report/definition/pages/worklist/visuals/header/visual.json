@@ -3,10 +3,10 @@
   "name": "header",
   "position": {
     "x": 15.906109768726267,
-    "y": 6.362443907490507,
+    "y": 6,
     "z": 1000,
-    "height": 71.5774939592682,
-    "width": 900.2858129099068,
+    "height": 60,
+    "width": 1000,
     "tabOrder": 1000
   },
   "visual": {
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Worklist: what to hold, write off, transfer or order on the last day in range",
+                    "value": "Worklist: what to order, transfer, hold or write off on the last day in range",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "17pt",
-                      "color": "#1d2939"
+                      "color": "#000000"
                     }
                   }
                 ]
@@ -31,10 +31,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Same filters as the overview. Sorted by packs to order; holds and write-off risks carry stock at risk.",
+                    "value": "Same filters as the overview (synced). Warehouse and region do not filter the demand chart.",
                     "textStyle": {
                       "fontSize": "10pt",
-                      "color": "#5b7083"
+                      "color": "#475467"
                     }
                   }
                 ]

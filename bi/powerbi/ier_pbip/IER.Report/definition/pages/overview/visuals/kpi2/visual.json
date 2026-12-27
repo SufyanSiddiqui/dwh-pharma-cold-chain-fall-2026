@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "kpi2",
   "position": {
-    "x": 520.2209181912323,
-    "y": 171.78598550224365,
+    "x": 520.0850535036244,
+    "y": 148,
     "z": 11000,
-    "height": 87.5,
-    "width": 240,
+    "height": 102,
+    "width": 240.08947186744908,
     "tabOrder": 11000
   },
   "visual": {
@@ -160,7 +160,7 @@
                           "Entity": "_Measures"
                         }
                       },
-                      "Property": "FEFO Color"
+                      "Property": "FEFO Change Color"
                     }
                   }
                 }

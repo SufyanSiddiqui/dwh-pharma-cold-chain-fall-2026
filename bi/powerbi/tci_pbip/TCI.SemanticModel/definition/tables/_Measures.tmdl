@@ -74,12 +74,12 @@ table _Measures
 
 	measure 'Excursion Color' =
 			VAR v = [Excursion Rate %]
-			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v > 0.003, "#B42318", "#067647" ) )
+			RETURN SWITCH ( TRUE (), ISBLANK ( v ), "#667085", v > 0.003, "#B42318", v >= 0.0027, "#2563EB", "#067647" )
 		lineageTag: 2eb06b0f-ad05-5d2e-81e1-192dfa59dcb8
 
 	measure 'Coverage Color' =
 			VAR v = [Cold-Chain Coverage %]
-			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v < 1, "#B42318", "#067647" ) )
+			RETURN SWITCH ( TRUE (), ISBLANK ( v ), "#667085", v < 1, "#B42318", "#067647" )
 		lineageTag: 52f24fbb-1911-5f92-8422-fe2a31dd1895
 
 	measure 'Excursion Lots Color' = IF ( [Packs Sold from Excursion Lots] > 0, "#B42318", "#067647" )
@@ -87,8 +87,23 @@ table _Measures
 
 	measure 'OTIF Color' =
 			VAR v = [Carrier OTIF %]
-			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v < 0.96, "#B42318", "#067647" ) )
+			RETURN SWITCH ( TRUE (), ISBLANK ( v ), "#667085", v < 0.96, "#B42318", v < 0.97, "#2563EB", "#067647" )
 		lineageTag: f6842251-4c52-5ec4-9e16-47d3d7270ffe
+
+	measure 'Excursion Change Color' = SWITCH ( LEFT ( [Excursion Change Text], 1 ), "▼", "#067647", "▲", "#B42318", "#2563EB" )
+
+	measure 'OTIF Change Color' = SWITCH ( LEFT ( [OTIF Change Text], 1 ), "▼", "#B42318", "▲", "#067647", "#2563EB" )
+
+	measure 'OTIF Bar Color' = IF ( [Carrier OTIF %] < 0.96, "#C026D3", "#2563EB" )
+
+	measure 'In Last 12 Months' =
+			VAR endD = CALCULATE ( [Readings As Of], ALLSELECTED ( 'Date' ) )
+			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+			VAR m = MAX ( 'Date'[MonthStartDate] )
+			RETURN m > EDATE ( endM, -12 ) && m <= endM
+
+	measure 'Excursion Rate % (12 months)' = IF ( [In Last 12 Months], [Excursion Rate %] )
+		formatString: 0.00%
 
 	column Placeholder
 		dataType: string

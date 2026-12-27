@@ -1,24 +1,22 @@
 {
-  "name": "Pharma DWH - Clinical",
+  "name": "Pharma DWH - Cool",
   "dataColors": [
-    "#1E3A5F",
-    "#0E9384",
-    "#4E5BA6",
-    "#7CA3C8",
-    "#5FB3A9",
-    "#98A2B3",
-    "#B08D57",
-    "#344054"
+    "#2563EB",
+    "#06B6D4",
+    "#7C3AED",
+    "#C026D3",
+    "#F472B6",
+    "#1E3A8A"
   ],
   "background": "#FFFFFF",
   "foreground": "#1D2939",
-  "tableAccent": "#0E9384",
+  "tableAccent": "#2563EB",
   "good": "#067647",
   "neutral": "#667085",
   "bad": "#B42318",
-  "maximum": "#1E3A5F",
-  "center": "#D0D5DD",
-  "minimum": "#B42318",
+  "maximum": "#1E3A8A",
+  "center": "#93C5FD",
+  "minimum": "#EFF6FF",
   "textClasses": {
     "callout": {
       "fontFace": "Segoe UI Semibold",

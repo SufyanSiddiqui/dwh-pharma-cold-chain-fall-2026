@@ -1,40 +1,65 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "lineStockout",
+  "name": "tableZones",
   "position": {
-    "x": 15.906109768726267,
-    "y": 259.2695892302382,
-    "z": 14000,
-    "height": 236,
-    "width": 618,
-    "tabOrder": 14000
+    "x": 646.129789437349,
+    "y": 408,
+    "z": 12000,
+    "height": 304,
+    "width": 618.2236796686227,
+    "tabOrder": 12000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "tableEx",
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Date"
+                      "Entity": "Warehouse"
                     }
                   },
-                  "Property": "MonthStartDate"
+                  "Property": "Warehouse"
                 }
               },
-              "queryRef": "Date.MonthStartDate",
-              "nativeQueryRef": "MonthStartDate",
-              "active": true,
-              "displayName": "Month"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
+              "queryRef": "Warehouse.Warehouse",
+              "nativeQueryRef": "Warehouse",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Storage Zone"
+                    }
+                  },
+                  "Property": "Zone"
+                }
+              },
+              "queryRef": "Storage Zone.Zone",
+              "nativeQueryRef": "Zone",
+              "displayName": "Zone"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Storage Zone"
+                    }
+                  },
+                  "Property": "ZoneType"
+                }
+              },
+              "queryRef": "Storage Zone.ZoneType",
+              "nativeQueryRef": "ZoneType",
+              "displayName": "Zone type"
+            },
             {
               "field": {
                 "Measure": {
@@ -43,12 +68,27 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Stockout Risk %"
+                  "Property": "Out-of-Range Hours"
                 }
               },
-              "queryRef": "_Measures.Stockout Risk %",
-              "nativeQueryRef": "Stockout Risk %",
-              "displayName": "Stockout risk"
+              "queryRef": "_Measures.Out-of-Range Hours",
+              "nativeQueryRef": "Out-of-Range Hours",
+              "displayName": "Hours out of range"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Excursion Rate %"
+                }
+              },
+              "queryRef": "_Measures.Excursion Rate %",
+              "nativeQueryRef": "Excursion Rate %",
+              "displayName": "Excursion rate"
             }
           ]
         }
@@ -57,32 +97,56 @@
         "sort": [
           {
             "field": {
-              "Column": {
+              "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Date"
+                    "Entity": "_Measures"
                   }
                 },
-                "Property": "MonthStartDate"
+                "Property": "Out-of-Range Hours"
               }
             },
-            "direction": "Ascending"
+            "direction": "Descending"
           }
         ],
         "isDefaultSort": true
       }
     },
     "objects": {
-      "categoryAxis": [
+      "columnHeaders": [
         {
           "properties": {
-            "axisType": {
+            "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "'Scalar'"
+                  "Value": "10D"
                 }
               }
             },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#000000'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
             "fontSize": {
               "expr": {
                 "Literal": {
@@ -93,53 +157,13 @@
           }
         }
       ],
-      "valueAxis": [
+      "total": [
         {
           "properties": {
-            "fontSize": {
+            "totals": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "legend": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Top'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "lineStyles": [
-        {
-          "properties": {
-            "strokeWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
+                  "Value": "false"
                 }
               }
             }
@@ -161,7 +185,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Stockout risk by month (last day of each month) · target 5%'"
+                  "Value": "'Zones by hours out of range: where to fix the cold chain first'"
                 }
               }
             },

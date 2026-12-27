@@ -3,10 +3,10 @@
   "name": "header",
   "position": {
     "x": 15.906109768726267,
-    "y": 6.362443907490507,
+    "y": 6,
     "z": 1000,
-    "height": 71.5774939592682,
-    "width": 900.2858129099068,
+    "height": 60,
+    "width": 1000,
     "tabOrder": 1000
   },
   "visual": {
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Lot detail: which batches were stored during an excursion and reached pharmacies?",
+                    "value": "Lot detail: which lots and zones did the excursions touch?",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "17pt",
-                      "color": "#1d2939"
+                      "color": "#000000"
                     }
                   }
                 ]
@@ -31,10 +31,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Same filters as the overview. Sorted by packs sold: start the recall check at the top.",
+                    "value": "Same filters as the overview (synced). Lots are dated by receipt.",
                     "textStyle": {
                       "fontSize": "10pt",
-                      "color": "#5b7083"
+                      "color": "#475467"
                     }
                   }
                 ]

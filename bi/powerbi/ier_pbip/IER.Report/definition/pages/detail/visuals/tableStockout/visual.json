@@ -1,54 +1,78 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "lineDemandMonth",
+  "name": "tableStockout",
   "position": {
-    "x": 644.1974456334138,
-    "y": 496.27062478425955,
-    "z": 16000,
-    "height": 216.32309285467724,
-    "width": 618,
-    "tabOrder": 16000
+    "x": 15.906109768726267,
+    "y": 408,
+    "z": 11000,
+    "height": 304,
+    "width": 618.2236796686227,
+    "tabOrder": 11000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "tableEx",
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Date"
+                      "Entity": "Warehouse"
                     }
                   },
-                  "Property": "MonthStartDate"
+                  "Property": "Warehouse"
                 }
               },
-              "queryRef": "Date.MonthStartDate",
-              "nativeQueryRef": "MonthStartDate",
-              "active": true,
-              "displayName": "Month"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
+              "queryRef": "Warehouse.Warehouse",
+              "nativeQueryRef": "Warehouse",
+              "active": true
+            },
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Measures"
+                      "Entity": "Medicine"
                     }
                   },
-                  "Property": "Outbound Packs"
+                  "Property": "Medicine"
                 }
               },
-              "queryRef": "_Measures.Outbound Packs",
-              "nativeQueryRef": "Outbound Packs",
-              "displayName": "Warehouse outbound"
+              "queryRef": "Medicine.Medicine",
+              "nativeQueryRef": "Medicine"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medicine"
+                    }
+                  },
+                  "Property": "StorageType"
+                }
+              },
+              "queryRef": "Medicine.StorageType",
+              "nativeQueryRef": "StorageType",
+              "displayName": "Storage"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Stock Status"
+                    }
+                  },
+                  "Property": "StockStatus"
+                }
+              },
+              "queryRef": "Stock Status.StockStatus",
+              "nativeQueryRef": "StockStatus",
+              "displayName": "Status"
             },
             {
               "field": {
@@ -58,27 +82,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Pharmacy Sold Packs"
+                  "Property": "Packs on Hand (Last Day)"
                 }
               },
-              "queryRef": "_Measures.Pharmacy Sold Packs",
-              "nativeQueryRef": "Pharmacy Sold Packs",
-              "displayName": "Pharmacy sales (sample)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Hospital Forecast Packs"
-                }
-              },
-              "queryRef": "_Measures.Hospital Forecast Packs",
-              "nativeQueryRef": "Hospital Forecast Packs",
-              "displayName": "Hospital forecast"
+              "queryRef": "_Measures.Packs on Hand (Last Day)",
+              "nativeQueryRef": "Packs on Hand (Last Day)",
+              "displayName": "Packs on hand"
             }
           ]
         }
@@ -87,13 +96,13 @@
         "sort": [
           {
             "field": {
-              "Column": {
+              "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Date"
+                    "Entity": "_Measures"
                   }
                 },
-                "Property": "MonthStartDate"
+                "Property": "Packs on Hand (Last Day)"
               }
             },
             "direction": "Ascending"
@@ -103,16 +112,40 @@
       }
     },
     "objects": {
-      "categoryAxis": [
+      "columnHeaders": [
         {
           "properties": {
-            "axisType": {
+            "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "'Scalar'"
+                  "Value": "10D"
                 }
               }
             },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#000000'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
             "fontSize": {
               "expr": {
                 "Literal": {
@@ -123,119 +156,16 @@
           }
         }
       ],
-      "valueAxis": [
+      "total": [
         {
           "properties": {
-            "start": {
+            "totals": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
+                  "Value": "false"
                 }
               }
             }
-          }
-        }
-      ],
-      "legend": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Top'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "lineStyles": [
-        {
-          "properties": {
-            "strokeWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "dataPoint": [
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1E3A5F'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Measures.Outbound Packs"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0E9384'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Measures.Pharmacy Sold Packs"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#4E5BA6'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Measures.Hospital Forecast Packs"
           }
         }
       ]
@@ -254,7 +184,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outbound vs pharmacy sales vs hospital forecast, packs by month'"
+                  "Value": "'Positions at stockout risk on the last day: replenish these first'"
                 }
               }
             },
@@ -318,5 +248,69 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "stockoutOnly",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Stock Status"
+              }
+            },
+            "Property": "StockStatus"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "Stock Status",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "StockStatus"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Stockout'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Low Stock - Stockout Risk'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "kpi3",
   "position": {
-    "x": 961.2926292716604,
-    "y": 171.78598550224365,
+    "x": 961.2416292716604,
+    "y": 148,
     "z": 12000,
-    "height": 87.48360372799446,
-    "width": 303.06083983431137,
+    "height": 102,
+    "width": 303.11183983431135,
     "tabOrder": 12000
   },
   "visual": {
@@ -160,7 +160,7 @@
                           "Entity": "_Measures"
                         }
                       },
-                      "Property": "Excess Color"
+                      "Property": "Excess Change Color"
                     }
                   }
                 }

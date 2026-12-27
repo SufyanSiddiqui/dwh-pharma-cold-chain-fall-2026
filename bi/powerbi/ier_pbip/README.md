@@ -1,8 +1,10 @@
 # IER dashboard: Power BI project (PBIP)
 
-One page, built on the Phase 2 star schema:
-- **Model:** 2 facts (`Inventory`, `Deliveries`), 5 dimensions (`Date`, `Warehouse`, `Medicine`, `Stock Status`, `Shipment Profile`), 8 relationships, 5 measures.
-- **Page:** 5 slicers (date range, region, warehouse, disease category, storage type) + reset, 5 KPI cards, 2 line charts, 3 bar charts.
+Two pages, built on the Phase 2 star schema:
+- **Model:** 2 facts (`Inventory`, `Deliveries`), 5 dimensions (`Date`, `Warehouse`, `Medicine`, `Stock Status`, `Shipment Profile`), 8 relationships, 5 core measures plus display measures (card text and colour, 12-month / 5-month windows, top 5).
+- **Page 1, Overview:** 5 slicers + reset, 5 KPI cards, a full-width area chart of stockout risk (last 12 months), then stockout risk and near-expiry value by days left for the top 5 warehouses.
+- **Page 2, Expiry & Stockout Detail:** the same slicers (synced), a ribbon chart of near-expiry value by days left (latest 5 months), FEFO vs OTIF (last 12 months), and two tables: positions at stockout risk and near-expiry lots.
+- **Colours:** charts use a cool palette (magenta = 30 days or less, purple = 31-60, lilac = 61-90). Only the KPI cards use red (misses target), blue (within 10% of it) and green (beats it).
 
 Edit it in Power BI Desktop and save; it stays a PBIP. (`scripts/design/build_ier_pbip.py` built the first version and no longer overwrites it.) Design and definitions: [the build guide](../../../docs/design/phase2_ier_powerbi_guide.md).
 

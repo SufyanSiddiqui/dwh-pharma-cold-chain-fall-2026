@@ -1,16 +1,16 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "colValueMonth",
+  "name": "ribbonValueMonth",
   "position": {
     "x": 15.906109768726267,
-    "y": 496.27062478425955,
-    "z": 15000,
-    "height": 216.32309285467724,
-    "width": 618,
-    "tabOrder": 15000
+    "y": 262,
+    "z": 17000,
+    "height": 206,
+    "width": 1248.4473593372454,
+    "tabOrder": 17000
   },
   "visual": {
-    "visualType": "columnChart",
+    "visualType": "ribbonChart",
     "query": {
       "queryState": {
         "Category": {
@@ -61,11 +61,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Stock Value"
+                  "Property": "Stock Value (5 months)"
                 }
               },
-              "queryRef": "_Measures.Stock Value",
-              "nativeQueryRef": "Stock Value",
+              "queryRef": "_Measures.Stock Value (5 months)",
+              "nativeQueryRef": "Stock Value (5 months)",
               "displayName": "Stock value"
             }
           ]
@@ -94,17 +94,17 @@
       "categoryAxis": [
         {
           "properties": {
-            "axisType": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Categorical'"
-                }
-              }
-            },
             "fontSize": {
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            },
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Categorical'"
                 }
               }
             }
@@ -166,7 +166,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#B42318'"
+                      "Value": "'#C026D3'"
                     }
                   }
                 }
@@ -207,7 +207,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#DC6803'"
+                      "Value": "'#7C3AED'"
                     }
                   }
                 }
@@ -248,7 +248,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#53B1FD'"
+                      "Value": "'#06B6D4'"
                     }
                   }
                 }
@@ -289,7 +289,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1849A9'"
+                      "Value": "'#2563EB'"
                     }
                   }
                 }
@@ -330,7 +330,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#98A2B3'"
+                      "Value": "'#F472B6'"
                     }
                   }
                 }
@@ -371,7 +371,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#067647'"
+                      "Value": "'#CBD5E1'"
                     }
                   }
                 }
@@ -421,7 +421,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Month-end stock value by action: how much is excess or at risk?'"
+                  "Value": "'Month-end stock value by action, latest 5 months: is excess or at-risk stock growing?'"
                 }
               }
             },

@@ -3,10 +3,10 @@
   "name": "kpi0",
   "position": {
     "x": 15.906109768726267,
-    "y": 171.78598550224365,
+    "y": 148,
     "z": 9000,
-    "height": 87.48360372799446,
-    "width": 303.06083983431137,
+    "height": 102,
+    "width": 303.11183983431135,
     "tabOrder": 9000
   },
   "visual": {
@@ -160,7 +160,7 @@
                           "Entity": "_Measures"
                         }
                       },
-                      "Property": "Excursion Color"
+                      "Property": "Excursion Change Color"
                     }
                   }
                 }

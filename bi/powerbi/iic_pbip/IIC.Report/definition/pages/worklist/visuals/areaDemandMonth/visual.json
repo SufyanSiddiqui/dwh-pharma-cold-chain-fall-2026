@@ -1,16 +1,16 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "lineFefoOtif",
+  "name": "areaDemandMonth",
   "position": {
-    "x": 644.1974456334138,
-    "y": 259.2695892302382,
-    "z": 15000,
-    "height": 236,
-    "width": 618,
-    "tabOrder": 15000
+    "x": 15.906109768726267,
+    "y": 148,
+    "z": 10000,
+    "height": 248,
+    "width": 1248.4473593372454,
+    "tabOrder": 10000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "areaChart",
     "query": {
       "queryState": {
         "Category": {
@@ -43,12 +43,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "FEFO Compliance %"
+                  "Property": "Outbound Packs (12 months)"
                 }
               },
-              "queryRef": "_Measures.FEFO Compliance %",
-              "nativeQueryRef": "FEFO Compliance %",
-              "displayName": "FEFO compliance"
+              "queryRef": "_Measures.Outbound Packs (12 months)",
+              "nativeQueryRef": "Outbound Packs (12 months)",
+              "displayName": "Warehouse outbound"
             },
             {
               "field": {
@@ -58,12 +58,27 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Replenishment OTIF %"
+                  "Property": "Hospital Forecast Packs (12 months)"
                 }
               },
-              "queryRef": "_Measures.Replenishment OTIF %",
-              "nativeQueryRef": "Replenishment OTIF %",
-              "displayName": "Replenishment OTIF"
+              "queryRef": "_Measures.Hospital Forecast Packs (12 months)",
+              "nativeQueryRef": "Hospital Forecast Packs (12 months)",
+              "displayName": "Hospital forecast"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Pharmacy Sold Packs (12 months)"
+                }
+              },
+              "queryRef": "_Measures.Pharmacy Sold Packs (12 months)",
+              "nativeQueryRef": "Pharmacy Sold Packs (12 months)",
+              "displayName": "Pharmacy sales (sample)"
             }
           ]
         }
@@ -91,17 +106,17 @@
       "categoryAxis": [
         {
           "properties": {
-            "axisType": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Scalar'"
-                }
-              }
-            },
             "fontSize": {
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            },
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
                 }
               }
             }
@@ -111,6 +126,13 @@
       "valueAxis": [
         {
           "properties": {
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
             "fontSize": {
               "expr": {
                 "Literal": {
@@ -148,16 +170,59 @@
           }
         }
       ],
-      "lineStyles": [
+      "dataPoint": [
         {
           "properties": {
-            "strokeWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2563EB'"
+                    }
+                  }
                 }
               }
             }
+          },
+          "selector": {
+            "metadata": "_Measures.Outbound Packs (12 months)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#7C3AED'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Hospital Forecast Packs (12 months)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#06B6D4'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Pharmacy Sold Packs (12 months)"
           }
         }
       ]
@@ -176,7 +241,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'FEFO compliance and replenishment OTIF by month · targets 95% / 96%'"
+                  "Value": "'Is the demand real? Outbound vs hospital forecast vs pharmacy sales, packs, last 12 months'"
                 }
               }
             },

@@ -3,7 +3,7 @@
   "name": "slicerRegion",
   "position": {
     "x": 308.5785295132896,
-    "y": 77.93993786675871,
+    "y": 68,
     "z": 4000,
     "height": 68.39627200552295,
     "width": 168.60476354849843,
@@ -100,6 +100,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "slicerRegion",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

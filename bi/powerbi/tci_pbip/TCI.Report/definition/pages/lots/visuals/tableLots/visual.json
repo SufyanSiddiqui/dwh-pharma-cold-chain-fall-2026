@@ -3,10 +3,10 @@
   "name": "tableLots",
   "position": {
     "x": 15.906109768726267,
-    "y": 171.78598550224365,
+    "y": 408,
     "z": 9000,
-    "height": 540.8140144977564,
-    "width": 1248.4473593372454,
+    "height": 304,
+    "width": 618.2236796686227,
     "tabOrder": 9000
   },
   "visual": {
@@ -39,40 +39,11 @@
                       "Entity": "Lots"
                     }
                   },
-                  "Property": "ProductionBatchID"
-                }
-              },
-              "queryRef": "Lots.ProductionBatchID",
-              "nativeQueryRef": "ProductionBatchID",
-              "displayName": "Batch"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Lots"
-                    }
-                  },
                   "Property": "Medicine"
                 }
               },
               "queryRef": "Lots.Medicine",
               "nativeQueryRef": "Medicine"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Lots"
-                    }
-                  },
-                  "Property": "Plant"
-                }
-              },
-              "queryRef": "Lots.Plant",
-              "nativeQueryRef": "Plant"
             },
             {
               "field": {
@@ -107,20 +78,6 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Carrier"
-                    }
-                  },
-                  "Property": "Carrier"
-                }
-              },
-              "queryRef": "Carrier.Carrier",
-              "nativeQueryRef": "Carrier"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
                       "Entity": "Lots"
                     }
                   },
@@ -130,26 +87,6 @@
               "queryRef": "Lots.ReceiptDate",
               "nativeQueryRef": "ReceiptDate",
               "displayName": "Received"
-            },
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Lots"
-                        }
-                      },
-                      "Property": "ReceivedPacks"
-                    }
-                  },
-                  "Function": 0
-                }
-              },
-              "queryRef": "Sum(Lots.ReceivedPacks)",
-              "nativeQueryRef": "Sum of ReceivedPacks",
-              "displayName": "Packs received"
             },
             {
               "field": {
@@ -181,26 +118,6 @@
                           "Entity": "Lots"
                         }
                       },
-                      "Property": "PharmaciesServed"
-                    }
-                  },
-                  "Function": 0
-                }
-              },
-              "queryRef": "Sum(Lots.PharmaciesServed)",
-              "nativeQueryRef": "Sum of PharmaciesServed",
-              "displayName": "Pharmacies"
-            },
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Lots"
-                        }
-                      },
                       "Property": "ZoneBreachReadings"
                     }
                   },
@@ -210,26 +127,6 @@
               "queryRef": "Sum(Lots.ZoneBreachReadings)",
               "nativeQueryRef": "Sum of ZoneBreachReadings",
               "displayName": "Breach readings"
-            },
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Lots"
-                        }
-                      },
-                      "Property": "TransitShockEvents"
-                    }
-                  },
-                  "Function": 0
-                }
-              },
-              "queryRef": "Sum(Lots.TransitShockEvents)",
-              "nativeQueryRef": "Sum of TransitShockEvents",
-              "displayName": "Transit shocks"
             }
           ]
         }
@@ -331,7 +228,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Lots stored in a zone during an excursion, by packs already sold'"
+                  "Value": "'Lots stored during an excursion, by packs already sold'"
                 }
               }
             },

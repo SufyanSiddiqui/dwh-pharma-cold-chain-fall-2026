@@ -3,10 +3,10 @@
   "name": "barStockoutWarehouse",
   "position": {
     "x": 15.906109768726267,
-    "y": 496.27062478425955,
+    "y": 480,
     "z": 16000,
-    "height": 216.32309285467724,
-    "width": 408.7870210562651,
+    "height": 232,
+    "width": 618.2236796686227,
     "tabOrder": 16000
   },
   "visual": {
@@ -42,11 +42,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Stockout Risk %"
+                  "Property": "Stockout Risk % (top 5 warehouses)"
                 }
               },
-              "queryRef": "_Measures.Stockout Risk %",
-              "nativeQueryRef": "Stockout Risk %",
+              "queryRef": "_Measures.Stockout Risk % (top 5 warehouses)",
+              "nativeQueryRef": "Stockout Risk % (top 5 warehouses)",
               "displayName": "Stockout risk"
             }
           ]
@@ -62,7 +62,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Stockout Risk %"
+                "Property": "Stockout Risk % (top 5 warehouses)"
               }
             },
             "direction": "Descending"
@@ -153,7 +153,7 @@
                               "Entity": "_Measures"
                             }
                           },
-                          "Property": "Stockout Risk %"
+                          "Property": "Stockout Risk % (top 5 warehouses)"
                         }
                       },
                       "FillRule": {
@@ -161,14 +161,14 @@
                           "min": {
                             "color": {
                               "Literal": {
-                                "Value": "'#FDA29B'"
+                                "Value": "'#93C5FD'"
                               }
                             }
                           },
                           "max": {
                             "color": {
                               "Literal": {
-                                "Value": "'#912018'"
+                                "Value": "'#1E3A8A'"
                               }
                             }
                           },
@@ -213,7 +213,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Stockout risk by warehouse'"
+                  "Value": "'Stockout risk, top 5 warehouses (darker = higher)'"
                 }
               }
             },

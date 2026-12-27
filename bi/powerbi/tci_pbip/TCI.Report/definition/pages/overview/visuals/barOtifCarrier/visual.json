@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "barOtifCarrier",
   "position": {
-    "x": 644.1974456334138,
-    "y": 496.27062478425955,
+    "x": 646.129789437349,
+    "y": 480,
     "z": 16000,
-    "height": 216.32309285467724,
-    "width": 618,
+    "height": 232,
+    "width": 618.2236796686227,
     "tabOrder": 16000
   },
   "visual": {
@@ -170,7 +170,7 @@
                           "Entity": "_Measures"
                         }
                       },
-                      "Property": "OTIF Color"
+                      "Property": "OTIF Bar Color"
                     }
                   }
                 }
@@ -203,7 +203,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'OTIF by carrier (red = below 96%)'"
+                  "Value": "'OTIF by carrier (magenta = below 96%)'"
                 }
               }
             },

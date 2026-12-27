@@ -3,10 +3,10 @@
   "name": "header",
   "position": {
     "x": 15.906109768726267,
-    "y": 6.362443907490507,
+    "y": 6,
     "z": 1000,
-    "height": 71.5774939592682,
-    "width": 900.2858129099068,
+    "height": 60,
+    "width": 1000,
     "tabOrder": 1000
   },
   "visual": {
@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "17pt",
-                      "color": "#1d2939"
+                      "color": "#000000"
                     }
                   }
                 ]
@@ -31,10 +31,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Excursion rate and hours count warehouse-zone loggers; lots are dated by receipt. Zone type filters readings and lots, not carrier deliveries. Targets are our assumptions.",
+                    "value": "Excursion rate and hours use warehouse-zone loggers; lots are dated by receipt. Targets are our assumptions.",
                     "textStyle": {
                       "fontSize": "10pt",
-                      "color": "#5b7083"
+                      "color": "#475467"
                     }
                   }
                 ]

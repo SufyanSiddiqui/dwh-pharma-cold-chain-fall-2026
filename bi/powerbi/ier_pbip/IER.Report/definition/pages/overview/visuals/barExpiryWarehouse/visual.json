@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "barExpiryWarehouse",
   "position": {
-    "x": 439.0086296168449,
-    "y": 496.27062478425955,
+    "x": 646.129789437349,
+    "y": 480,
     "z": 17000,
-    "height": 216.32309285467724,
-    "width": 405.6057991025198,
+    "height": 232,
+    "width": 618.2236796686227,
     "tabOrder": 17000
   },
   "visual": {
@@ -46,7 +46,8 @@
                 }
               },
               "queryRef": "Stock Status.ExpiryBucket",
-              "nativeQueryRef": "ExpiryBucket"
+              "nativeQueryRef": "ExpiryBucket",
+              "displayName": "Days left"
             }
           ]
         },
@@ -60,11 +61,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Near-Expiry Value"
+                  "Property": "Near-Expiry Value (top 5 warehouses)"
                 }
               },
-              "queryRef": "_Measures.Near-Expiry Value",
-              "nativeQueryRef": "Near-Expiry Value",
+              "queryRef": "_Measures.Near-Expiry Value (top 5 warehouses)",
+              "nativeQueryRef": "Near-Expiry Value (top 5 warehouses)",
               "displayName": "Near-expiry value"
             }
           ]
@@ -80,7 +81,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Near-Expiry Value"
+                "Property": "Near-Expiry Value (top 5 warehouses)"
               }
             },
             "direction": "Descending"
@@ -178,7 +179,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#912018'"
+                      "Value": "'#C026D3'"
                     }
                   }
                 }
@@ -219,7 +220,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#DC6803'"
+                      "Value": "'#7C3AED'"
                     }
                   }
                 }
@@ -260,7 +261,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FDB022'"
+                      "Value": "'#C4B5FD'"
                     }
                   }
                 }
@@ -310,7 +311,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Near-expiry value by warehouse and days left'"
+                  "Value": "'Near-expiry value, top 5 warehouses by days left'"
                 }
               }
             },

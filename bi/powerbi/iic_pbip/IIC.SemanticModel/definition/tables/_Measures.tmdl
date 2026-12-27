@@ -125,23 +125,61 @@ table _Measures
 
 	measure 'Below ROP Color' =
 			VAR v = [Below ROP %]
-			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v > 0.10, "#B42318", "#067647" ) )
+			RETURN SWITCH ( TRUE (), ISBLANK ( v ), "#667085", v > 0.1, "#B42318", v >= 0.09, "#2563EB", "#067647" )
 		lineageTag: 1e26f5c3-84b9-535e-abfe-6648e8def4a7
 
 	measure 'Days of Supply Color' =
 			VAR v = [Days of Supply]
-			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v < 30 || v > 90, "#B42318", "#067647" ) )
+			RETURN SWITCH ( TRUE (), ISBLANK ( v ), "#667085", v < 30 || v > 90, "#B42318", v < 35 || v > 85, "#2563EB", "#067647" )
 		lineageTag: c3798aab-23ff-57e3-b672-86ac89db3937
 
 	measure 'Stock at Risk Color' =
 			VAR v = [Stock at Risk]
-			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v > 50000, "#B42318", "#067647" ) )
+			RETURN SWITCH ( TRUE (), ISBLANK ( v ), "#667085", v > 50000, "#B42318", v >= 45000, "#2563EB", "#067647" )
 		lineageTag: ea8dabd4-5d6d-5b4c-a5c8-c2f0f8103c9c
 
 	measure 'Excess Color' =
 			VAR v = [Excess %]
-			RETURN IF ( ISBLANK ( v ), "#5B7083", IF ( v > 0.20, "#B42318", "#067647" ) )
+			RETURN SWITCH ( TRUE (), ISBLANK ( v ), "#667085", v > 0.2, "#B42318", v >= 0.18, "#2563EB", "#067647" )
 		lineageTag: d4a31fde-794c-5e05-b7de-908e56569ef2
+
+	measure 'Below ROP Change Color' = SWITCH ( LEFT ( [Below ROP Change Text], 1 ), "▼", "#067647", "▲", "#B42318", "#2563EB" )
+
+	measure 'Excess Change Color' = SWITCH ( LEFT ( [Excess Change Text], 1 ), "▼", "#067647", "▲", "#B42318", "#2563EB" )
+
+	measure 'Days of Supply Bar Color' =
+			VAR v = [Days of Supply]
+			RETURN IF ( v < 30 || v > 90, "#C026D3", "#2563EB" )
+
+	measure 'In Last 12 Months' =
+			VAR endD = CALCULATE ( [Positions As Of], ALLSELECTED ( 'Date' ) )
+			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+			VAR m = MAX ( 'Date'[MonthStartDate] )
+			RETURN m > EDATE ( endM, -12 ) && m <= endM
+
+	measure 'In Last 5 Months' =
+			VAR endD = CALCULATE ( [Positions As Of], ALLSELECTED ( 'Date' ) )
+			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+			VAR m = MAX ( 'Date'[MonthStartDate] )
+			RETURN m > EDATE ( endM, -5 ) && m <= endM
+
+	measure 'Stock Value (5 months)' = IF ( [In Last 5 Months], [Stock Value] )
+		formatString: $#,0
+
+	measure 'Outbound Packs (12 months)' = IF ( [In Last 12 Months], [Outbound Packs] )
+		formatString: #,0
+
+	measure 'Pharmacy Sold Packs (12 months)' = IF ( [In Last 12 Months], [Pharmacy Sold Packs] )
+		formatString: #,0
+
+	measure 'Hospital Forecast Packs (12 months)' = IF ( [In Last 12 Months], [Hospital Forecast Packs] )
+		formatString: #,0
+
+	measure 'Days of Supply (5 lowest categories)' =
+			VAR v = [Days of Supply]
+			VAR r = RANKX ( FILTER ( ALLSELECTED ( Medicine[DiseaseCategory] ), NOT ISBLANK ( [Days of Supply] ) ), [Days of Supply], , ASC, Skip )
+			RETURN IF ( NOT ISBLANK ( v ) && r <= 5, v )
+		formatString: #,0.0
 
 	column Placeholder
 		dataType: string

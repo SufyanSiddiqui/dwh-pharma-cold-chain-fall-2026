@@ -32,6 +32,11 @@ table Warehouse
 		summarizeBy: none
 		sourceColumn: Region
 
+	column Location = Warehouse[City] & ", " & Warehouse[State] & ", USA"
+		dataType: string
+		summarizeBy: none
+		dataCategory: Place
+
 	partition Warehouse = m
 		mode: import
 		source =

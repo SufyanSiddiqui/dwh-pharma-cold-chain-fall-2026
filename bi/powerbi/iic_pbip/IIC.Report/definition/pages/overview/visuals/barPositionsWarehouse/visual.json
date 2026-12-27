@@ -3,14 +3,14 @@
   "name": "barPositionsWarehouse",
   "position": {
     "x": 15.906109768726267,
-    "y": 259.2695892302382,
+    "y": 480,
     "z": 13000,
-    "height": 236,
-    "width": 618,
+    "height": 232,
+    "width": 618.2236796686227,
     "tabOrder": 13000
   },
   "visual": {
-    "visualType": "barChart",
+    "visualType": "hundredPercentStackedBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -178,7 +178,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#B42318'"
+                      "Value": "'#C026D3'"
                     }
                   }
                 }
@@ -219,7 +219,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#DC6803'"
+                      "Value": "'#7C3AED'"
                     }
                   }
                 }
@@ -260,7 +260,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#53B1FD'"
+                      "Value": "'#06B6D4'"
                     }
                   }
                 }
@@ -301,7 +301,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1849A9'"
+                      "Value": "'#2563EB'"
                     }
                   }
                 }
@@ -342,7 +342,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#98A2B3'"
+                      "Value": "'#F472B6'"
                     }
                   }
                 }
@@ -383,7 +383,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#067647'"
+                      "Value": "'#CBD5E1'"
                     }
                   }
                 }
@@ -433,7 +433,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Positions by warehouse and action, last day in range'"
+                  "Value": "'Action mix by warehouse, last day in range (share of positions)'"
                 }
               }
             },

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "kpi3",
   "position": {
-    "x": 772.2871936486019,
-    "y": 171.78598550224365,
+    "x": 772.1745253710735,
+    "y": 148,
     "z": 12000,
-    "height": 87.5,
-    "width": 240,
+    "height": 102,
+    "width": 240.08947186744908,
     "tabOrder": 12000
   },
   "visual": {
@@ -160,7 +160,7 @@
                           "Entity": "_Measures"
                         }
                       },
-                      "Property": "OTIF Color"
+                      "Property": "OTIF Change Color"
                     }
                   }
                 }

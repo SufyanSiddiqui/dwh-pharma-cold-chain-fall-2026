@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "barDosCategory",
   "position": {
-    "x": 644.1974456334138,
-    "y": 259.2695892302382,
+    "x": 646.129789437349,
+    "y": 480,
     "z": 14000,
-    "height": 236,
-    "width": 618,
+    "height": 232,
+    "width": 618.2236796686227,
     "tabOrder": 14000
   },
   "visual": {
@@ -42,11 +42,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Days of Supply"
+                  "Property": "Days of Supply (5 lowest categories)"
                 }
               },
-              "queryRef": "_Measures.Days of Supply",
-              "nativeQueryRef": "Days of Supply",
+              "queryRef": "_Measures.Days of Supply (5 lowest categories)",
+              "nativeQueryRef": "Days of Supply (5 lowest categories)",
               "displayName": "Days of supply"
             }
           ]
@@ -81,10 +81,10 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Days of Supply"
+                "Property": "Days of Supply (5 lowest categories)"
               }
             },
-            "direction": "Descending"
+            "direction": "Ascending"
           }
         ],
         "isDefaultSort": true
@@ -170,7 +170,7 @@
                           "Entity": "_Measures"
                         }
                       },
-                      "Property": "Days of Supply Color"
+                      "Property": "Days of Supply Bar Color"
                     }
                   }
                 }
@@ -203,7 +203,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Days of supply by disease category (red = outside 30 to 90 days)'"
+                  "Value": "'Days of supply, 5 lowest disease categories (magenta = outside 30 to 90 days)'"
                 }
               }
             },

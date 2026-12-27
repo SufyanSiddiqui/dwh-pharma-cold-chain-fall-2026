@@ -1,16 +1,16 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "barLotsWarehouse",
+  "name": "lineFefoOtif",
   "position": {
-    "x": 15.906109768726267,
-    "y": 496.27062478425955,
-    "z": 15000,
-    "height": 216.32309285467724,
-    "width": 618,
-    "tabOrder": 15000
+    "x": 646.129789437349,
+    "y": 148,
+    "z": 10000,
+    "height": 248,
+    "width": 618.2236796686227,
+    "tabOrder": 10000
   },
   "visual": {
-    "visualType": "barChart",
+    "visualType": "lineChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,15 +20,16 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Warehouse"
+                      "Entity": "Date"
                     }
                   },
-                  "Property": "Warehouse"
+                  "Property": "MonthStartDate"
                 }
               },
-              "queryRef": "Warehouse.Warehouse",
-              "nativeQueryRef": "Warehouse",
-              "active": true
+              "queryRef": "Date.MonthStartDate",
+              "nativeQueryRef": "MonthStartDate",
+              "active": true,
+              "displayName": "Month"
             }
           ]
         },
@@ -42,30 +43,27 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Lot Count"
+                  "Property": "FEFO Compliance % (12 months)"
                 }
               },
-              "queryRef": "_Measures.Lot Count",
-              "nativeQueryRef": "Lot Count",
-              "displayName": "Lots"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
+              "queryRef": "_Measures.FEFO Compliance % (12 months)",
+              "nativeQueryRef": "FEFO Compliance % (12 months)",
+              "displayName": "FEFO compliance"
+            },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Lots"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "ExposureStatus"
+                  "Property": "Replenishment OTIF % (12 months)"
                 }
               },
-              "queryRef": "Lots.ExposureStatus",
-              "nativeQueryRef": "ExposureStatus"
+              "queryRef": "_Measures.Replenishment OTIF % (12 months)",
+              "nativeQueryRef": "Replenishment OTIF % (12 months)",
+              "displayName": "Replenishment OTIF"
             }
           ]
         }
@@ -74,16 +72,16 @@
         "sort": [
           {
             "field": {
-              "Measure": {
+              "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "_Measures"
+                    "Entity": "Date"
                   }
                 },
-                "Property": "Lot Count"
+                "Property": "MonthStartDate"
               }
             },
-            "direction": "Descending"
+            "direction": "Ascending"
           }
         ],
         "isDefaultSort": true
@@ -97,6 +95,13 @@
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            },
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
                 }
               }
             }
@@ -150,26 +155,6 @@
           }
         }
       ],
-      "labels": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            }
-          }
-        }
-      ],
       "dataPoint": [
         {
           "properties": {
@@ -178,7 +163,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#B42318'"
+                      "Value": "'#2563EB'"
                     }
                   }
                 }
@@ -186,30 +171,7 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Lots"
-                          }
-                        },
-                        "Property": "ExposureStatus"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Monitored - excursion'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "metadata": "_Measures.FEFO Compliance % (12 months)"
           }
         },
         {
@@ -219,7 +181,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#067647'"
+                      "Value": "'#7C3AED'"
                     }
                   }
                 }
@@ -227,71 +189,20 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Lots"
-                          }
-                        },
-                        "Property": "ExposureStatus"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Monitored - clean'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "metadata": "_Measures.Replenishment OTIF % (12 months)"
           }
-        },
+        }
+      ],
+      "lineStyles": [
         {
           "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#C5CED8'"
-                    }
-                  }
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Lots"
-                          }
-                        },
-                        "Property": "ExposureStatus"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'Not monitored'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
           }
         }
       ]
@@ -310,7 +221,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Lots by warehouse: excursion, clean or not monitored'"
+                  "Value": "'FEFO compliance and replenishment OTIF, last 12 months · targets 95% / 96%'"
                 }
               }
             },

@@ -3,10 +3,10 @@
   "name": "tableWorklist",
   "position": {
     "x": 15.906109768726267,
-    "y": 171.78598550224365,
+    "y": 408,
     "z": 9000,
-    "height": 540.8140144977564,
-    "width": 1248.4473593372454,
+    "height": 304,
+    "width": 618.2236796686227,
     "tabOrder": 9000
   },
   "visual": {
@@ -49,21 +49,6 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Medicine"
-                    }
-                  },
-                  "Property": "DiseaseCategory"
-                }
-              },
-              "queryRef": "Medicine.DiseaseCategory",
-              "nativeQueryRef": "DiseaseCategory",
-              "displayName": "Category"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
                       "Entity": "Position"
                     }
                   },
@@ -72,21 +57,6 @@
               },
               "queryRef": "Position.Action",
               "nativeQueryRef": "Action"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Position"
-                    }
-                  },
-                  "Property": "StockBand"
-                }
-              },
-              "queryRef": "Position.StockBand",
-              "nativeQueryRef": "StockBand",
-              "displayName": "Stock band"
             },
             {
               "field": {
@@ -141,42 +111,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Lead Time Days"
-                }
-              },
-              "queryRef": "_Measures.Lead Time Days",
-              "nativeQueryRef": "Lead Time Days",
-              "displayName": "Lead time (days)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
                   "Property": "Recommended Order Packs"
                 }
               },
               "queryRef": "_Measures.Recommended Order Packs",
               "nativeQueryRef": "Recommended Order Packs",
               "displayName": "Packs to order"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Stock at Risk"
-                }
-              },
-              "queryRef": "_Measures.Stock at Risk",
-              "nativeQueryRef": "Stock at Risk",
-              "displayName": "Stock at risk"
             }
           ]
         }
@@ -216,7 +156,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1D2939'"
+                      "Value": "'#000000'"
                     }
                   }
                 }
@@ -225,7 +165,7 @@
             "bold": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
@@ -251,7 +191,7 @@
             "totals": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
@@ -273,7 +213,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Positions to act on: hold, write-off risk, transfer in, order'"
+                  "Value": "'Order or transfer in: sorted by packs to order'"
                 }
               }
             },
@@ -341,7 +281,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "actionsOnly",
+        "name": "orderTransfer",
         "field": {
           "Column": {
             "Expression": {
@@ -357,7 +297,7 @@
           "Version": 2,
           "From": [
             {
-              "Name": "p",
+              "Name": "t",
               "Entity": "Position",
               "Type": 0
             }
@@ -371,7 +311,7 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Source": "p"
+                            "Source": "t"
                           }
                         },
                         "Property": "Action"
@@ -379,20 +319,6 @@
                     }
                   ],
                   "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'Hold: cold-chain check'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'Write-off risk'"
-                        }
-                      }
-                    ],
                     [
                       {
                         "Literal": {
