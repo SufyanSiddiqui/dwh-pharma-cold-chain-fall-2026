@@ -54,3 +54,4 @@ table Medicine
 				    Typed = Table.TransformColumnTypes(Source, {{"MedicineKey", Int64.Type}, {"Medicine", type text}, {"TherapeuticClass", type text}, {"DiseaseCategory", type text}, {"StorageType", type text}, {"SafetyStockDays", Int64.Type}, {"ReorderReviewCycleDays", Int64.Type}})
 				in
 				    Typed
+

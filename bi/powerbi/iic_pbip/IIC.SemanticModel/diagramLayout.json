@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1054.0023817755241,
+            "y": 150.34895980770648
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "d1f649b8-ca12-5fda-bf2b-2a7495229780",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 247.794747313482,
+            "y": -50
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "83622613-f4fe-589e-8734-dda93e8132b9",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 302.39907890848565
+          },
+          "nodeIndex": "Demand",
+          "nodeLineageTag": "56e06672-f95e-54db-920e-0fec16997a38",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 356.08798726664344,
+            "y": 302.69791961541296
+          },
+          "nodeIndex": "Medicine",
+          "nodeLineageTag": "898fcf98-8d25-5215-98f4-6d963f61645c",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 820.00238177552421,
+            "y": -10.623204003778937
+          },
+          "nodeIndex": "Position",
+          "nodeLineageTag": "99b7c0c0-87a6-5a72-90ea-970db290835e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 535.06867626753365,
+            "y": -37.444181857116519
+          },
+          "nodeIndex": "Warehouse",
+          "nodeLineageTag": "adc058ac-e2fe-58a5-814b-e99c521eeed4",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

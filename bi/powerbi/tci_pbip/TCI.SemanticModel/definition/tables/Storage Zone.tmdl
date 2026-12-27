@@ -60,3 +60,4 @@ table 'Storage Zone'
 				    Typed = Table.TransformColumnTypes(Source, {{"StorageZoneKey", Int64.Type}, {"Zone", type text}, {"ZoneType", type text}, {"StorageCondition", type text}, {"HasLogger", type text}, {"ZoneSource", type text}, {"ZoneMinTempC", type number}, {"ZoneMaxTempC", type number}})
 				in
 				    Typed
+

@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1283.4650266991034,
+            "y": 338.10253973713225
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "96052ca8-702e-5fa4-b44d-4e277e6f5639",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 450.60468528031464,
+            "y": 656.49877260834739
+          },
+          "nodeIndex": "Carrier",
+          "nodeLineageTag": "c84136bf-71c3-5c6a-b795-a9c831f0044e",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 853.25603585335841,
+            "y": 273.37557025693252
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "4359314a-f361-5f00-a35e-d9496e332106",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1049.4650266991034,
+            "y": 598.23569361220029
+          },
+          "nodeIndex": "Deliveries",
+          "nodeLineageTag": "9081b822-4a79-5a71-b934-c45b8cf434df",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 282.41456933143991,
+            "y": -50
+          },
+          "nodeIndex": "Exposure",
+          "nodeLineageTag": "86e91498-9805-5e45-9474-fc13ffd60c49",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 187.93664624565417,
+            "y": 303.613459937085
+          },
+          "nodeIndex": "Lots",
+          "nodeLineageTag": "e002d5ac-58ff-5c5c-920b-edc1b907e7cd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 654.20507947426461
+          },
+          "nodeIndex": "Storage Zone",
+          "nodeLineageTag": "f996c02c-def8-510f-b525-8bfbd6438789",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 568.805677339016,
+            "y": 232.51692459741002
+          },
+          "nodeIndex": "Warehouse",
+          "nodeLineageTag": "96f1610f-05bb-5e8e-99e4-f660ff0fc0da",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

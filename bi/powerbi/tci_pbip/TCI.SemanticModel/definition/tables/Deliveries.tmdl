@@ -70,3 +70,4 @@ table Deliveries
 				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"CarrierKey", Int64.Type}, {"ShipmentID", type text}, {"OTIF", type text}, {"OtifLine", Int64.Type}, {"ShippedPacks", Int64.Type}, {"FreightCostUSD", type number}, {"TransitHours", type number}})
 				in
 				    Typed
+

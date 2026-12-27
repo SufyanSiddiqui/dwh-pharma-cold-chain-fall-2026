@@ -91,19 +91,24 @@ table _Measures
 		lineageTag: f6842251-4c52-5ec4-9e16-47d3d7270ffe
 
 	measure 'Excursion Change Color' = SWITCH ( LEFT ( [Excursion Change Text], 1 ), "▼", "#067647", "▲", "#B42318", "#2563EB" )
+		lineageTag: 06803578-cdda-4201-9a1d-cb5977d3c1b0
 
 	measure 'OTIF Change Color' = SWITCH ( LEFT ( [OTIF Change Text], 1 ), "▼", "#B42318", "▲", "#067647", "#2563EB" )
+		lineageTag: 82a5c5a9-4fc7-43c5-93d4-1b3bf5901a32
 
 	measure 'OTIF Bar Color' = IF ( [Carrier OTIF %] < 0.96, "#C026D3", "#2563EB" )
+		lineageTag: 0729913d-ce53-495d-832f-5e61bd3de9b2
 
 	measure 'In Last 12 Months' =
 			VAR endD = CALCULATE ( [Readings As Of], ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( 'Storage Zone' ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -12 ) && m <= endM
+		lineageTag: 559510f5-4951-4b66-a32d-5c6fb51756e0
 
 	measure 'Excursion Rate % (12 months)' = IF ( [In Last 12 Months], [Excursion Rate %] )
 		formatString: 0.00%
+		lineageTag: 2f107684-3cad-4faf-9da4-790feb5c3c4b
 
 	column Placeholder
 		dataType: string
@@ -119,3 +124,4 @@ table _Measures
 				    Source = #table(type table [Placeholder = text], {})
 				in
 				    Source
+

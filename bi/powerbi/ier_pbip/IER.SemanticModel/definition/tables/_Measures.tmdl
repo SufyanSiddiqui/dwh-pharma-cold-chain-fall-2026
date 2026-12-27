@@ -110,42 +110,53 @@ table _Measures
 		lineageTag: ac71cd0b-fca9-5ff5-813d-ec44e55e518e
 
 	measure 'Stockout Change Color' = SWITCH ( LEFT ( [Stockout Change Text], 1 ), "▼", "#067647", "▲", "#B42318", "#2563EB" )
+		lineageTag: 46e64de9-7ad3-41b5-b0de-955e6428e6a2
 
 	measure 'Near-Expiry Change Color' = SWITCH ( LEFT ( [Near-Expiry Change Text], 1 ), "▼", "#067647", "▲", "#B42318", "#2563EB" )
+		lineageTag: 14d950c7-8090-46ba-9255-0fa64360fcfe
 
 	measure 'FEFO Change Color' = SWITCH ( LEFT ( [FEFO Change Text], 1 ), "▼", "#B42318", "▲", "#067647", "#2563EB" )
+		lineageTag: 3eda6eaa-eb9a-485a-b59f-f7cf552bd8cb
 
 	measure 'OTIF Change Color' = SWITCH ( LEFT ( [OTIF Change Text], 1 ), "▼", "#B42318", "▲", "#067647", "#2563EB" )
+		lineageTag: ddbb202e-b021-4bdd-b867-35176b55b37a
 
 	measure 'In Last 12 Months' =
 			VAR endD = CALCULATE ( MAX ( Inventory[SnapshotDate] ), ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ), REMOVEFILTERS ( Inventory[WarehouseLotID] ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -12 ) && m <= endM
+		lineageTag: fef7f634-ab61-4e9c-9515-9655b7099217
 
 	measure 'In Last 5 Months' =
 			VAR endD = CALCULATE ( MAX ( Inventory[SnapshotDate] ), ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ), REMOVEFILTERS ( 'Stock Status' ), REMOVEFILTERS ( Inventory[WarehouseLotID] ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -5 ) && m <= endM
+		lineageTag: cc294fce-0169-464f-9b1c-39b0295b6464
 
 	measure 'Stockout Risk % (12 months)' = IF ( [In Last 12 Months], [Stockout Risk %] )
 		formatString: 0.0%
+		lineageTag: 9346ca3e-3742-4086-9caf-1729278fd72a
 
 	measure 'FEFO Compliance % (12 months)' = IF ( [In Last 12 Months], [FEFO Compliance %] )
 		formatString: 0.0%
+		lineageTag: 12a9a79d-1bef-42c7-afed-113dc43da377
 
 	measure 'Replenishment OTIF % (12 months)' = IF ( [In Last 12 Months], [Replenishment OTIF %] )
 		formatString: 0.0%
+		lineageTag: 8cdbfa62-bd65-44e3-8454-409be62b864c
 
 	measure 'Near-Expiry Value (5 months)' = IF ( [In Last 5 Months], [Near-Expiry Value] )
 		formatString: $#,0
+		lineageTag: 17b026c7-abab-4c20-8c57-e84aae12f2d7
 
 	measure 'Stockout Risk % (top 5 warehouses)' =
 			VAR v = [Stockout Risk %]
 			VAR r = RANKX ( ALLSELECTED ( Warehouse[Warehouse] ), [Stockout Risk %], , DESC, Skip )
 			RETURN IF ( NOT ISBLANK ( v ) && r <= 5, v )
 		formatString: 0.0%
+		lineageTag: 7b382732-ab1b-4c88-aaff-d988065be9a9
 
 	measure 'Near-Expiry Value (top 5 warehouses)' =
 			VAR v = [Near-Expiry Value]
@@ -153,12 +164,14 @@ table _Measures
 			VAR r = RANKX ( ALLSELECTED ( Warehouse[Warehouse] ), CALCULATE ( [Near-Expiry Value], REMOVEFILTERS ( 'Stock Status'[ExpiryBucket] ) ), total, DESC, Skip )
 			RETURN IF ( NOT ISBLANK ( v ) && r <= 5, v )
 		formatString: $#,0
+		lineageTag: 63c5d176-7077-45ba-9166-4cc8a3a05f12
 
 	measure 'Packs on Hand (Last Day)' =
 			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ),
 			    REMOVEFILTERS ( 'Stock Status' ), REMOVEFILTERS ( Inventory[WarehouseLotID] ) )
 			RETURN CALCULATE ( SUM ( Inventory[ClosingPacks] ), Inventory[SnapshotDateKey] = d )
 		formatString: #,0
+		lineageTag: c06f82f1-a8d9-45ff-b5fe-95369c5d2267
 
 	measure 'Near-Expiry Value (Lot)' =
 			VAR d = CALCULATE ( MAX ( Inventory[SnapshotDateKey] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ),
@@ -166,6 +179,7 @@ table _Measures
 			RETURN CALCULATE ( SUM ( Inventory[StockValueUSD] ), Inventory[SnapshotDateKey] = d,
 			    KEEPFILTERS ( 'Stock Status'[ExpiryBucket] IN { "<=30 Days Critical", "31-60 Days Warning", "61-90 Days Watch" } ) )
 		formatString: $#,0
+		lineageTag: 757208f6-6cce-4421-b3f4-acdd61e2cd53
 
 	column Placeholder
 		dataType: string

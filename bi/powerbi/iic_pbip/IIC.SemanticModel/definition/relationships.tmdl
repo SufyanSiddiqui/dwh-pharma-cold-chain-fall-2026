@@ -17,3 +17,4 @@ relationship c5babea8-4b42-5529-aec4-b169aa585f2f
 relationship 6b729a58-9bce-5d04-a7a1-d9bb860a8708
 	fromColumn: Demand.MedicineKey
 	toColumn: Medicine.MedicineKey
+

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "tableWarehouses",
   "position": {
-    "x": 827.9061097687263,
+    "x": 827.90610976872631,
     "y": 148,
     "z": 10000,
     "height": 564,
-    "width": 436.4473593372454,
+    "width": 436.44735933724542,
     "tabOrder": 10000
   },
   "visual": {

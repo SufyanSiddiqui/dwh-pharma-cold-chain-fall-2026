@@ -144,42 +144,52 @@ table _Measures
 		lineageTag: d4a31fde-794c-5e05-b7de-908e56569ef2
 
 	measure 'Below ROP Change Color' = SWITCH ( LEFT ( [Below ROP Change Text], 1 ), "▼", "#067647", "▲", "#B42318", "#2563EB" )
+		lineageTag: 57a8cc60-a7fa-49e9-a8b1-0a61274558f2
 
 	measure 'Excess Change Color' = SWITCH ( LEFT ( [Excess Change Text], 1 ), "▼", "#067647", "▲", "#B42318", "#2563EB" )
+		lineageTag: 51be7099-e8f5-4881-b9a5-1922537c4306
 
 	measure 'Days of Supply Bar Color' =
 			VAR v = [Days of Supply]
 			RETURN IF ( v < 30 || v > 90, "#C026D3", "#2563EB" )
+		lineageTag: fe8f82d4-cd2a-4a9f-8586-4eff6ff97c1c
 
 	measure 'In Last 12 Months' =
 			VAR endD = CALCULATE ( [Positions As Of], ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Position[Action] ), REMOVEFILTERS ( Position[StockBand] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -12 ) && m <= endM
+		lineageTag: 647ab57e-278e-4d0a-808a-bf0119349cea
 
 	measure 'In Last 5 Months' =
 			VAR endD = CALCULATE ( [Positions As Of], ALLSELECTED ( 'Date' ), REMOVEFILTERS ( Position[Action] ), REMOVEFILTERS ( Position[StockBand] ), REMOVEFILTERS ( Warehouse ), REMOVEFILTERS ( Medicine ) )
 			VAR endM = DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
 			VAR m = MAX ( 'Date'[MonthStartDate] )
 			RETURN m > EDATE ( endM, -5 ) && m <= endM
+		lineageTag: b6e4b1eb-6a4d-4613-bccd-8249f9f72018
 
 	measure 'Stock Value (5 months)' = IF ( [In Last 5 Months], [Stock Value] )
 		formatString: $#,0
+		lineageTag: 0f5e0857-cf84-430c-ad0d-0ec55ab3394e
 
 	measure 'Outbound Packs (12 months)' = IF ( [In Last 12 Months], [Outbound Packs] )
 		formatString: #,0
+		lineageTag: f6dbcee7-a24f-43e2-bc30-7af67f14381a
 
 	measure 'Pharmacy Sold Packs (12 months)' = IF ( [In Last 12 Months], [Pharmacy Sold Packs] )
 		formatString: #,0
+		lineageTag: 1c0fee65-eba9-4261-9699-300ed38934ad
 
 	measure 'Hospital Forecast Packs (12 months)' = IF ( [In Last 12 Months], [Hospital Forecast Packs] )
 		formatString: #,0
+		lineageTag: a1bbbfe1-5d75-4cb6-a527-2e821fbc4a48
 
 	measure 'Days of Supply (5 lowest categories)' =
 			VAR v = [Days of Supply]
 			VAR r = RANKX ( FILTER ( ALLSELECTED ( Medicine[DiseaseCategory] ), NOT ISBLANK ( [Days of Supply] ) ), [Days of Supply], , ASC, Skip )
 			RETURN IF ( NOT ISBLANK ( v ) && r <= 5, v )
 		formatString: #,0.0
+		lineageTag: 4adb7048-d7b8-452f-ac54-510b9ac7a329
 
 	column Placeholder
 		dataType: string
@@ -195,3 +205,4 @@ table _Measures
 				    Source = #table(type table [Placeholder = text], {})
 				in
 				    Source
+

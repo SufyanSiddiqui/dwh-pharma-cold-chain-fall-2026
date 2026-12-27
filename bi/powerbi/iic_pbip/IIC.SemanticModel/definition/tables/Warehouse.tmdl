@@ -34,8 +34,9 @@ table Warehouse
 
 	column Location = Warehouse[City] & ", " & Warehouse[State] & ", USA"
 		dataType: string
-		summarizeBy: none
+		lineageTag: e92d0095-912c-414a-b805-286e0e4ddc19
 		dataCategory: Place
+		summarizeBy: none
 
 	partition Warehouse = m
 		mode: import
@@ -45,3 +46,4 @@ table Warehouse
 				    Typed = Table.TransformColumnTypes(Source, {{"WarehouseKey", Int64.Type}, {"Warehouse", type text}, {"City", type text}, {"State", type text}, {"Region", type text}})
 				in
 				    Typed
+

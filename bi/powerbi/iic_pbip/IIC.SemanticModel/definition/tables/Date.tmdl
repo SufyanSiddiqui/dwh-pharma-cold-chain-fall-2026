@@ -69,3 +69,4 @@ table Date
 				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"FullDate", type datetime}, {"MonthStartDate", type datetime}, {"YearMonth", type text}, {"YearQuarter", type text}, {"MonthNum", Int64.Type}, {"MonthName", type text}, {"Year", Int64.Type}, {"IsMonthEnd", type text}})
 				in
 				    Typed
+

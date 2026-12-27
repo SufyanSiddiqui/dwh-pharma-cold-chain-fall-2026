@@ -28,3 +28,4 @@ table Carrier
 				    Typed = Table.TransformColumnTypes(Source, {{"CarrierKey", Int64.Type}, {"Carrier", type text}, {"TransportMode", type text}})
 				in
 				    Typed
+

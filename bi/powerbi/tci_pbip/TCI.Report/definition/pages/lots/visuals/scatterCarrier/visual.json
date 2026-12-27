@@ -6,7 +6,7 @@
     "y": 148,
     "z": 11000,
     "height": 248,
-    "width": 618.2236796686227,
+    "width": 618.22367966862271,
     "tabOrder": 11000
   },
   "visual": {
@@ -32,44 +32,6 @@
             }
           ]
         },
-        "X": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Freight per Pack"
-                }
-              },
-              "queryRef": "_Measures.Freight per Pack",
-              "nativeQueryRef": "Freight per Pack",
-              "displayName": "Freight per pack"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Carrier OTIF %"
-                }
-              },
-              "queryRef": "_Measures.Carrier OTIF %",
-              "nativeQueryRef": "Carrier OTIF %",
-              "displayName": "Carrier OTIF"
-            }
-          ]
-        },
         "Size": {
           "projections": [
             {
@@ -91,6 +53,45 @@
               "queryRef": "Sum(Deliveries.ShippedPacks)",
               "nativeQueryRef": "Sum of ShippedPacks",
               "displayName": "Packs shipped"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Freight per Pack"
+                }
+              },
+              "queryRef": "_Measures.Freight per Pack",
+              "nativeQueryRef": "Freight per Pack",
+              "active": true,
+              "displayName": "Freight per pack"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Carrier OTIF %"
+                }
+              },
+              "queryRef": "_Measures.Carrier OTIF %",
+              "nativeQueryRef": "Carrier OTIF %",
+              "displayName": "Carrier OTIF"
             }
           ]
         }
@@ -195,6 +196,19 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "bubbles": [
+        {
+          "properties": {
+            "bubbleSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "-11L"
                 }
               }
             }

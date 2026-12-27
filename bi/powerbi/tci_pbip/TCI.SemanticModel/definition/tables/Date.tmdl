@@ -15,12 +15,22 @@ table Date
 		summarizeBy: none
 		sourceColumn: FullDate
 
+		variation Variation
+			isDefault
+			relationship: 82679e10-6b5e-4bbc-be24-067fea70a546
+			defaultHierarchy: LocalDateTable_9c375627-6b49-4470-a068-e402e40a0b5f.'Date Hierarchy'
+
 	column MonthStartDate
 		dataType: dateTime
 		formatString: mmm yyyy
 		lineageTag: d412d6da-0ca4-54a4-b71c-ad5594252266
 		summarizeBy: none
 		sourceColumn: MonthStartDate
+
+		variation Variation
+			isDefault
+			relationship: c8726e27-50c4-46b9-a8db-1b935a90bbc4
+			defaultHierarchy: LocalDateTable_2a5aa98f-40ae-4611-ae9b-75a88849d3ff.'Date Hierarchy'
 
 	column YearMonth
 		dataType: string
@@ -38,8 +48,10 @@ table Date
 		dataType: int64
 		isHidden
 		lineageTag: 2cdccebc-f791-5796-b34d-77b47871e12c
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: MonthNum
+
+		annotation SummarizationSetBy = Automatic
 
 	column MonthName
 		dataType: string
@@ -52,8 +64,10 @@ table Date
 		dataType: int64
 		formatString: 0
 		lineageTag: 28f0c712-237c-55e5-a710-a1640f342ec2
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
 
 	partition Date = m
 		mode: import
@@ -63,3 +77,4 @@ table Date
 				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"FullDate", type datetime}, {"MonthStartDate", type datetime}, {"YearMonth", type text}, {"YearQuarter", type text}, {"MonthNum", Int64.Type}, {"MonthName", type text}, {"Year", Int64.Type}})
 				in
 				    Typed
+

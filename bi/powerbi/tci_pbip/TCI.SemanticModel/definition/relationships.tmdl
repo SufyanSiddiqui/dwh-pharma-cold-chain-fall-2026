@@ -41,3 +41,34 @@ relationship c5744990-42cd-50ed-9449-f8bc8dfe0b88
 relationship 028cc73f-8ab1-506b-b158-c7b1f2be54f4
 	fromColumn: Lots.CarrierKey
 	toColumn: Carrier.CarrierKey
+
+relationship 82e22437-a959-47cd-a9d7-49509ecf622b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Lots.ReceiptDate
+	toColumn: LocalDateTable_9b1203eb-a73d-4bdf-84b1-1cc4e216124f.Date
+
+relationship ae31d761-5220-49c2-a1d4-dea89d207cf2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Lots.FirstSaleDate
+	toColumn: LocalDateTable_1781040b-2ea2-44a9-9d2a-065c3c62cba1.Date
+
+relationship 4202fb57-2726-4382-8295-45f9c9f704f8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Lots.LastSaleDate
+	toColumn: LocalDateTable_163b74d2-95f0-4b06-b280-1368fd88a14e.Date
+
+relationship 5cf80ada-ec17-42f4-9a62-9fc3b9d34e94
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Lots.ExpiryDate
+	toColumn: LocalDateTable_2e525332-4931-4c60-bf4b-a119960432d0.Date
+
+relationship 82679e10-6b5e-4bbc-be24-067fea70a546
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date.FullDate
+	toColumn: LocalDateTable_9c375627-6b49-4470-a068-e402e40a0b5f.Date
+
+relationship c8726e27-50c4-46b9-a8db-1b935a90bbc4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date.MonthStartDate
+	toColumn: LocalDateTable_2a5aa98f-40ae-4611-ae9b-75a88849d3ff.Date
+

@@ -51,3 +51,4 @@ table Demand
 				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"MedicineKey", Int64.Type}, {"OutboundPacks", Int64.Type}, {"PharmacySoldPacks", Int64.Type}, {"HospitalForecastPacks", Int64.Type}, {"HospitalUnfulfilledPacks", Int64.Type}})
 				in
 				    Typed
+

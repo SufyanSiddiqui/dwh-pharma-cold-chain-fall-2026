@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "kpi1",
   "position": {
-    "x": 331.0179496030376,
+    "x": 331.01794960303761,
     "y": 148,
     "z": 10000,
     "height": 102,

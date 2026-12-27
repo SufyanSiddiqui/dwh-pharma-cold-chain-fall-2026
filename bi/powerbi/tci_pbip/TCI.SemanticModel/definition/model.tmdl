@@ -10,6 +10,8 @@ annotation PBI_QueryOrder = ["_Measures","Exposure","Deliveries","Lots","Date","
 
 annotation PBI_ProTooling = ["DevMode"]
 
+annotation __PBI_TimeIntelligenceEnabled = 1
+
 ref table _Measures
 ref table Exposure
 ref table Deliveries
@@ -18,5 +20,13 @@ ref table Date
 ref table Warehouse
 ref table 'Storage Zone'
 ref table Carrier
+ref table DateTableTemplate_2d45cb26-31c2-4c8f-a5ef-dce1522ce85b
+ref table LocalDateTable_9b1203eb-a73d-4bdf-84b1-1cc4e216124f
+ref table LocalDateTable_1781040b-2ea2-44a9-9d2a-065c3c62cba1
+ref table LocalDateTable_163b74d2-95f0-4b06-b280-1368fd88a14e
+ref table LocalDateTable_2e525332-4931-4c60-bf4b-a119960432d0
+ref table LocalDateTable_9c375627-6b49-4470-a068-e402e40a0b5f
+ref table LocalDateTable_2a5aa98f-40ae-4611-ae9b-75a88849d3ff
 
 ref cultureInfo en-US
+

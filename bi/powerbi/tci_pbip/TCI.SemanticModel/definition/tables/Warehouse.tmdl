@@ -40,3 +40,4 @@ table Warehouse
 				    Typed = Table.TransformColumnTypes(Source, {{"WarehouseKey", Int64.Type}, {"Warehouse", type text}, {"City", type text}, {"State", type text}, {"Region", type text}})
 				in
 				    Typed
+

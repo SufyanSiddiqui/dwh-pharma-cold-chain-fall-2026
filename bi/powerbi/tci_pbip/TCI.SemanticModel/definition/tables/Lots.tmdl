@@ -72,12 +72,22 @@ table Lots
 		summarizeBy: none
 		sourceColumn: ReceiptDate
 
+		variation Variation
+			isDefault
+			relationship: 82e22437-a959-47cd-a9d7-49509ecf622b
+			defaultHierarchy: LocalDateTable_9b1203eb-a73d-4bdf-84b1-1cc4e216124f.'Date Hierarchy'
+
 	column FirstSaleDate
 		dataType: dateTime
 		formatString: d mmm yyyy
 		lineageTag: 2c7042b3-962d-5f32-a773-0dee5f66fa31
 		summarizeBy: none
 		sourceColumn: FirstSaleDate
+
+		variation Variation
+			isDefault
+			relationship: ae31d761-5220-49c2-a1d4-dea89d207cf2
+			defaultHierarchy: LocalDateTable_1781040b-2ea2-44a9-9d2a-065c3c62cba1.'Date Hierarchy'
 
 	column LastSaleDate
 		dataType: dateTime
@@ -86,12 +96,22 @@ table Lots
 		summarizeBy: none
 		sourceColumn: LastSaleDate
 
+		variation Variation
+			isDefault
+			relationship: 4202fb57-2726-4382-8295-45f9c9f704f8
+			defaultHierarchy: LocalDateTable_163b74d2-95f0-4b06-b280-1368fd88a14e.'Date Hierarchy'
+
 	column ExpiryDate
 		dataType: dateTime
 		formatString: d mmm yyyy
 		lineageTag: 1415696b-e74b-57ff-895c-35cbe189b988
 		summarizeBy: none
 		sourceColumn: ExpiryDate
+
+		variation Variation
+			isDefault
+			relationship: 5cf80ada-ec17-42f4-9a62-9fc3b9d34e94
+			defaultHierarchy: LocalDateTable_2e525332-4931-4c60-bf4b-a119960432d0.'Date Hierarchy'
 
 	column ReceivedPacks
 		dataType: int64
@@ -143,3 +163,4 @@ table Lots
 				    Typed = Table.TransformColumnTypes(Source, {{"DateKey", Int64.Type}, {"WarehouseKey", Int64.Type}, {"StorageZoneKey", Int64.Type}, {"CarrierKey", Int64.Type}, {"WarehouseLotID", type text}, {"ProductionBatchID", type text}, {"Medicine", type text}, {"Plant", type text}, {"ExposureStatus", type text}, {"StorageClass", type text}, {"ReceiptDate", type datetime}, {"FirstSaleDate", type datetime}, {"LastSaleDate", type datetime}, {"ExpiryDate", type datetime}, {"ReceivedPacks", Int64.Type}, {"SoldPacks", Int64.Type}, {"PharmaciesServed", Int64.Type}, {"ZoneBreachReadings", Int64.Type}, {"ZoneOutOfRangeMinutes", Int64.Type}, {"TransitShockEvents", Int64.Type}})
 				in
 				    Typed
+
