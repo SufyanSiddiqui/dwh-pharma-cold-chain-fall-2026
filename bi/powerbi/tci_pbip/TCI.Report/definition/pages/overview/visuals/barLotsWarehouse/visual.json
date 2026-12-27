@@ -310,7 +310,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Lots by warehouse: stored during an excursion, clean, or not monitored'"
+                  "Value": "'Lots by warehouse: excursion, clean or not monitored'"
                 }
               }
             },

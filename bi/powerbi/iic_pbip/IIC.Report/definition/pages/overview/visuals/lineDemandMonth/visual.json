@@ -254,7 +254,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Is the demand real? Outbound vs pharmacy sales vs hospital forecast, packs by month'"
+                  "Value": "'Outbound vs pharmacy sales vs hospital forecast, packs by month'"
                 }
               }
             },

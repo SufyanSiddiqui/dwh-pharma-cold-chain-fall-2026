@@ -203,7 +203,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Carrier OTIF by carrier (red = below 96%) · freight per pack in the tooltip'"
+                  "Value": "'OTIF by carrier (red = below 96%)'"
                 }
               }
             },

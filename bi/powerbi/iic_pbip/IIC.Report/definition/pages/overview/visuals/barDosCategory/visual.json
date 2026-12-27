@@ -203,7 +203,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Days of supply by disease category (red = outside 30 to 90) · packs to order in the tooltip'"
+                  "Value": "'Days of supply by disease category (red = outside 30 to 90 days)'"
                 }
               }
             },
