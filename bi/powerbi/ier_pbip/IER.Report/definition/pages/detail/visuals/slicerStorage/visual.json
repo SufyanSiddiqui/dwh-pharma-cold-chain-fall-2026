@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "slicerStorage",
   "position": {
-    "x": 954.366586123576,
+    "x": 833.9061097687263,
     "y": 68,
     "z": 7000,
     "height": 73.16810493614084,
-    "width": 149.51743182602692,
+    "width": 166,
     "tabOrder": 7000
   },
   "visual": {
