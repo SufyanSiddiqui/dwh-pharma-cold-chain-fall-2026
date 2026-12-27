@@ -659,7 +659,7 @@ src/pharma_dwh/   Python package the DAGs call: generator, ingestion (API, watch
 sql/              SQL per layer: ods, bronze, silver, gold/<mart>/{ddl,load,queries}, gold/optimization, gold/powerbi, observability
 bi/               grafana/ (DE dashboards as code), powerbi/ (the four dashboards), screenshots/ (report and refresh evidence)
 warehouse/        DuckDB files (git-ignored) and parquet/<mart>/ (committed Power BI data)
-docs/             reports/, diagrams/, design/ (build notes and reviews), reference/
+docs/             reports/, diagrams/, design/ (Power BI build notes), reference/
 scripts/          doctor.sh, upgrade_stack.sh, design/ (scripts that built the workbooks, diagrams and first dashboard versions)
 tests/            unit tests for the generator, ingestion, SQL pipeline and Gold loads
 *.xlsx            design workbooks per phase (root), course templates

@@ -110,7 +110,7 @@ pharma-dwh/
 │   ├── PROJECT_MAP.md                      This file
 │   ├── reports/                            Phase reports (.md source + .pdf) and report.css
 │   ├── diagrams/                           Architecture, star schemas, constellation, KPI trees (.svg/.png, hand-drawn .png)
-│   ├── design/                             Power BI build notes, Parquet route, design reviews
+│   ├── design/                             Power BI build notes and the Parquet route
 │   └── reference/                          DAWH BI template
 ├── infra/                                  Airflow and Superset Dockerfiles, Postgres init script
 ├── notebooks/eda_silver.ipynb              Read-only exploration of Silver

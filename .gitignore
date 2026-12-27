@@ -55,3 +55,9 @@ Pharma.Dataset.Link.txt
 # --- Power BI project caches (per machine) ---
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
+
+# --- Internal team notes and drafts (kept locally, not published) ---
+docs/design/phase1_sdi_review.md
+docs/design/phase2_ier_review.md
+IER.Excel.BI_P2.Original.xlsx
+.vscode/
